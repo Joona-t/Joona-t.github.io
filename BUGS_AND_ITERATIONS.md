@@ -1,5 +1,13 @@
 # Bugs & Iterations
 
+## 2026-11-28: ITER: Sparky sneak peek tells where Sparky went
+
+**Asked by Joona:** keep the screenshots, and above the first one say what Sparky was first meant to be, that the knowledge side became Sparky Brain on the Mac mini with every device hooked in, that the app likely stays private, that T3 Code is the agent driver he recommends while his fork T-Forge stays private, and that he prefers building to maintaining and marketing.
+**What:** a five-paragraph `gallery-story` block at the top of `#gal-sparky`, reusing the Kotoba Village story styles (no new CSS). Links to `sparky-brain/` and https://t3.codes/. "T&#8209;Forge" uses a non-breaking hyphen because the phone width split it after "T-".
+**Facts checked:** Joona-t/sparky and Joona-t/T-forge are private (`gh repo view`); T3 Code is MIT, by pingdotgg, homepage t3.codes; device access over MCP on the home network matches the Sparky Brain page.
+**Verified:** `check_gallery_panel.py gal-sparky` 0 problems over 12 theme x width combinations, run twice; screenshots read at desktop basalt and phone parchment with all three images decoded at 1600 px.
+**Files:** index.html
+
 ## 2026-11-22: BUG: the Claudio conga bar was half empty on wide screens, plus a UI pass on the Bvby Ash page
 
 **Reported by Joona:** "The baby clouds that are loading aren't in the full bar."
