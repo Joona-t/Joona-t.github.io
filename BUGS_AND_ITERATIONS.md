@@ -1,5 +1,12 @@
 # Bugs & Iterations
 
+## 2026-11-29: ITER: Sneak Peeks first on the home page, then the embedded videos
+
+**Asked by Joona:** "Have sneak peeks appear under the panels first thing, then have the videos that we embedded."
+**What:** the home page order is now hero (link panels and the break note), Sneak Peeks, Agentic Repos (the Fleet Dashboard YouTube video), Music, then the rest unchanged. The site bar lists Peeks before Repos to match. The Sneak Peeks block moved whole; no markup or CSS inside it changed.
+**Verified:** section order read from the DOM at 1440 and 390 px in basalt and parchment, no sideways scroll; `check_gallery_panel.py gal-sparky` and `verify_site.py --runs 3` (results in the commit); a viewport screenshot read at the Agentic Repos video card. Full-page stitched captures leave unpainted sections blank, so read viewport shots instead.
+**Files:** index.html
+
 ## 2026-11-28: ITER: Sparky sneak peek tells where Sparky went
 
 **Asked by Joona:** keep the screenshots, and above the first one say what Sparky was first meant to be, that the knowledge side became Sparky Brain on the Mac mini with every device hooked in, that the app likely stays private, that T3 Code is the agent driver he recommends while his fork T-Forge stays private, and that he prefers building to maintaining and marketing.
