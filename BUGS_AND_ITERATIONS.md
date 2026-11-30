@@ -706,3 +706,12 @@ Joona: "update Bvby Ash's website with this new song with a YouTube embed ... We
 - Afterimage (`JDVBe4fGZzw`, 24 Nov 2026, 3:19) added with it. First Thought's tag is now "Brain".
 - Cover art is three across, like the videos: with a fifth cover, four across left one alone on a row. Seen in the first screenshots, fixed in the grid, not by reordering.
 - Verified: `check_set_order.py` 5 cards newest first; `check_page_layout.py bvby-ash/` 42 combinations (2 themes x 3 fonts x 7 widths), 0 problems, before and after the grid change; screenshots looked at in dark and light at 1920 px.
+
+## BUG (2026-11-30): Bvby Ash, Aura and Slow Light cards played each other's video
+Joona: "You have Slowlight in place of Aura. You have Aura in place of Slowlight." Root cause: the two YouTube ids were recorded swapped in the project's shared note, the cards were written from it, and nothing asked YouTube what an id plays (posters, dates and text were right). Fix: ids swapped. `scripts/check_embeds.py` reads each card's real title from YouTube; it failed on the live page naming both cards and passes now; it runs in `verify_site.py`, and `add_bvby_video.py` refuses an id whose title isn't the card's.
+
+## ITER (2026-11-30): Bvby Ash first on the home page
+Joona: the Bvby Ash card above the Kotoba one, "the first thing people see", under the panels. The Music section moved from below Agentic Repos to directly under the "Taking a break" panel, above Sneak Peeks; its picture is no longer lazy-loaded.
+
+## ITER (2026-11-30): Holo Mochi glyph grid behind the Bvby Ash page
+Joona: "for the background, let's have Holomochi glyph grid." The kana rain became a fixed 20 x 22 px glyph grid: drifting noise through a 4x4 Bayer threshold picks each cell's glyph, a second field slides the Holo Mochi colours over it, and Ash's words fall on the grid in the side margins. Kawaii Day takes Holo Mochi's real base (pastel blobs over #efe4ff, from papers `build.py`) instead of gingham; Cyber Night keeps its dark base with the same hues as foil. Atlas sprites, changed cells only, about 12 fps, one still frame under reduced motion.
