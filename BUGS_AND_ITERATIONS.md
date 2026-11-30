@@ -1,5 +1,14 @@
 # Bugs & Iterations
 
+## 2026-11-30: ITER: LoveSpark Publisher page and privacy policy
+
+**Asked by Joona:** "Yes, add it" (a privacy page, so Google lets the upload app leave testing), then "Do whatever is the best practice. You are the architect, so you choose."
+**What:** `publisher/` (what the app is) and `publisher/privacy/`; Google's Branding page asks for both on one domain. Static, no trackers, system font, light and dark. Not linked from the home page.
+**Facts checked:** token files are owner-read only; upload records live in private repos; AI assistants see channel data (the first draft said it goes only to Google, which was not true).
+**Verified:** `check_page_layout.py` 0 problems over 28 theme x width combinations (and 54 on a planted overflow); screenshots read in light desktop, dark desktop and dark phone; text contrast 6.4:1 or better. The check now accepts pages without a font picker.
+**RSI:** 20 min -> the layout check assumed a font picker -> handled.
+**Files:** publisher/, scripts/check_page_layout.py
+
 ## 2026-11-30: BUG: the world panels implied real people teach the lessons, and ran long
 
 **Reported by Joona:** the Korean or Chinese panel says it's "with real people, but it's not real people. It's AI that we're going to have in the game"; the other worlds still need voice models trained; "I feel like it's too verbose, everything."
