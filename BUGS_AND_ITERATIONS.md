@@ -1,5 +1,14 @@
 # Bugs & Iterations
 
+## 2026-11-30: BUG: the world panels implied real people teach the lessons, and ran long
+
+**Reported by Joona:** the Korean or Chinese panel says it's "with real people, but it's not real people. It's AI that we're going to have in the game"; the other worlds still need voice models trained; "I feel like it's too verbose, everything."
+**Root cause:** the Seoul text said "with real people in real places" (it meant characters at mapped places), and the native-listener lines read as people behind the lessons.
+**Fix:** the stories of Kotoba Village, Seoul, Ciyu and Morro das Palavras rewritten, 740 words to 285. Seoul and Ciyu say their neighbours are game characters that will be powered by AI; Seoul, Ciyu and Rio list training their voice models as still to do. Captions and images unchanged.
+**Verified:** `check_gallery_panel.py` on all four panels, 0 problems over 48 theme x width combinations; screenshots read in basalt desktop and parchment phone; no "real people" or native-speaker wording left in index.html; `verify_site.py --runs 3` before the merge.
+**RSI:** 15 min -> copy that names a feature the game does not have -> none automated: one wording case, caught by the owner's read.
+**Files:** index.html
+
 ## 2026-11-29: ITER: Sneak Peeks first on the home page, then the embedded videos
 
 **Asked by Joona:** "Have sneak peeks appear under the panels first thing, then have the videos that we embedded."
