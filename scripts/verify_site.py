@@ -8,7 +8,8 @@ What it does, the way a visitor would:
      records the longest frame gap and long tasks from click until the wipe finishes, plus whether the glyph field and
      the section titles are right for the theme afterwards;
   3. runs the diagram geometry check (scripts/check_svg_diagrams.py) on the notebook,
-     and the Bvby Ash card-order check (scripts/check_set_order.py: newest video first).
+     and the Bvby Ash card-order check (scripts/check_set_order.py: newest video first)
+     and embed check (scripts/check_embeds.py: every card plays the song it names).
 Fails when a switch has a frame gap over --max-gap ms (default 120) or a long task over --max-task ms (default 100),
 or any theme ends in the wrong state. Writes .verify/<commit>.json with the numbers.
 
@@ -108,6 +109,11 @@ o = subprocess.run([sys.executable, str(ROOT / "scripts/check_set_order.py"), st
                    capture_output=True, text=True)
 report["set_order"] = o.stdout.strip()
 if o.returncode: fails.append("bvby-ash card order: " + report["set_order"])
+
+e = subprocess.run([sys.executable, str(ROOT / "scripts/check_embeds.py"), str(ROOT / "bvby-ash/index.html")],
+                   capture_output=True, text=True)
+report["embeds"] = e.stdout.strip() or e.stderr[-200:]
+if e.returncode: fails.append("bvby-ash embeds: " + report["embeds"])
 
 by = {}
 for r in report["switches"]: by.setdefault(r["to"], []).append(r["max_gap_ms"])
