@@ -104,7 +104,8 @@ with sync_playwright() as p:
         for t in themes:
             if t: page.click(f"[data-set-theme='{t}']")
             for f in fonts:
-                page.select_option("#fontPick", f); page.evaluate("document.fonts.ready"); page.wait_for_timeout(150)
+                if f: page.select_option("#fontPick", f)          # a page without a font picker has one font
+                page.evaluate("document.fonts.ready"); page.wait_for_timeout(150)
                 combos += 1
                 widest, gaps = 0, {}
                 for _ in range(10):  # animated art moves: sample about three seconds for the worst moment

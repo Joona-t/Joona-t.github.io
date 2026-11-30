@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoveSpark Publisher</title>
+<meta name="description" content="LoveSpark Publisher is a private tool that uploads LoveSpark videos to our own YouTube channels.">
+<link rel="canonical" href="https://lovespark.love/publisher/">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/publisher/publisher.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="/">LoveSpark</a>
+  <nav aria-label="Pages"><a href="/publisher/" aria-current="page">LoveSpark Publisher</a><a href="/publisher/privacy/">Privacy</a></nav>
+  <div class="themes" role="group" aria-label="Theme"><button type="button" data-set-theme="light">Light</button><button type="button" data-set-theme="dark">Dark</button></div>
+</header>
+<main id="main">
+<h1>LoveSpark Publisher</h1>
+<p class="lead">A private tool that publishes LoveSpark videos to our own YouTube channels.</p>
+<p>LoveSpark makes free, open-source software and lessons for neurodivergent people. LoveSpark Publisher runs on our own computers and uses the YouTube API to upload a finished video, set its title, description, thumbnail, captions and playlist, and schedule it.</p>
+<div class="note"><p><strong>It is not a public app.</strong> Only the owner of LoveSpark signs in to it, with accounts that manage LoveSpark's own channels. There is nothing to download or sign up for.</p></div>
+<h2>What it can access</h2>
+<p>When the owner signs in with Google, the tool gets permission to manage the videos, captions and playlists of the channel chosen at sign-in. It cannot reach anyone else's account.</p>
+<p>How that access is handled: <a href="/publisher/privacy/">privacy policy</a>.</p>
+</main>
+<footer><p>LoveSpark, by Joona (Darkfire). Questions: <a href="mailto:joona@lovespark.love">joona@lovespark.love</a></p></footer>
+<script>
+for (const b of document.querySelectorAll("[data-set-theme]")) b.addEventListener("click", () => { document.documentElement.dataset.theme = b.dataset.setTheme; });
+</script>
+</body>
+</html>
