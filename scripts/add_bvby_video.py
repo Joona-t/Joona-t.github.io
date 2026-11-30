@@ -58,6 +58,10 @@ def main(card_path):
         print(f'{c["title"]} ({c["id"]}) is already on the page: nothing to do'); return
     if not public_on_youtube(c["id"]):
         sys.exit(f'{c["id"]} is not public on YouTube yet: not adding it')
+    from check_embeds import key, yt_title
+    real = yt_title(c["id"]) or ""
+    if key(c["title"]) not in key(real):
+        sys.exit(f'{c["id"]} is "{real}" on YouTube, not "{c["title"]}": not adding it')
     rel = lambda p: p if Path(p).is_absolute() else card_path.parent / p
     slug = re.sub(r"[^a-z0-9]+", "-", c["title"].lower()).strip("-")
     esc = lambda t: html.escape(t, quote=True)

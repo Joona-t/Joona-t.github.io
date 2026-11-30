@@ -7,7 +7,7 @@
   --paper: #120b18; --sheet: #1c1226; --sheet-2: #241632; --ink: #f3eaf2; --muted: #c4abc6; --accent-ink: #ff8ae6;
   --pink: #ff46d6; --cyan: #45e0ff; --lime: #8dff5a; --violet: #8a5bff; --line: #3b2552;
   --shadow-ink: #000; --outline: #2a1740; --glow: #ff46d6;
-  --rain: 255, 70, 214; --rain-2: 69, 224, 255;
+  --holo: #ff9bd6 #c9a2ff #9cc9ff #8ff0c8 #ffe0a3 #ffb59a; --holo-alpha: .66; /* Holo Mochi sweep, as foil on night */
   --grid: rgba(255, 70, 214, .55); --horizon: #2a1740;
   --cl-o: #e8774a; --cl-d: #b04f2c; --cl-m: #ffb08a;
   --display: "Dela Gothic One", "Hiragino Kaku Gothic StdN", "Arial Black", sans-serif;
@@ -18,10 +18,10 @@
   color-scheme: dark;
 }
 :root[data-theme="light"] {
-  --paper: #fff3f7; --sheet: #ffffff; --sheet-2: #fff8fb; --ink: #2a1824; --muted: #6e4a5f; --accent-ink: #b0174f;
+  --paper: #f7f0ff; --sheet: #ffffff; --sheet-2: #fff8fb; --ink: #2a1824; --muted: #6e4a5f; --accent-ink: #b0174f;
   --pink: #ff4f9a; --cyan: #5aa9e6; --lime: #57c22a; --violet: #a77bff; --line: #2a1824;
   --shadow-ink: #2a1824; --outline: #ffffff; --glow: #ff4f9a;
-  --rain: 246, 120, 170; --rain-2: 120, 160, 230;
+  --holo: #ec86bf #9b6cf0 #6ea4e6 #4fbf95 #d9a24a #ee9170; --holo-alpha: .62; /* Holo Mochi sweep, deep enough for its pastels */
   --grid: rgba(255, 79, 154, .45); --horizon: #ffd6e7;
   --display: "Mochiy Pop One", "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", system-ui, sans-serif;
   color-scheme: light;
@@ -32,10 +32,11 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--paper); }
 body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.65 var(--body); overflow-x: clip; }
-:root[data-theme="light"] body {
-  background-image: repeating-linear-gradient(0deg, rgba(246, 166, 196, .28) 0 18px, transparent 18px 36px),
-                    repeating-linear-gradient(90deg, rgba(168, 195, 230, .22) 0 18px, transparent 18px 36px);
-}
+/* Holo Mochi base (papers/scripts/build.py KOREAN kr-holo): pastel blobs over #efe4ff, under the glyph grid */
+:root[data-theme="light"] body { background: #efe4ff; }
+:root[data-theme="light"] body::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(60vmax 50vmax at 8% 6%, #ffd1ea, transparent 70%), radial-gradient(55vmax 50vmax at 94% 14%, #cfe6ff, transparent 70%),
+              radial-gradient(60vmax 55vmax at 82% 92%, #c8f7e1, transparent 70%), radial-gradient(55vmax 50vmax at 12% 88%, #ffd8c2, transparent 70%); }
 a { color: var(--accent-ink); }
 img { max-width: 100%; height: auto; }
 .skip-link { position: absolute; left: -999px; top: 8px; z-index: 50; background: var(--sheet); color: var(--ink); padding: 8px 12px; border-radius: 8px; }
