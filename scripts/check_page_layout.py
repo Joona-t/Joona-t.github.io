@@ -11,7 +11,7 @@ whole page (so lazy images load) and fails when:
      (2026-11-22: the Claudio conga bar was only filled to ~1100 px; at 1920 px its right 795 px were empty).
 Every theme and font is read from the page, so a new one is covered without editing this file.
 
-Usage: python3 scripts/check_page_layout.py [path-under-repo, default bvby-ash/] [--shots DIR]
+Usage: python3 scripts/check_page_layout.py [path-under-repo, default bvby-ash/] [--shots DIR] [--quick]
 Needs Playwright (the framework Python 3.13 on the MacBook has it).
 """
 import functools, http.server, sys, threading
@@ -24,6 +24,9 @@ shots = argv[argv.index("--shots") + 1] if "--shots" in argv else None
 args = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or argv[i - 1] != "--shots")]
 page_path = (args[0] if args else "bvby-ash/").lstrip("/")
 WIDTHS = ((2560, 1200), (1920, 1080), (1280, 900), (1024, 768), (768, 1024), (390, 844), (360, 740))
+# --quick: desktop, tablet and phone only, for tuning loops (~3 min on the home page instead of ~10). The full seven
+# widths stay the pre-merge gate (Joona, 2026-12-03: changes were taking too long).
+if "--quick" in sys.argv: WIDTHS = ((1440, 900), (768, 1024), (390, 844))
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
