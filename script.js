@@ -8,50 +8,70 @@ const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mqFine = window.matchMedia('(hover: hover) and (pointer: fine)');
 
 // ══════════════════════════════════════════════════════════════════════════════
-// THEME SWITCHER — basalt (default) · bubblegum (was 'candy') · parchment · kawaii ('pink').
-// Retro was archived 2026-10-25 (archive/styles-retro.css); a saved 'retro' opens basalt.
-// The FOUC-prevention script in <head> already applied the saved theme class
-// (theme-basalt when nothing is saved, a saved 'candy' becomes 'bubblegum'; kawaii = no class). This wires the switcher buttons and
-// syncs across tabs via the storage event.
+// THEME SWITCHER — a dropdown: four Korean themes (Holo Mochi default since
+// 2026-12-03 · Seoul Y2K · Gingham Sticker · Neon Usagi), then the classic four
+// (basalt · bubblegum (was 'candy') · parchment · kawaii ('pink')).
+// The Korean themes reuse the bubblegum glass skin (html.theme-kr) with their own
+// tokens (html.theme-kr.theme-kr-*). The FOUC-prevention script in <head> already
+// applied the saved theme class (Holo Mochi when nothing is saved; kawaii = no
+// class). This wires the dropdown and syncs across tabs via the storage event.
 // ══════════════════════════════════════════════════════════════════════════════
 (function setupThemeSwitcher() {
   const KEY = 'lovespark-theme';
 
   function init() {
     const root = document.documentElement;
-    const pills = document.querySelectorAll('.theme-pill');
-    if (!pills.length) {
-      console.warn('[lovespark] theme switcher pills not found');
+    const toggle = document.getElementById('theme-toggle');
+    const menu = document.getElementById('theme-menu');
+    if (!toggle || !menu) {
+      console.warn('[lovespark] theme dropdown not found');
       return;
     }
+    const options = [...menu.querySelectorAll('.theme-option')];
+    const nameEl = toggle.querySelector('.theme-toggle-name');
+    const swatchEl = toggle.querySelector('.theme-swatch');
 
-    const CLASS = { bubblegum: 'theme-bubblegum', basalt: 'theme-basalt', parchment: 'theme-parchment' };
-    const VALID = ['pink', 'bubblegum', 'basalt', 'parchment'];
+    const CLASSES = {
+      'kr-seoul': ['theme-kr', 'theme-kr-seoul'], 'kr-gingham': ['theme-kr', 'theme-kr-gingham'],
+      'kr-holo': ['theme-kr', 'theme-kr-holo'], 'kr-neon': ['theme-kr', 'theme-kr-neon'],
+      basalt: ['theme-basalt'], bubblegum: ['theme-bubblegum'], parchment: ['theme-parchment'], pink: [],
+    };
+    const ALL = [...new Set(Object.values(CLASSES).flat())];
+    const DEFAULT = 'kr-holo';
 
+    function label(theme) {
+      const o = options.find(x => x.dataset.theme === theme);
+      return o ? o.childNodes[1].textContent.trim() : theme;
+    }
+    function sync(theme) {
+      options.forEach(o => o.setAttribute('aria-checked', String(o.dataset.theme === theme)));
+      nameEl.textContent = label(theme);
+      swatchEl.className = `theme-swatch theme-swatch--${theme}`;
+      toggle.setAttribute('aria-label', `Site theme: ${label(theme)}`);
+    }
     function apply(theme) {
-      if (!VALID.includes(theme)) theme = 'basalt';
-      root.classList.remove('theme-bubblegum', 'theme-basalt', 'theme-parchment');
-      if (CLASS[theme]) root.classList.add(CLASS[theme]);  // pink (kawaii) = no class
-      pills.forEach(p => p.setAttribute('aria-pressed', String(p.dataset.theme === theme)));
+      if (!(theme in CLASSES)) theme = DEFAULT;
+      root.classList.remove(...ALL);
+      if (CLASSES[theme].length) root.classList.add(...CLASSES[theme]);  // pink (kawaii) = no class
+      sync(theme);
       try { localStorage.setItem(KEY, theme); } catch (_) {}
-      // Lets other modules (hero videos) react to a theme change.
+      // Lets other modules (hero videos, swarm) react to a theme change.
       document.dispatchEvent(new CustomEvent('lovespark:theme', { detail: theme }));
     }
 
-    const current = root.classList.contains('theme-bubblegum') ? 'bubblegum'
-      : root.classList.contains('theme-basalt') ? 'basalt'
-      : root.classList.contains('theme-parchment') ? 'parchment' : 'pink';
-    pills.forEach(p => p.setAttribute('aria-pressed', String(p.dataset.theme === current)));
+    const current = Object.keys(CLASSES).find(t => CLASSES[t].length && CLASSES[t].every(c => root.classList.contains(c)))
+      || 'pink';
+    sync(current);
 
-    // Theme wipe: a clip-path circle grows from the clicked pill over a View
+    // Theme wipe: a clip-path circle grows from the theme button over a View
     // Transition. Falls back to a plain swap without the API or under reduced
     // motion. Cross-tab sync (storage event below) keeps using plain apply().
-    function switchTheme(theme, pill) {
-      if (!document.startViewTransition || mqReduce.matches || !pill) {
+    function switchTheme(theme, from) {
+      if (!document.startViewTransition || mqReduce.matches || !from) {
         apply(theme);
         return;
       }
-      const r = pill.getBoundingClientRect();
+      const r = from.getBoundingClientRect();
       const x = r.left + r.width / 2;
       const y = r.top + r.height / 2;
       const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
@@ -74,14 +94,48 @@ const mqFine = window.matchMedia('(hover: hover) and (pointer: fine)');
       vt.finished.finally(() => root.classList.remove('is-theme-wipe'));
     }
 
-    pills.forEach(p => {
-      p.addEventListener('click', () => switchTheme(p.dataset.theme, p));
+    // Menu button pattern (WAI-ARIA APG): Enter/Space/ArrowDown open on the
+    // checked item, arrows move, Home/End jump, Escape/Tab close.
+    function isOpen() { return !menu.hidden; }
+    function open(focusLast) {
+      menu.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      const checked = options.find(o => o.getAttribute('aria-checked') === 'true');
+      (focusLast ? options[options.length - 1] : checked || options[0]).focus();
+    }
+    function close(refocus) {
+      if (!isOpen()) return;
+      menu.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+      if (refocus) toggle.focus();
+    }
+
+    toggle.addEventListener('click', () => (isOpen() ? close(false) : open(false)));
+    toggle.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); open(false); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); open(true); }
+    });
+    options.forEach(o => o.addEventListener('click', () => {
+      close(true);
+      const theme = o.dataset.theme;
+      if (o.getAttribute('aria-checked') !== 'true') switchTheme(theme, toggle);
+    }));
+    menu.addEventListener('keydown', (e) => {
+      const i = options.indexOf(document.activeElement);
+      const go = (n) => { e.preventDefault(); options[(n + options.length) % options.length].focus(); };
+      if (e.key === 'ArrowDown') go(i + 1);
+      else if (e.key === 'ArrowUp') go(i - 1);
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(options.length - 1);
+      else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+      else if (e.key === 'Tab') close(false);
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (isOpen() && !menu.contains(e.target) && !toggle.contains(e.target)) close(false);
     });
 
     window.addEventListener('storage', (e) => {
-      if (e.key === KEY && VALID.includes(e.newValue)) {
-        apply(e.newValue);
-      }
+      if (e.key === KEY && e.newValue in CLASSES) apply(e.newValue);
     });
   }
 

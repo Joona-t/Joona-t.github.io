@@ -1,6 +1,6 @@
 """Layout check for HTML pages with their own theme and font pickers (the Bvby Ash page by default). Exit 1 on any problem.
 
-For every theme button ([data-set-theme]) and every font option (#fontPick) at 2560, 1920, 1280, 1024, 768, 390 and 360 px
+For every theme button ([data-set-theme], or each option of the home page's theme dropdown) and every font option (#fontPick) at 2560, 1920, 1280, 1024, 768, 390 and 360 px
 wide, it scrolls the
 whole page (so lazy images load) and fails when:
   1. the page scrolls sideways (2026-11-22: the first Bvby Ash draft was 407 px wide on a 390 px phone);
@@ -52,7 +52,11 @@ JS = r"""() => {
   scrollTo(9999, scrollY); const sx = scrollX; scrollTo(0, scrollY);   // can the page actually be moved sideways?
   const sw = document.documentElement.scrollWidth;
   if (sw > vw + 1 || sx > 0) out.push(`sideways scroll: page is ${sw}px wide in a ${vw}px window`);
-  const visible = (el) => { const s = getComputedStyle(el); return s.visibility !== "hidden" && s.display !== "none" && +s.opacity > 0.05; };
+  // checkVisibility() is also false inside a closed <details> (its content is content-visibility: hidden, so computed
+  // display/visibility still read as shown): the home page's collapsed panels were 2,400+ false text-on-text flags.
+  const visible = (el) => { const s = getComputedStyle(el); return s.visibility !== "hidden" && s.display !== "none" && +s.opacity > 0.05
+    && (!el.checkVisibility || el.checkVisibility())
+    && !(el.clientWidth <= 1 && el.clientHeight <= 1 && s.overflow === "hidden"); };  // screen-reader-only text (1px clip)
   // text leaves: elements with their own non-blank text node
   const leaves = [...document.body.querySelectorAll("*")].filter((el) =>
     !el.closest("svg, canvas, script, style, .skip-link, [aria-hidden='true']") && visible(el) &&
@@ -85,11 +89,27 @@ JS = r"""() => {
   return out;
 }"""
 
+MENU = r"""() => {
+  const out = [], vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+  const m = document.getElementById("theme-menu");
+  if (!m || m.hidden) return ["menu did not open"];
+  for (const o of m.querySelectorAll(".theme-option")) {
+    const r = o.getBoundingClientRect(), label = o.textContent.trim();
+    if (r.left < 0 || r.right > vw || r.top < 0 || r.bottom > vh) out.push(`option off screen: "${label}"`);
+    if (o.scrollWidth > o.clientWidth + 1) out.push(`option text clipped: "${label}" (${o.scrollWidth} > ${o.clientWidth})`);
+    if (r.height > 48) out.push(`option wraps to two lines: "${label}" (${Math.round(r.height)}px tall)`);
+  }
+  return out;
+}"""
+
 fails, combos = [], 0
 with sync_playwright() as p:
     browser = p.chromium.launch()
     probe = browser.new_page(); probe.goto(URL)
     themes = probe.eval_on_selector_all("[data-set-theme]", "els => els.map(e => e.dataset.setTheme)") or [""]
+    # The home page's theme dropdown (#theme-toggle opens #theme-menu of .theme-option[data-theme]) counts too.
+    menu = probe.eval_on_selector_all("#theme-menu .theme-option", "els => els.map(e => e.dataset.theme)")
+    if menu: themes = menu
     fonts = probe.eval_on_selector_all("#fontPick option", "els => els.map(e => e.value)") or [""]
     probe.close()
     for w, h in WIDTHS:
@@ -101,8 +121,15 @@ with sync_playwright() as p:
             page.evaluate(f"scrollTo(0, {y})"); page.wait_for_timeout(60)
         page.wait_for_load_state("networkidle"); page.evaluate("scrollTo(0, 0)")
         fails += [f"[{w}px] {m}" for m in page.evaluate(IMAGES)]
+        if menu:  # the open dropdown: every option on screen and on one line, with the menu at the top of the page
+            page.click("#theme-toggle"); page.wait_for_timeout(150)
+            for msg in page.evaluate(MENU): fails.append(f"[{w}px · open theme menu] {msg}")
+            page.keyboard.press("Escape")
         for t in themes:
-            if t: page.click(f"[data-set-theme='{t}']")
+            if t and menu:
+                page.click("#theme-toggle"); page.click(f"#theme-menu .theme-option[data-theme='{t}']")
+                page.wait_for_function("() => !document.documentElement.classList.contains('is-theme-wipe')")
+            elif t: page.click(f"[data-set-theme='{t}']")
             for f in fonts:
                 if f: page.select_option("#fontPick", f)          # a page without a font picker has one font
                 page.evaluate("document.fonts.ready"); page.wait_for_timeout(150)
