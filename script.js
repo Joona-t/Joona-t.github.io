@@ -233,7 +233,8 @@ const isMotionTheme = () => {
   const MOTES = 300, RISE = [2.4, 4.2], RIDE = 1.4, TAIL = 5;   // motes alive at full width; rise and ride seconds; tail samples
   // Glitter x space dust (Joona, 2026-12-04: "make it more intricate and half of them 50% smaller, think glitter x space
   // dust"): every other mote is dust at half size, steady; the rest are glitter flakes that flash as they turn, and one
-  // flake in four is a glint, a four-point star in the swarm's lit colour that grows with its flash.
+  // flake in four flickers in the swarm's lit colour at the peak of its flash. Joona, 2026-12-04, on the first glints
+  // (four-point stars): "The stars just don't fit into the Dyson swarm", so a flicker is the same square speck.
 
   let wrap = null, back = null, front = null, bctx = null, fctx = null, rise = null, rctx = null;
   let cols = [], docks = [], motes = [], riseBox = { x: 0, y: 0, w: 0, h: 0 };
@@ -388,7 +389,7 @@ const isMotionTheme = () => {
   }
 
   // One frame of the ascent, batched by colour and alpha step: a fleck at the head, fainter specks where it was, and
-  // the glints' stars in their own paths.
+  // the flickers (the same square speck, a little larger, in the lit colour) in their own paths.
   function drawRise(sw) {
     if (!rctx || !motes.length) return;
     rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -396,7 +397,7 @@ const isMotionTheme = () => {
     rctx.translate(-riseBox.x, -riseBox.y);
     const streak = riseTones.map(() => [new Path2D(), new Path2D(), new Path2D()]);   // [tone][alpha step]
     const fleck = riseTones.map(() => [new Path2D(), new Path2D(), new Path2D()]);
-    const star = [new Path2D(), new Path2D(), new Path2D()];
+    const flick = [new Path2D(), new Path2D(), new Path2D()];
     for (let i = 0; i < motes.length; i++) {
       let m = motes[i];
       if (!m) { m = motes[i] = spawn(t, i); if (!m) continue; }
@@ -428,10 +429,9 @@ const isMotionTheme = () => {
       const step = af > 0.66 ? 2 : af > 0.33 ? 1 : 0;
       const z = (m.s * (0.9 + 0.5 * u)) * scale + (m.dust ? 0.25 : 0.5);
       fleck[tone][step].rect(x - z / 2, y - z / 2, z, z);
-      if (m.glint && fl > 0.35) {                    // the star: a tapered four-point sparkle, taller than wide, grows with the flash
-        const L = z * (1.2 + 2.6 * fl), H = L * 0.62, w = z * 0.32 + 0.2, st = star[step];
-        st.moveTo(x, y - L); st.lineTo(x + w, y - w); st.lineTo(x + H, y); st.lineTo(x + w, y + w);
-        st.lineTo(x, y + L); st.lineTo(x - w, y + w); st.lineTo(x - H, y); st.lineTo(x - w, y - w); st.closePath();
+      if (m.glint && fl > 0.5) {                                         // the flicker: the speck itself catches the light
+        const w = z * (1 + 0.4 * fl);
+        flick[step].rect(x - w / 2, y - w / 2, w, w);
       }
       const tl = m.tail;
       if (tl.length && Math.hypot(x - tl[tl.length - 1][0], y - tl[tl.length - 1][1]) > 30) tl.length = 0;   // a respawn
@@ -447,7 +447,7 @@ const isMotionTheme = () => {
       rctx.globalAlpha = 0.42 + 0.27 * j; rctx.fill(fleck[k][j]);
     }
     rctx.fillStyle = colors.lit;
-    for (let j = 0; j < 3; j++) { rctx.globalAlpha = 0.4 + 0.28 * j; rctx.fill(star[j]); }
+    for (let j = 0; j < 3; j++) { rctx.globalAlpha = 0.4 + 0.28 * j; rctx.fill(flick[j]); }
     rctx.globalAlpha = 1;
   }
 
