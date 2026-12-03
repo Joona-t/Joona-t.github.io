@@ -333,7 +333,9 @@ html:not(.theme-retro) #cursor-sparks { display: none; }
 .dyson-swarm canvas { position: absolute; left: 0; top: 0; translate: -50% -50%; pointer-events: none; }
 .dyson-back  { z-index: 0; }
 .dyson-front { z-index: 3; }
-:root { --swarm-ink: #8c3862; --swarm-lit: #ff4fb3; --swarm-path: rgba(196, 84, 138, .14); }
+/* The ascent: motes rising off the wordmark into the lower orbits. Placed by script.js in px from the heart's centre. */
+.dyson-swarm .dyson-rise { z-index: 1; translate: none; }
+:root { --swarm-ink: #8c3862; --swarm-lit: #ff4fb3; --swarm-path: rgba(196, 84, 138, .14); --mark-ink: #e0559a; }
 
 .logo-text {
   font-family: var(--font-display);
@@ -2966,6 +2968,10 @@ html.theme-kr-holo    { --swarm-ink: #5b27c0; --swarm-lit: #14a397; --swarm-path
 html.theme-kr-seoul   { --swarm-ink: #1d5a9e; --swarm-lit: #14a397; --swarm-path: rgba(29, 90, 158, .14); }
 html.theme-kr-gingham { --swarm-ink: #2a1824; --swarm-lit: #b0124f; --swarm-path: rgba(42, 24, 36, .14); }
 html.theme-kr-neon    { --swarm-ink: #ff8ae6; --swarm-lit: #3ef0dc; --swarm-path: rgba(255, 70, 214, .14); }
+/* --mark-ink: the wordmark's own ink (the #mark-* filter colours in index.html), where the ascent's motes start */
+html.theme-kr         { --mark-ink: #0fb5a5; }
+html.theme-kr-gingham { --mark-ink: #a3104a; }
+html.theme-kr-neon    { --mark-ink: #3ef0dc; }
 
 /* ── Charcoal section titles (Joona, 2026-11-12) ───────────────────────────────
    Major titles are lettered in glyph ink like the Forge Notebook's title: a seamless tile of hatch strokes
