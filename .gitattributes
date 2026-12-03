@@ -1,0 +1,2 @@
+# The log is append-only and every branch adds an entry at the top: keep both sides instead of conflicting.
+BUGS_AND_ITERATIONS.md merge=union
