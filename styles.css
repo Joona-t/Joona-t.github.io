@@ -213,7 +213,9 @@ html:not(.theme-retro) #cursor-sparks { display: none; }
      → padding-bottom (56px). */
 .hero {
   position: relative;
-  z-index: 2;
+  /* z-index auto, not 2 (2026-12-03): a stacking context here made the heart video's blend see nothing under it,
+     so its pale frame hid the Dyson swarm's back canvas in a square round the heart. Every theme now blends onto the page. */
+  z-index: auto;
   padding: var(--gap-xl) var(--gap-md);
   text-align: center;
 }
@@ -315,47 +317,23 @@ html:not(.theme-retro) #cursor-sparks { display: none; }
   70%      { transform: scale(1.00); }
 }
 
-/* ════════════════════════════ DYSON SWARM (kawaii only) ═════════════════════
-   Concentric orbital shells of pink dust around the heart. Each shell is a
-   centered circle of width 2·r; the shell itself rotates, the dust spans
-   inside it are statically positioned at angle var(--a) on radius var(--r).
-   Result: each dot traces a circular orbit; many speeds + jitter = swarm.
-   JS in script.js builds the DOM. Hidden in retro via styles-retro.css. */
+/* ════════════════════════════ DYSON SWARM (every light theme) ════════════
+   A 3D swarm drawn by script.js on two canvases centred on the heart: .dyson-back
+   (panels behind the star) under the heart video (z 2), .dyson-front over it.
+   Colours: --swarm-ink (panel backs, dust), --swarm-lit (lit faces), --swarm-path. */
 .dyson-swarm {
   position: absolute;
   top: 50%;
   left: 50%;
   width: 0;
   height: 0;
-  transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 0;
 }
-.dyson-shell {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform-origin: center center;
-  will-change: transform;
-}
-/* Hero off-screen or tab hidden (script.js heroActivity): freeze the orbits. */
-.dyson-swarm.is-paused .dyson-shell { animation-play-state: paused !important; }
-.dyson-shell span {
-  position: absolute;
-  top: 0;
-  left: 0;
-  border-radius: 50%;
-  /* Place each dot at polar (--a, --r) relative to the shell's centre */
-  transform:
-    rotate(var(--a))
-    translateY(calc(var(--r) * -1))
-    translate(-50%, -50%);
-  box-shadow: 0 0 1.5px rgba(255, 79, 179, 0.18);
-}
-@keyframes dysonOrbit {
-  from { transform: rotate(0deg);   }
-  to   { transform: rotate(360deg); }
-}
+.dyson-swarm canvas { position: absolute; left: 0; top: 0; translate: -50% -50%; pointer-events: none; }
+.dyson-back  { z-index: 0; }
+.dyson-front { z-index: 3; }
+:root { --swarm-ink: #8c3862; --swarm-lit: #ff4fb3; --swarm-path: rgba(196, 84, 138, .14); }
 
 .logo-text {
   font-family: var(--font-display);
@@ -2652,11 +2630,6 @@ html.theme-parchment .theme-pill.is-active {
   background: var(--pc-ink); color: var(--pc-paper); box-shadow: none;
 }
 
-/* The hero's z-index:2 makes it its own stacking context, so a blended video
-   inside it would blend against nothing. Flatten it in the two themes whose
-   wordmark relies on blending onto the page ground. */
-html.theme-basalt .hero,
-html.theme-parchment .hero { z-index: auto; }
 
 /* ── PARCHMENT COMPONENT SKIN (mirrors the basalt component list) ──────────── */
 html.theme-parchment .section-title {
@@ -2980,6 +2953,18 @@ html:is(.theme-basalt, .theme-parchment) .site-footer::before {
 html:is(.theme-basalt, .theme-parchment) #glyphField { display: block; }
 html.theme-basalt { --field-ink: #e6d6ad; --field-alpha: .11; }
 html.theme-parchment { --field-ink: #5e3a24; --field-alpha: .13; }
+/* Korean themes get the field too, as in T-Forge and the Forge Notebook (Joona, 2026-12-03), in the notebook's kr-* inks. */
+html.theme-kr #glyphField { display: block; }
+html.theme-kr-seoul   { --field-ink: #a8134f; --field-alpha: .09; }
+html.theme-kr-gingham { --field-ink: #b0124f; --field-alpha: .09; }
+html.theme-kr-holo    { --field-ink: #6d35d8; --field-alpha: .09; }
+html.theme-kr-neon    { --field-ink: #ff8ae6; --field-alpha: .11; }
+/* Swarm tints: the classic pinks keep their mauve; the Korean themes light their panels in the heart's teal. */
+html.theme-bubblegum  { --swarm-ink: #a51259; --swarm-lit: #ff49a6; --swarm-path: rgba(233, 30, 140, .14); }
+html.theme-kr-holo    { --swarm-ink: #5b27c0; --swarm-lit: #14a397; --swarm-path: rgba(109, 53, 216, .14); }
+html.theme-kr-seoul   { --swarm-ink: #1d5a9e; --swarm-lit: #14a397; --swarm-path: rgba(29, 90, 158, .14); }
+html.theme-kr-gingham { --swarm-ink: #2a1824; --swarm-lit: #b0124f; --swarm-path: rgba(42, 24, 36, .14); }
+html.theme-kr-neon    { --swarm-ink: #ff8ae6; --swarm-lit: #3ef0dc; --swarm-path: rgba(255, 70, 214, .14); }
 
 /* ── Charcoal section titles (Joona, 2026-11-12) ───────────────────────────────
    Major titles are lettered in glyph ink like the Forge Notebook's title: a seamless tile of hatch strokes
@@ -3104,17 +3089,16 @@ html.theme-kr-seoul .win98-card { border-color: #c4a8e0; }
 html.theme-kr-neon .logo-text { filter: drop-shadow(0 0 14px var(--kr-glow)); }
 /* The hero videos are pink ink on a pale ground. Inverted and hue-turned 180deg the ground goes black and the ink
    stays pink-violet; screen then drops the black, so only the glowing mark shows on the night sky. */
-/* Same flatten as basalt/parchment: with its own stacking context the hero's blend would have nothing under it. */
-html.theme-kr .hero { z-index: auto; }
-/* Light Korean grounds are lavender/blue, not pink, so darken left a pink box. Contrast clips the videos' pale ground
-   to pure white, which multiply drops, while the ink keeps its full colour. */
-html.theme-kr:not(.theme-kr-neon) .hero-mark { mix-blend-mode: multiply; filter: contrast(1.6) saturate(1.3); }
-html.theme-kr:not(.theme-kr-neon) .heart-mark { mix-blend-mode: multiply; filter: contrast(1.6) saturate(1.3); }
-html.theme-kr-neon .heart-mark,
-html.theme-kr-neon .hero-mark { mix-blend-mode: screen; filter: invert(1) hue-rotate(180deg) contrast(1.7) saturate(1.6) brightness(1.5); }
-/* The glass gloss is white plus-lighter: on the night page it washes cards to grey-lilac. A faint pink sheen instead. */
-html.theme-kr-neon .win98-card::after,
-html.theme-kr-neon .support-inner::after { background: linear-gradient(180deg, rgba(255,70,214,.10), transparent); }
+/* Heart and wordmark: translucent teal in the Korean themes (Joona, 2026-12-03); Gingham Sticker in its deep berry
+   sticker ink (teal fought the pink check). The SVG filters in index.html turn the videos' pale ground transparent and
+   paint the ink one exact colour, so no blend mode is needed and no box can show on any ground. */
+html.theme-kr .hero-mark,
+html.theme-kr .heart-mark { mix-blend-mode: normal; filter: url(#mark-teal); opacity: .78; }
+html.theme-kr.theme-kr-gingham .hero-mark,
+html.theme-kr.theme-kr-gingham .heart-mark { filter: url(#mark-berry); opacity: .92; }
+html.theme-kr.theme-kr-neon .hero-mark { filter: url(#mark-neon); opacity: .85; }
+html.theme-kr.theme-kr-neon .heart-mark { filter: url(#mark-neon); opacity: .85; }  /* no glow: it bloomed the frame edge */
+.mark-filters { position: absolute; width: 0; height: 0; overflow: hidden; }
 html.theme-kr-neon .win-title { background: rgba(255,70,214,.10); color: var(--ls-text-muted); }
 html.theme-kr-neon .win-btn { background: rgba(255,214,244,.16); color: var(--ls-text); }
 html.theme-kr-neon .win-btn-close { background: #ff46d6 !important; color: #120b18 !important; }
@@ -3186,3 +3170,5 @@ html.theme-parchment .theme-menu {
 @media (max-width: 599px) {
   .theme-menu { right: 50%; translate: 50% 0; }
 }
+/* Kawaii: blend the heart video like the other light themes, so its pale disc lets the swarm's back panels show. */
+html:not(.theme-basalt):not(.theme-parchment):not(.theme-bubblegum):not(.theme-kr) .heart-mark { mix-blend-mode: darken; }

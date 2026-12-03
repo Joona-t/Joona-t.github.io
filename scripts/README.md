@@ -80,3 +80,19 @@ extensions are tucked one click deep so apps/software lead "The Suite".
 
 > Scope: only the `<section class="tools-section" id="tools">` gallery is
 > generated. The image-based "Sneak Peeks" section below it is hand-maintained.
+
+## Checking a UI change: fast loop, then the full gate
+
+While tuning, check desktop, tablet and phone only (~3 min on the home page):
+
+```bash
+python3 scripts/check_page_layout.py / --quick
+```
+
+Before merging, run the full gate: all seven widths, and the switch-speed verifier on a clean tree.
+`scripts/merge_pr.sh` refuses a PR without the verifier's pass.
+
+```bash
+python3 scripts/check_page_layout.py /
+python3 scripts/verify_site.py --runs 3
+```
