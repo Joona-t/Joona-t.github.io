@@ -1,6 +1,15 @@
 # Bugs & Iterations
 
-## 2026-12-03: ITER: the ascent, the wordmark feeds the swarm (preview, branch feat/swarm-ascent)
+## 2026-12-04: ITER: the ascent as glitter x space dust (shipped with the ascent below)
+Joona, on the preview: "yes do it but make it more intricate and half of them 50% smaller / think glitter x space dust".
+300 motes at full width; every other one is dust at half size and steady, the rest are glitter flakes whose alpha
+flashes (cubed sine, each its own rate); a quarter of the flakes are glints, a tapered four-point sparkle in the swarm's
+lit colour that grows with the flash. Paths swirl a few px as they climb (x only, so the below-the-heart guarantee
+holds). First glint shape was a flat plus sign: read as clip-art, replaced by the tapered star.
+Checks: check_swarm 36/36; layout 0 problems over 56. Cost (CDP TaskDuration, 1440x900, Holo+Neon, 12 runs of 5 s
+each): live median ~87 ms/s, this ~95 (+9%).
+
+## 2026-12-03: ITER: the ascent, the wordmark feeds the swarm
 Joona: "i want the dispersion effect thats floating upwards from the lovespark letters to be stronger so it appears
 that the dyson swarm is forming or being appended from it". The rising glyphs were baked into the wordmark video, too
 faint to read as a link. Added a third swarm canvas (.dyson-rise, between the back orbits and the heart): ~230 motes

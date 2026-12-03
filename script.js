@@ -230,7 +230,10 @@ const isMotionTheme = () => {
     .299, .278, .271, .285, .333, null, .312, .278, .264, .264, .264, .306, null, .285, .271, .257, .285, .278, .278,
     .139, .118, .118, .403, .292, .285, .278, .285, null, null, null, null, null, null, null, null, null, null, null,
     null, null, null, null, null];
-  const MOTES = 230, RISE = [2.4, 4.2], RIDE = 1.4, TAIL = 5;   // motes alive at full width; rise and ride seconds; tail samples
+  const MOTES = 300, RISE = [2.4, 4.2], RIDE = 1.4, TAIL = 5;   // motes alive at full width; rise and ride seconds; tail samples
+  // Glitter x space dust (Joona, 2026-12-04: "make it more intricate and half of them 50% smaller, think glitter x space
+  // dust"): every other mote is dust at half size, steady; the rest are glitter flakes that flash as they turn, and one
+  // flake in four is a glint, a four-point star in the swarm's lit colour that grows with its flash.
 
   let wrap = null, back = null, front = null, bctx = null, fctx = null, rise = null, rctx = null;
   let cols = [], docks = [], motes = [], riseBox = { x: 0, y: 0, w: 0, h: 0 };
@@ -365,9 +368,9 @@ const isMotionTheme = () => {
     rise.style.width = riseBox.w + 'px'; rise.style.height = riseBox.h + 'px';
     rise.style.left = riseBox.x + 'px'; rise.style.top = riseBox.y + 'px';
     const n = Math.round(MOTES * scale);
-    motes = Array.from({ length: n }, () => spawn(t - rand() * (RISE[1] + RIDE)));
+    motes = Array.from({ length: n }, (_, i) => spawn(t - rand() * (RISE[1] + RIDE), i));
   }
-  function spawn(born) {
+  function spawn(born, i) {
     if (!cols.length || !docks.length) return null;
     const c = cols[(rand() * cols.length) | 0];
     const sx = c[0] + (rand() - 0.5) * 6, sy = c[1] + rand() * c[2] * 0.12;
@@ -377,10 +380,15 @@ const isMotionTheme = () => {
       const e = docks[(rand() * docks.length) | 0], cost = Math.abs(e.x - sx) * (0.6 + rand());
       if (cost < best) { best = cost; d = e; }
     }
-    return { born, sx, sy, d, T: RISE[0] + rand() * (RISE[1] - RISE[0]), ph: rand() * 6.28, s: 0.8 + rand() * 0.8, tail: [] };
+    const dust = i % 2 === 0, glint = !dust && rand() < 0.25;
+    return { born, sx, sy, d, T: RISE[0] + rand() * (RISE[1] - RISE[0]), ph: rand() * 6.28, i, dust, glint,
+      s: (0.8 + rand() * 0.8) * (dust ? 0.5 : 1),
+      f: 2.5 + rand() * 4,                                               // flash rate (rad/s) of a glitter flake
+      hx: (rand() < 0.5 ? -1 : 1) * (2 + rand() * 4), tail: [] };       // helix: px of swirl while it climbs
   }
 
-  // One frame of the ascent, batched by colour and alpha step: a fleck at the head and fainter specks where it was.
+  // One frame of the ascent, batched by colour and alpha step: a fleck at the head, fainter specks where it was, and
+  // the glints' stars in their own paths.
   function drawRise(sw) {
     if (!rctx || !motes.length) return;
     rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -388,12 +396,13 @@ const isMotionTheme = () => {
     rctx.translate(-riseBox.x, -riseBox.y);
     const streak = riseTones.map(() => [new Path2D(), new Path2D(), new Path2D()]);   // [tone][alpha step]
     const fleck = riseTones.map(() => [new Path2D(), new Path2D(), new Path2D()]);
+    const star = [new Path2D(), new Path2D(), new Path2D()];
     for (let i = 0; i < motes.length; i++) {
       let m = motes[i];
-      if (!m) { m = motes[i] = spawn(t); if (!m) continue; }
+      if (!m) { m = motes[i] = spawn(t, i); if (!m) continue; }
       const age = t - m.born;
       if (age < 0) continue;
-      if (age > m.T + RIDE) { motes[i] = spawn(t); continue; }
+      if (age > m.T + RIDE) { motes[i] = spawn(t, i); continue; }
       const ring = rings[m.d.k];
       let x, y, a, u;
       if (age < m.T) {
@@ -405,6 +414,7 @@ const isMotionTheme = () => {
         x = v * v * m.sx + 2 * v * e * cx + e * e * q[0];
         y = v * v * m.sy + 2 * v * e * cy + e * e * q[1];
         x += Math.sin(t * 1.9 + m.ph) * 2.2 * scale * v;                // a flicker of drift while it is loose
+        x += Math.sin(u * Math.PI * 3 + m.ph) * m.hx * scale * v;          // and a swirl, unwinding as it docks
         a = Math.min(1, u / 0.08);                                       // fades in as it leaves the letter
       } else {
         u = 1;
@@ -413,9 +423,16 @@ const isMotionTheme = () => {
         x = q[0]; y = q[1]; a = 1 - r;
       }
       const tone = Math.min(riseTones.length - 1, (u * riseTones.length) | 0);
-      const step = a > 0.66 ? 2 : a > 0.33 ? 1 : 0;
-      const z = (m.s * (0.9 + 0.5 * u)) * scale + 0.5;
+      const fl = m.dust ? 1 : Math.pow(0.5 + 0.5 * Math.sin(t * m.f + m.ph), 3);   // glitter: dim, then a brief flash
+      const af = a * (m.dust ? 0.85 : 0.3 + 0.7 * fl);
+      const step = af > 0.66 ? 2 : af > 0.33 ? 1 : 0;
+      const z = (m.s * (0.9 + 0.5 * u)) * scale + (m.dust ? 0.25 : 0.5);
       fleck[tone][step].rect(x - z / 2, y - z / 2, z, z);
+      if (m.glint && fl > 0.35) {                    // the star: a tapered four-point sparkle, taller than wide, grows with the flash
+        const L = z * (1.2 + 2.6 * fl), H = L * 0.62, w = z * 0.32 + 0.2, st = star[step];
+        st.moveTo(x, y - L); st.lineTo(x + w, y - w); st.lineTo(x + H, y); st.lineTo(x + w, y + w);
+        st.lineTo(x, y + L); st.lineTo(x - w, y + w); st.lineTo(x - H, y); st.lineTo(x - w, y - w); st.closePath();
+      }
       const tl = m.tail;
       if (tl.length && Math.hypot(x - tl[tl.length - 1][0], y - tl[tl.length - 1][1]) > 30) tl.length = 0;   // a respawn
       for (let j = tl.length - 2, g = 0.62; j >= 0; j -= 2, g *= 0.6) {   // ghost specks: the dust it sheds as it climbs
@@ -429,6 +446,8 @@ const isMotionTheme = () => {
       rctx.globalAlpha = 0.22 + 0.16 * j; rctx.fill(streak[k][j]);
       rctx.globalAlpha = 0.42 + 0.27 * j; rctx.fill(fleck[k][j]);
     }
+    rctx.fillStyle = colors.lit;
+    for (let j = 0; j < 3; j++) { rctx.globalAlpha = 0.4 + 0.28 * j; rctx.fill(star[j]); }
     rctx.globalAlpha = 1;
   }
 
