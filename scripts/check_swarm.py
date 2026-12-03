@@ -4,7 +4,8 @@
 For every theme that draws the swarm and six widths (1440 to 360), reads the swarm's own canvases and fails when:
   heart  - any swarm pixel lies inside the heart's silhouette (the ink of all 108 frames of heart-pulse.mp4 as
            row extents, the same table as script.js HEART, taken at the 1.067 breath peak),
-  mark   - any swarm pixel lies over the LoveSpark wordmark's box,
+  mark   - any orbit pixel lies over the LoveSpark wordmark's box (the ascent's motes, .dyson-rise, start on the
+           letters by design, so they are held only to the heart, bar and edge rules),
   bar    - any swarm pixel lies under the sticky site bar with the page at the top,
   edge   - any swarm pixel lies outside the viewport (sideways scroll / clipped arcs).
 Samples 4 moments of the orbit per case. Usage: check_swarm.py [site root] (default: repo root). Exit 1 on failure.
@@ -36,6 +37,7 @@ MEASURE = """(() => {
   const barBottom = bar ? bar.getBoundingClientRect().bottom : 0;
   let inHeart = 0, underBar = 0, offEdge = 0, onMark = 0, minY = 1e9, heartGap = 1e9;
   for (const c of cv) {
+    const ascent = c.classList.contains('dyson-rise');
     const r = c.getBoundingClientRect(), sx = c.width / r.width, sy = c.height / r.height;
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
     for (let y = 0; y < c.height; y++) { const py = r.top + y / sy, sp = span(py);
@@ -46,7 +48,7 @@ MEASURE = """(() => {
         if (sp) { if (px > sp[0] && px < sp[1]) inHeart++; else heartGap = Math.min(heartGap, px < sp[0] ? sp[0] - px : px - sp[1]); }
         if (py < barBottom) underBar++;
         if (px < 0 || px > innerWidth) offEdge++;
-        if (mr && px > mr.left && px < mr.right && py > mr.top + mr.height * .12 && py < mr.bottom) onMark++;
+        if (!ascent && mr && px > mr.left && px < mr.right && py > mr.top + mr.height * .12 && py < mr.bottom) onMark++;
       } }
   }
   return { inHeart, underBar, offEdge, onMark, barGap: Math.round(minY - barBottom), heartGap: Math.round(heartGap) };

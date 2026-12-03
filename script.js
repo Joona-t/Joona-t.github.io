@@ -287,9 +287,25 @@ const isMotionTheme = () => {
   const HEART_CY = (0.1875 + 0.702) / 2, BREATH = 1.067, MARGIN = 12;
   const FULL_R = 300, FPS = 24, SWAY = 0.04;    // the orbits are slow: 24 fps looks the same as 60; mirrored pairs breathe ±4% of their tilt
   const BANDS = 6;                               // depth bands: 0 = farthest, BANDS-1 = nearest
+  // The ascent (2026-12-03, Joona: "i want the dispersion effect thats floating upwards from the lovespark letters to
+  // be stronger so it appears that the dyson swarm is forming or being appended from it"). Motes lift off the tops of
+  // the letters, rise on a curve and dock on a point of a lower orbit below the heart's tip, ride the orbit a moment
+  // and fade into it. MARK_TOP: the top of the wordmark's ink in 96 columns (fraction of the mark's height; null = no
+  // ink), measured from hero-pastel.jpg, the same lettering every theme's wordmark video uses.
+  const MARK_TOP = [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+    .146, .139, .146, .576, .542, .486, null, .326, .292, .264, .257, .264, .285, .34, .271, .278, .278, .285, .431,
+    .271, .278, .375, .306, .271, .25, .25, .285, .368, .514, .167, .146, .139, .132, .132, .174, .278, .278, .264,
+    .299, .278, .271, .285, .333, null, .312, .278, .264, .264, .264, .306, null, .285, .271, .257, .285, .278, .278,
+    .139, .118, .118, .403, .292, .285, .278, .285, null, null, null, null, null, null, null, null, null, null, null,
+    null, null, null, null, null];
+  const MOTES = 300, RISE = [2.4, 4.2], RIDE = 1.4, TAIL = 5;   // motes alive at full width; rise and ride seconds; tail samples
+  // Glitter x space dust (Joona, 2026-12-04: "make it more intricate and half of them 50% smaller, think glitter x space
+  // dust"): every other mote is dust at half size, steady; the rest are glitter flakes that flash as they turn, and one
+  // flake in four is a glint, a four-point star in the swarm's lit colour that grows with its flash.
 
-  let wrap = null, back = null, front = null, bctx = null, fctx = null;
-  let rings = [], scale = 1, dpr = 1, raf = 0, last = 0, t = 0, colors = null, tones = [];
+  let wrap = null, back = null, front = null, bctx = null, fctx = null, rise = null, rctx = null;
+  let cols = [], docks = [], motes = [], riseBox = { x: 0, y: 0, w: 0, h: 0 };
+  let rings = [], scale = 1, dpr = 1, raf = 0, last = 0, t = 0, colors = null, tones = [], riseTones = [];
   let rnd = 7;                                   // seeded: the same swarm on every visit
   const rand = () => ((rnd = (rnd * 16807) % 2147483647) - 1) / 2147483646;
 
@@ -302,7 +318,11 @@ const isMotionTheme = () => {
   function readColors() {
     const cs = getComputedStyle(document.documentElement);
     const v = (n, d) => cs.getPropertyValue(n).trim() || d;
-    const ink = v('--swarm-ink', '#8c3862'), lit = v('--swarm-lit', '#ff4fb3');
+    const ink = v('--swarm-ink', '#8c3862'), lit = v('--swarm-lit', '#ff4fb3'), mark = v('--mark-ink', lit);
+    // the ascent's colour ramp: the wordmark's ink at lift-off, the swarm's ink at the dock
+    const m = hex(mark), b0 = hex(ink);
+    riseTones = Array.from({ length: 4 }, (_, i) => !m || !b0 ? (i < 2 ? mark : ink)
+      : `rgb(${m.map((x, j) => Math.round(x + (b0[j] - x) * i / 3)).join(',')})`);
     // one tone per depth band: far = the star-lit colour, near = the ink, blended in between
     const a = hex(lit), b = hex(ink);
     tones = Array.from({ length: BANDS }, (_, i) => {
@@ -389,6 +409,114 @@ const isMotionTheme = () => {
       c.width = sizeW * dpr; c.height = sizeH * dpr;
       c.style.width = sizeW + 'px'; c.style.height = sizeH + 'px';
     }
+    layoutRise(mark, cy, (0.702 - HEART_CY) * s + MARGIN);
+  }
+
+  // The ascent's geometry, in the swarm's frame (origin = the heart's ink centre): where motes lift off (the top of
+  // each inked column of the wordmark) and where they may dock (orbit points below the heart's tip, so the whole
+  // Bezier from letter to dock lies below the heart: its control point sits between the two in height).
+  const docLeft = (e) => { let x = 0; for (; e; e = e.offsetParent) x += e.offsetLeft; return x; };
+  function layoutRise(mark, cy, tipY) {
+    cols = []; docks = [];
+    if (!mark || !mark.offsetWidth) { rise.style.display = 'none'; motes = []; return; }
+    const ox = docLeft(host) + host.offsetWidth / 2;
+    const mx = docLeft(mark) - ox, my = docTop(mark) - cy, mw = mark.offsetWidth, mh = mark.offsetHeight;
+    MARK_TOP.forEach((top, i) => { if (top !== null) cols.push([mx + (i + 0.5) / MARK_TOP.length * mw, my + top * mh, mh]); });
+    for (let k = 0; k < rings.length; k++) for (let i = 0; i < 180; i++) {
+      const a = i / 180 * Math.PI * 2, p = project(rings[k], a, 0, 0, 0);
+      if (p[1] > tipY + 6 && p[2] > -rings[k].R * 0.2) docks.push({ k, a, x: p[0], y: p[1] });   // lower arc, near side
+    }
+    if (!docks.length) { rise.style.display = 'none'; motes = []; return; }
+    rise.style.display = '';
+    let y0 = Infinity;
+    for (const d of docks) y0 = Math.min(y0, d.y);
+    const half = Math.ceil(Math.max(sizeW / 2, mw / 2) + 8);
+    riseBox = { x: -half, y: Math.floor(y0 - 60 * scale), w: half * 2, h: Math.ceil(my + mh * 0.62 - (y0 - 60 * scale)) };
+    rise.width = riseBox.w * dpr; rise.height = riseBox.h * dpr;
+    rise.style.width = riseBox.w + 'px'; rise.style.height = riseBox.h + 'px';
+    rise.style.left = riseBox.x + 'px'; rise.style.top = riseBox.y + 'px';
+    const n = Math.round(MOTES * scale);
+    motes = Array.from({ length: n }, (_, i) => spawn(t - rand() * (RISE[1] + RIDE), i));
+  }
+  function spawn(born, i) {
+    if (!cols.length || !docks.length) return null;
+    const c = cols[(rand() * cols.length) | 0];
+    const sx = c[0] + (rand() - 0.5) * 6, sy = c[1] + rand() * c[2] * 0.12;
+    // a dock near overhead: weigh orbit points by closeness in x, so the word feeds the swarm above it
+    let d = docks[0], best = Infinity;
+    for (let j = 0; j < 10; j++) {
+      const e = docks[(rand() * docks.length) | 0], cost = Math.abs(e.x - sx) * (0.6 + rand());
+      if (cost < best) { best = cost; d = e; }
+    }
+    const dust = i % 2 === 0, glint = !dust && rand() < 0.25;
+    return { born, sx, sy, d, T: RISE[0] + rand() * (RISE[1] - RISE[0]), ph: rand() * 6.28, i, dust, glint,
+      s: (0.8 + rand() * 0.8) * (dust ? 0.5 : 1),
+      f: 2.5 + rand() * 4,                                               // flash rate (rad/s) of a glitter flake
+      hx: (rand() < 0.5 ? -1 : 1) * (2 + rand() * 4), tail: [] };       // helix: px of swirl while it climbs
+  }
+
+  // One frame of the ascent, batched by colour and alpha step: a fleck at the head, fainter specks where it was, and
+  // the glints' stars in their own paths.
+  function drawRise(sw) {
+    if (!rctx || !motes.length) return;
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rctx.clearRect(0, 0, riseBox.w, riseBox.h);
+    rctx.translate(-riseBox.x, -riseBox.y);
+    const streak = riseTones.map(() => [new Path2D(), new Path2D(), new Path2D()]);   // [tone][alpha step]
+    const fleck = riseTones.map(() => [new Path2D(), new Path2D(), new Path2D()]);
+    const star = [new Path2D(), new Path2D(), new Path2D()];
+    for (let i = 0; i < motes.length; i++) {
+      let m = motes[i];
+      if (!m) { m = motes[i] = spawn(t, i); if (!m) continue; }
+      const age = t - m.born;
+      if (age < 0) continue;
+      if (age > m.T + RIDE) { motes[i] = spawn(t, i); continue; }
+      const ring = rings[m.d.k];
+      let x, y, a, u;
+      if (age < m.T) {
+        u = age / m.T;
+        const e = u * u * (3 - 2 * u);                                  // lift off slowly, glide in to the dock
+        const q = project(ring, m.d.a, 0, 0, sw);
+        const cx = m.sx + Math.sin(m.ph) * 14 * scale, cy = m.sy - (m.sy - q[1]) * 0.6;   // control: above the letter
+        const v = 1 - e;
+        x = v * v * m.sx + 2 * v * e * cx + e * e * q[0];
+        y = v * v * m.sy + 2 * v * e * cy + e * e * q[1];
+        x += Math.sin(t * 1.9 + m.ph) * 2.2 * scale * v;                // a flicker of drift while it is loose
+        x += Math.sin(u * Math.PI * 3 + m.ph) * m.hx * scale * v;          // and a swirl, unwinding as it docks
+        a = Math.min(1, u / 0.08);                                       // fades in as it leaves the letter
+      } else {
+        u = 1;
+        const r = (age - m.T) / RIDE;
+        const q = project(ring, m.d.a + ring.w * (age - m.T), 0, 0, sw);   // rides the orbit, then fades into it
+        x = q[0]; y = q[1]; a = 1 - r;
+      }
+      const tone = Math.min(riseTones.length - 1, (u * riseTones.length) | 0);
+      const fl = m.dust ? 1 : Math.pow(0.5 + 0.5 * Math.sin(t * m.f + m.ph), 3);   // glitter: dim, then a brief flash
+      const af = a * (m.dust ? 0.85 : 0.3 + 0.7 * fl);
+      const step = af > 0.66 ? 2 : af > 0.33 ? 1 : 0;
+      const z = (m.s * (0.9 + 0.5 * u)) * scale + (m.dust ? 0.25 : 0.5);
+      fleck[tone][step].rect(x - z / 2, y - z / 2, z, z);
+      if (m.glint && fl > 0.35) {                    // the star: a tapered four-point sparkle, taller than wide, grows with the flash
+        const L = z * (1.2 + 2.6 * fl), H = L * 0.62, w = z * 0.32 + 0.2, st = star[step];
+        st.moveTo(x, y - L); st.lineTo(x + w, y - w); st.lineTo(x + H, y); st.lineTo(x + w, y + w);
+        st.lineTo(x, y + L); st.lineTo(x - w, y + w); st.lineTo(x - H, y); st.lineTo(x - w, y - w); st.closePath();
+      }
+      const tl = m.tail;
+      if (tl.length && Math.hypot(x - tl[tl.length - 1][0], y - tl[tl.length - 1][1]) > 30) tl.length = 0;   // a respawn
+      for (let j = tl.length - 2, g = 0.62; j >= 0; j -= 2, g *= 0.6) {   // ghost specks: the dust it sheds as it climbs
+        const w = z * g;
+        streak[tone][Math.max(0, step - 1)].rect(tl[j][0] - w / 2, tl[j][1] - w / 2, w, w);
+      }
+      tl.push([x, y]); if (tl.length > TAIL) tl.shift();
+    }
+    for (let k = 0; k < riseTones.length; k++) for (let j = 0; j < 3; j++) {
+      rctx.strokeStyle = rctx.fillStyle = riseTones[k];
+      rctx.globalAlpha = 0.22 + 0.16 * j; rctx.fill(streak[k][j]);
+      rctx.globalAlpha = 0.42 + 0.27 * j; rctx.fill(fleck[k][j]);
+    }
+    rctx.fillStyle = colors.lit;
+    for (let j = 0; j < 3; j++) { rctx.globalAlpha = 0.4 + 0.28 * j; rctx.fill(star[j]); }
+    rctx.globalAlpha = 1;
   }
 
   function build() {
@@ -417,9 +545,10 @@ const isMotionTheme = () => {
     wrap.setAttribute('aria-hidden', 'true');
     back = document.createElement('canvas'); back.className = 'dyson-back';
     front = document.createElement('canvas'); front.className = 'dyson-front';
-    wrap.append(back, front);
+    rise = document.createElement('canvas'); rise.className = 'dyson-rise';
+    wrap.append(back, rise, front);
     host.appendChild(wrap);
-    bctx = back.getContext('2d'); fctx = front.getContext('2d');
+    bctx = back.getContext('2d'); fctx = front.getContext('2d'); rctx = rise.getContext('2d');
     colors = readColors();
     layout();
   }
@@ -490,6 +619,7 @@ const isMotionTheme = () => {
       if (layer === 0) { c.globalAlpha = 0.9; c.fillStyle = colors.lit; c.fill(L.glint); }
       c.globalAlpha = 1;
     });
+    drawRise(sw);
   }
 
   function frame(now) {
