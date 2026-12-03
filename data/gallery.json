@@ -246,6 +246,13 @@
           "link_label": "Open guide ✦"
         },
         {
+          "title": "3D Agentic Studio ⬢",
+          "badge": "Print archive · Under construction",
+          "desc": "My archive of real 3D prints, designed together with AI agents: photos of every print, what we learned, and the files, free to download. A beginner's guide to making your own, too. Seven themes and reading fonts, OpenDyslexic included. <strong>Under construction</strong> — published early on purpose, growing one print at a time.",
+          "url": "https://lovespark.love/3d-agentic-studio/",
+          "link_label": "Visit ✦"
+        },
+        {
           "title": "OpenAI Watch ◉",
           "badge": "Daily feed",
           "desc": "A daily intelligence feed for OpenAI releases, patches, deprecations, security notes and platform signals.",
