@@ -16,6 +16,28 @@
 **RSI:** ~2 h -> the slow ankh shipped because verify_site.py ran against a local server, where a 122 KB file arrives in 5 ms; nothing measured when theme art is requested -> `late_art` is now measured and gated, and fails on the old code.
 **Files:** index.html, script.js, styles.css, archive/styles-retro.css, sparky-brain/index.html, scripts/verify_site.py, scripts/make_glyph_ink_tiles.py, assets/{hero-ankh-beige,hero-ankh-ink,glyph-ink-basalt,glyph-ink-parchment}.webp (PNGs removed)
 
+## 2026-12-04: ITER: the ascent as glitter x space dust (shipped with the ascent below)
+Joona, on the preview: "yes do it but make it more intricate and half of them 50% smaller / think glitter x space dust".
+300 motes at full width; every other one is dust at half size and steady, the rest are glitter flakes whose alpha
+flashes (cubed sine, each its own rate); a quarter of the flakes are glints, a tapered four-point sparkle in the swarm's
+lit colour that grows with the flash. Paths swirl a few px as they climb (x only, so the below-the-heart guarantee
+holds). First glint shape was a flat plus sign: read as clip-art, replaced by the tapered star.
+Checks: check_swarm 36/36; layout 0 problems over 56. Cost (CDP TaskDuration, 1440x900, Holo+Neon, 12 runs of 5 s
+each): live median ~87 ms/s, this ~95 (+9%).
+
+## 2026-12-03: ITER: the ascent, the wordmark feeds the swarm
+Joona: "i want the dispersion effect thats floating upwards from the lovespark letters to be stronger so it appears
+that the dyson swarm is forming or being appended from it". The rising glyphs were baked into the wordmark video, too
+faint to read as a link. Added a third swarm canvas (.dyson-rise, between the back orbits and the heart): ~230 motes
+at full width (scaled with the swarm) lift off the top of each inked column of the wordmark (MARK_TOP, measured from
+hero-pastel.jpg), rise on a Bezier, change from the wordmark's ink (--mark-ink) to the swarm's ink, dock on a lower-arc
+orbit point below the heart's tip, ride the orbit 1.4 s and fade into it. The whole path stays below the heart (the
+control point sits between letter and dock in height). First pass used line tails: they read as map pins, replaced by
+two ghost specks per mote.
+Checks: check_swarm.py now reads the ascent canvas too (held to heart/bar/edge, exempt from the wordmark rule since it
+starts on the letters): 36/36 clean; a copy with docks allowed beside the heart fails 0/36 (inHeart 20+). Layout 0
+problems over 56. Cost (CDP TaskDuration, 1440x900, Holo+Neon, 2x6 runs of 5 s): main median ~82 ms/s, ascent ~88.
+
 ## 2026-12-03: ITER: swarm v6, the #77 armillary solved around the heart; Holo tagline in holographic foil
 
 **Asked by Joona:** "the dyson swarm is also simplistic i prefered the old design", then "make the old design but correct the ui and make it even more intricate"; and "holo mochi colours are light and bright and the good vibes only doesn't utilize all of them nor reflect that".
