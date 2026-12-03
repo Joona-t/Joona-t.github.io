@@ -25,4 +25,6 @@ if [[ "$ok" != "yes" ]]; then
   exit 1
 fi
 echo "verified ${head:0:7}: merging PR #$pr"
-gh pr merge "$pr" --merge
+# --match-head-commit: GitHub refuses the merge if the PR head is no longer the commit verified above
+# (a push between the two calls, or a head GitHub had not caught up with yet).
+gh pr merge "$pr" --merge --match-head-commit "$head"

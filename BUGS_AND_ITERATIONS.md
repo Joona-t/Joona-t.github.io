@@ -1,5 +1,15 @@
 # Bugs & Iterations
 
+## 2026-12-04: BUG: merge_pr.sh could merge a commit it had not verified
+
+**Seen on PR #81:** after a push of `fc6f956`, the script printed "verified 940113c: merging PR #81" and the merge commit `14c462c` has `fc6f956` as its parent. No harm this time: `fc6f956` had its own clean passing run. But the gate named one commit and merged another.
+**Root cause:** the script reads the PR head from `gh pr view` (GitHub had not caught up with the push made seconds earlier), checks `.verify/<that sha>.json`, then calls `gh pr merge`, which merges whatever the head is at that moment. Nothing tied the two together.
+**Fix:** `gh pr merge --match-head-commit "$head"`: GitHub refuses unless the head is the verified commit.
+**Status:** partial. The flag is GitHub's own guard; there is no regression test here that replays a stale head.
+**Also from #81:** `BUGS_AND_ITERATIONS.md` conflicted twice in an hour as main moved (#80, #82); `.gitattributes` now merges it by union locally. The ten-minute full layout check is the window main moved in: run the gate and merge straight after it.
+**RSI:** #81 took 3 merge attempts and about 25 min after approval -> main moved twice under a ten-minute check and the log conflicted each time -> union merge for the log (done), head-match on the merge (this entry).
+**Files:** scripts/merge_pr.sh
+
 ## 2026-12-04: BUG + ITER: basalt / cream were slow to switch; one-click basalt / cream pills; retro back as an archive
 
 **Reported by Joona:** switching to the classic themes "takes forever to load for the Ankh"; "I want Basalt and Cream to be on the left ... with that diagonal straight line ... you can just click on one of them. And then the drop-down menu will be the 4 Korean themes along with our 2 classical themes. And have the original one as well listed in the classic ... the retro one ... the arcade version ... as an archive"; "optimize for performance and latency".
