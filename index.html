@@ -75,6 +75,9 @@
 
   <!-- Grain overlay -->
   <canvas id="glyphField" aria-hidden="true"></canvas>
+  <!-- Hero mark tints (2026-12-03): the hero videos are pale ink on a ~0.90-luminance ground. Each filter keeps
+       alpha = 6 x (0.865 - luminance), so the ground goes fully transparent and the ink takes one exact colour. -->
+  <svg class="mark-filters" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="mark-teal" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.059  0 0 0 0 0.710  0 0 0 0 0.647  -1.2756 -4.2912 -0.4332 0 5.1900"/></filter><filter id="mark-berry" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.639  0 0 0 0 0.063  0 0 0 0 0.290  -1.2756 -4.2912 -0.4332 0 5.1900"/></filter><filter id="mark-neon" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.243  0 0 0 0 0.941  0 0 0 0 0.863  -1.2756 -4.2912 -0.4332 0 5.1900"/></filter></defs></svg>
   <div class="grain-overlay" aria-hidden="true"></div>
 
   <!-- Ambient glow blobs -->

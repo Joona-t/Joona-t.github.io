@@ -1,5 +1,19 @@
 # Bugs & Iterations
 
+## 2026-12-03: ITER: Korean themes get the glyph field and teal marks; a new Dyson swarm; UI pass
+
+**Asked by Joona:** "all korean themes need the glyph grid background like we have in tforge and make the heart and lovespark teal coloured transluscent teal"; then for Gingham Sticker change the heart and text colour; make the Dyson swarm "more detailed and more intricate because it's hard to see what it is right now"; and a final UI pass.
+**What:**
+- Glyph field (the Forge Notebook / T-Forge hatching canvas, `assets/glyph-field.js`) now runs in all four Korean themes, in the notebook's kr-* inks.
+- Hero heart and wordmark: translucent teal in Holo, Seoul and Neon; Gingham in its deep berry sticker ink, since teal fought the pink check. Done with SVG `feColorMatrix` filters in index.html, not chains of CSS hue filters. Alpha is 6 x (0.865 - luminance): the videos' ground (luminance ~0.90, measured on the posters) goes fully transparent and the ink takes one exact colour, so no blend mode is needed and no box can show.
+- Dyson swarm rebuilt on canvas. Before: 180 dots on three flat spinning circles. Now: seven inclined orbits, each crossing the others, 630 collector panels projected from 3D. Each panel keeps facing the star, showing its lit face behind the heart and its dark back in front, with a glint when square-on. Kepler speeds, a slow sway, dust. One canvas sits behind the heart and one in front. Colours come from `--swarm-ink`, `--swarm-lit` and `--swarm-path` per theme; the Korean themes light their panels teal.
+- `.hero` no longer makes a stacking context in any theme. Before, the heart video blended against nothing and its pale frame hid the swarm in a square round the heart. Kawaii's heart now blends with `darken` like the other pinks.
+**Defects found on the way:** first swarm too chunky and crossing the wordmark (fixed: finer panels, nodes kept within ~30deg of level); hue-rotate teal read grey or mint and Neon murky green; faint frame-edge bars and a rounded square under Neon's glow (fixed: tighter threshold, no glow).
+**Cost:** the unbatched swarm took ~110 ms of main thread per second (headless Chromium, software canvas, 2x DPR). Batched into ~15 draw calls per frame, drawn at 24 fps, capped at 1.5x DPR, with canvases sized to the swarm's real extent, it takes ~44 ms/s. Whole page in Holo: 178 -> 112 ms/s (main: 37, which has neither the field nor the canvas swarm in Holo).
+**Verified:** `check_page_layout.py /` 0 problems over 56 combinations (8 themes x 7 widths); `verify_site.py --runs 3` VERIFY OK, switch frame gaps 50-67 ms medians. New `--quick` mode (1440, 768, 390 px): 24 combinations in 106 s, for tuning loops. `verify_site.py` now expects the field on in Korean themes. Screenshots read for every theme's hero, six sections per theme at 1440 and 390 px, and Neon's edges at 3.5x brightness.
+**RSI:** ~2 h -> the swarm's first cost was only found by measuring -> a per-second main-thread budget check for the hero could join verify_site.py (not built yet).
+**Files:** index.html, script.js, styles.css, scripts/verify_site.py
+
 ## 2026-12-03: ITER: theme dropdown with the four Korean themes, Holo Mochi by default
 
 **Asked by Joona:** put the lovespark.love theme changes into a dropdown, replace kawaii and bubblegum with "our other korean themes", have Mochi open by default, and list the four Korean ones first, then the old ones.

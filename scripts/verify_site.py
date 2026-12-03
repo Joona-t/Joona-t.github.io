@@ -58,7 +58,7 @@ RUNS, MAX_GAP, MAX_TASK = opt("--runs", 3), opt("--max-gap", 120.0), opt("--max-
 # Every theme in the dropdown, and every transition type: dark<->light<->motion, Korean<->classic.
 ORDER = ["basalt", "kr-seoul", "parchment", "kr-gingham", "bubblegum", "kr-neon", "pink", "kr-holo", "basalt"]
 EXPECT = {"basalt": (True, True), "parchment": (True, True), "bubblegum": (False, False), "pink": (False, False),
-          "kr-seoul": (False, False), "kr-gingham": (False, False), "kr-holo": (False, False), "kr-neon": (False, False)}
+          "kr-seoul": (True, False), "kr-gingham": (True, False), "kr-holo": (True, False), "kr-neon": (True, False)}
 
 PROBE = """() => { window.__gaps = []; window.__tasks = []; let last = performance.now(), on = true;
   window.__stop = () => { on = false; };

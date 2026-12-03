@@ -174,75 +174,179 @@ const isMotionTheme = () => {
 };
 
 // ══════════════════════════════════════════════════════════════════════════════
-// DYSON SWARM — bubblegum + kawaii only, motion allowed. Three sparse orbital shells
-// of fine dust around the heart (~180 spans; was 5 shells / 1,074). Built when
-// the theme + motion gate passes, torn down (DOM removed) on a switch to
-// basalt/parchment or when reduced motion turns on. Paused via the shared hero
-// visibility gate. CSS still hides it in basalt/parchment/reduced motion as a
-// belt-and-braces fallback.
+// DYSON SWARM — every light theme (not basalt/parchment). Rebuilt 2026-12-03: the
+// old version was 180 dots on three flat spinning circles and did not read as a
+// swarm. Now a real 3D swarm around the heart, drawn on two canvases (one behind
+// the heart, one in front, split by depth):
+//   - inclined orbital rings at different nodes, so they cross like a gyroscope;
+//   - collector panels on each ring that keep facing the star; each is a quad
+//     projected from 3D, so it foreshortens as it turns;
+//   - the lit face shows when a panel is behind the star (it faces us), the
+//     dark back when it is in front: you can read which way they point;
+//   - Kepler speeds (inner rings faster), slow precession of the whole swarm;
+//   - faint orbit paths and dust for texture.
+// Colours come from CSS (--swarm-ink, --swarm-lit, --swarm-path), so every theme
+// tints it. Paused off-screen / hidden tab; one still frame under reduced motion.
 // ══════════════════════════════════════════════════════════════════════════════
 (function initDysonSwarm() {
   const host = document.querySelector('.heart-orb');
   if (!host) return;
 
-  // [radius px, particle count, orbit duration s, direction]
-  const SHELLS = [
-    [165, 50, 300, 'normal'],
-    [323, 60, 447, 'reverse'],
-    [480, 70, 593, 'normal'],
+  // [radius, inclination deg, node deg, collectors, dust]
+  // [radius, inclination deg, node deg, collectors, dust]. Nodes stay within ~30deg of level and inclinations high,
+  // so every orbit is a flat ellipse round the heart and clears the wordmark and tagline below it.
+  const RINGS = [
+    [138, 74, -26, 54, 40],
+    [176, 79, 18, 66, 46],
+    [214, 71, -8, 78, 52],
+    [252, 80, 30, 90, 58],
+    [290, 76, -32, 102, 64],
+    [328, 82, 6, 114, 70],
+    [366, 78, -18, 126, 76],
   ];
+  const MAX_R = 366, FPS = 24;                   // the orbits are slow: 24 fps looks the same as 60
 
-  // Deep mauve palette — enough contrast against the pink page to read.
-  const COLORS = [
-    'rgba( 90,  42,  71, 0.55)',
-    'rgba(140,  56,  98, 0.50)',
-    'rgba(196,  84, 138, 0.55)',
-    'rgba(255,  79, 179, 0.45)',
-    'rgba(255, 121, 198, 0.40)',
-  ];
+  let wrap = null, back = null, front = null, bctx = null, fctx = null;
+  let rings = [], scale = 1, dpr = 1, raf = 0, last = 0, t = 0, colors = null;
+  let rnd = 7;                                   // seeded: the same swarm on every visit
+  const rand = () => ((rnd = (rnd * 16807) % 2147483647) - 1) / 2147483646;
 
-  const DOT_SIZE = 2.5;     // base, multiplied by per-dot 0.55..1.5 jitter
-  const DOT_OPACITY = 0.74; // base, multiplied by per-dot 0.4..1.9 jitter
-  const RADIAL_JITTER = 33; // px, breaks hard wire-frame look
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const v = (n, d) => cs.getPropertyValue(n).trim() || d;
+    return { ink: v('--swarm-ink', '#8c3862'), lit: v('--swarm-lit', '#ff4fb3'), path: v('--swarm-path', 'rgba(196,84,138,.2)') };
+  }
 
-  let swarm = null;
+  // Canvas = the swarm's real extent (sampled over the full sway), not a square: the rings are flat, so a square
+  // canvas was mostly empty pixels to clear and composite every frame.
+  let sizeW = 0, sizeH = 0;
+  function layout() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);         // sub-pixel panels: 1.5x is already sharp
+    scale = Math.max(0.42, Math.min(1, innerWidth / 1150));
+    let mx = 0, my = 0;
+    for (const ring of rings) for (const prec of [-0.12, 0, 0.12]) for (let i = 0; i < 64; i++) {
+      const p = project(ring, (i / 64) * Math.PI * 2, 12, 8, prec);
+      mx = Math.max(mx, Math.abs(p[0])); my = Math.max(my, Math.abs(p[1]));
+    }
+    sizeW = Math.ceil((mx + 12) * 2); sizeH = Math.ceil((my + 12) * 2);
+    for (const c of [back, front]) {
+      c.width = sizeW * dpr; c.height = sizeH * dpr;
+      c.style.width = sizeW + 'px'; c.style.height = sizeH + 'px';
+    }
+  }
 
   function build() {
-    swarm = document.createElement('div');
-    swarm.className = 'dyson-swarm';
-    swarm.setAttribute('aria-hidden', 'true');
-    for (const [radius, count, duration, direction] of SHELLS) {
-      const shell = document.createElement('div');
-      shell.className = 'dyson-shell';
-      shell.style.animation = `dysonOrbit ${duration}s linear infinite ${direction}`;
-      for (let i = 0; i < count; i++) {
-        const angle = (i / count) * 360 + (Math.random() - 0.5) * 4;
-        const r = radius + (Math.random() - 0.5) * RADIAL_JITTER;
-        const size = Math.max(0.3, DOT_SIZE * (0.55 + Math.random() * 0.95)).toFixed(2);
-        const opacity = Math.min(1, DOT_OPACITY * (0.4 + Math.random() * 1.5)).toFixed(2);
-        const color = COLORS[Math.floor(Math.random() * COLORS.length)];
-        const dust = document.createElement('span');
-        dust.style.cssText =
-          `--a:${angle.toFixed(2)}deg;--r:${r.toFixed(1)}px;` +
-          `width:${size}px;height:${size}px;background:${color};opacity:${opacity};`;
-        shell.appendChild(dust);
+    rnd = 7;
+    rings = RINGS.map(([r, inc, node, n, dust], k) => ({
+      r, inc: inc * Math.PI / 180, node: node * Math.PI / 180,
+      w: 0.22 * Math.pow(138 / r, 1.5) * (k % 2 ? -1 : 1),   // Kepler, alternating direction
+      sats: Array.from({ length: n }, (_, i) => ({ a: (i / n) * Math.PI * 2 + rand() * 0.12, s: 0.8 + rand() * 0.5 })),
+      dust: Array.from({ length: dust }, () => ({ a: rand() * Math.PI * 2, dr: (rand() - 0.5) * 18, dz: (rand() - 0.5) * 12, s: 0.45 + rand() * 0.7, o: 0.2 + rand() * 0.4 })),
+    }));
+    wrap = document.createElement('div');
+    wrap.className = 'dyson-swarm';
+    wrap.setAttribute('aria-hidden', 'true');
+    back = document.createElement('canvas'); back.className = 'dyson-back';
+    front = document.createElement('canvas'); front.className = 'dyson-front';
+    wrap.append(back, front);
+    host.appendChild(wrap);
+    bctx = back.getContext('2d'); fctx = front.getContext('2d');
+    colors = readColors();
+    layout();
+  }
+
+  // 3D point on ring k at angle a, radial offset dr, height dz -> screen [x, y, z]
+  function project(ring, a, dr, dz, prec) {
+    const R = (ring.r + dr) * scale;
+    let x = R * Math.cos(a), y = R * Math.sin(a), z = dz * scale;
+    const ci = Math.cos(ring.inc), si = Math.sin(ring.inc);
+    const y1 = y * ci - z * si, z1 = y * si + z * ci;            // tilt about x
+    const n = ring.node + prec, cn = Math.cos(n), sn = Math.sin(n);
+    return [x * cn - y1 * sn, x * sn + y1 * cn, z1];               // spin about the view axis
+  }
+
+  // One frame, batched: every primitive is added to a path keyed by layer (back/front), colour and an alpha band,
+  // then each path is filled or stroked once. ~15 draw calls a frame instead of ~1,100 (2026-12-03 measurement:
+  // the unbatched swarm cost ~110 ms of main thread per second, batched see BUGS_AND_ITERATIONS.md).
+  const BANDS = 4;
+  function draw() {
+    for (const c of [bctx, fctx]) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, sizeW, sizeH); c.translate(sizeW / 2, sizeH / 2); }
+    const prec = Math.sin(t * 0.045) * 0.12;                      // a slow sway, never turning an orbit upright
+    const paths = [bctx, fctx].map(() => ({ orbit: new Path2D(), dust: [new Path2D(), new Path2D()],
+      panel: Array.from({ length: BANDS }, () => new Path2D()), glint: new Path2D() }));
+    for (const ring of rings) {
+      let p0 = project(ring, 0, 0, 0, prec);
+      for (let i = 1; i <= 96; i++) {
+        const p1 = project(ring, (i / 96) * Math.PI * 2, 0, 0, prec);
+        const o = paths[p0[2] < 0 ? 0 : 1].orbit;
+        o.moveTo(p0[0], p0[1]); o.lineTo(p1[0], p1[1]);
+        p0 = p1;
       }
-      swarm.appendChild(shell);
+      const spin = t * ring.w;
+      for (const d of ring.dust) {
+        const p = project(ring, d.a + spin * 0.93, d.dr, d.dz, prec);
+        paths[p[2] < 0 ? 0 : 1].dust[d.o > 0.4 ? 1 : 0].rect(p[0] - d.s / 2, p[1] - d.s / 2, d.s, d.s);
+      }
+      for (const s of ring.sats) {
+        const a = s.a + spin;
+        const p = project(ring, a, 0, 0, prec);
+        const depth = 1 + p[2] / (MAX_R * scale * 4);             // gentle perspective
+        const hw = 1.9 * s.s * depth * scale + 0.45, hh = 1.15 * s.s * depth * scale + 0.35;
+        // panel axes: along the orbit (tangent) and across it (ring normal), both projected from 3D
+        const t1 = project(ring, a + 0.0001, 0, 0, prec);
+        let tx = t1[0] - p[0], ty = t1[1] - p[1];
+        const tl = Math.hypot(tx, ty, t1[2] - p[2]) || 1; tx /= tl; ty /= tl;
+        const n1 = project(ring, a, 0, 1, prec);
+        let nx = n1[0] - p[0], ny = n1[1] - p[1];
+        const nl = Math.hypot(nx, ny, n1[2] - p[2]) || 1; nx /= nl; ny /= nl;
+        const behind = p[2] < 0;
+        // lit face toward us when behind the star; band = how square-on it is
+        const facing = Math.abs(p[2]) / (Math.hypot(p[0], p[1], p[2]) || 1);
+        const q = paths[behind ? 0 : 1].panel[behind ? Math.min(BANDS - 1, (facing * BANDS) | 0) : BANDS - 1];
+        q.moveTo(p[0] + tx * hw + nx * hh, p[1] + ty * hw + ny * hh);
+        q.lineTo(p[0] - tx * hw + nx * hh, p[1] - ty * hw + ny * hh);
+        q.lineTo(p[0] - tx * hw - nx * hh, p[1] - ty * hw - ny * hh);
+        q.lineTo(p[0] + tx * hw - nx * hh, p[1] + ty * hw - ny * hh);
+        q.closePath();
+        if (behind && facing > 0.86) paths[0].glint.rect(p[0] - 0.8, p[1] - 0.8, 1.6, 1.6);   // glint when square-on
+      }
     }
-    host.appendChild(swarm);
+    [bctx, fctx].forEach((c, k) => {
+      const P = paths[k], behind = k === 0;
+      c.globalAlpha = 1; c.strokeStyle = colors.path; c.lineWidth = 0.6; c.stroke(P.orbit);
+      c.fillStyle = colors.ink;
+      c.globalAlpha = behind ? 0.16 : 0.3; c.fill(P.dust[0]);
+      c.globalAlpha = behind ? 0.32 : 0.55; c.fill(P.dust[1]);
+      c.fillStyle = behind ? colors.lit : colors.ink;
+      P.panel.forEach((path, i) => { c.globalAlpha = behind ? 0.4 + 0.45 * (i + 0.5) / BANDS : 0.7; c.fill(path); });
+      if (behind) { c.globalAlpha = 0.75; c.fillStyle = '#ffffff'; c.fill(P.glint); }
+      c.globalAlpha = 1;
+    });
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (!wrap || !heroActivity.active() || mqReduce.matches) return;
+    if (now - last >= 1000 / FPS) { t += Math.min(now - last, 100) / 1000; last = now; draw(); }
+    raf = requestAnimationFrame(frame);
   }
 
   function sync() {
-    const want = isMotionTheme() && !mqReduce.matches;
-    if (want && !swarm) build();
-    if (!want && swarm) { swarm.remove(); swarm = null; }
-    if (swarm) swarm.classList.toggle('is-paused', !heroActivity.active());
+    const want = isMotionTheme();
+    if (want && !wrap) build();
+    if (!want && wrap) { cancelAnimationFrame(raf); raf = 0; wrap.remove(); wrap = null; return; }
+    if (!wrap) return;
+    colors = readColors();
+    draw();                                                          // reduced motion: this still frame only
+    if (!raf && heroActivity.active() && !mqReduce.matches) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
 
   sync();
   document.addEventListener('lovespark:theme', sync);
   if (mqReduce.addEventListener) mqReduce.addEventListener('change', sync);
   heroActivity.subscribe(sync);
+  let rz = 0;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (wrap) { layout(); draw(); } }, 150); });
 })();
 
 // ══════════════════════════════════════════════════════════════════════════════
