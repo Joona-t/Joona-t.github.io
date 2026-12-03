@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>(()=>{try{let t=localStorage.getItem('lovespark-theme')||'basalt';if(t==='candy'||t==='retro'){t=t==='candy'?'bubblegum':'basalt';localStorage.setItem('lovespark-theme',t);}const m={bubblegum:'theme-bubblegum',basalt:'theme-basalt',parchment:'theme-parchment'};if(m[t])document.documentElement.classList.add(m[t]);}catch(_){document.documentElement.classList.add('theme-basalt');}})();</script>
+  <script>(()=>{const r=document.documentElement;try{let t=localStorage.getItem('lovespark-theme')||'kr-holo';if(t==='candy'||t==='retro'){t=t==='candy'?'bubblegum':'basalt';localStorage.setItem('lovespark-theme',t);}const m={bubblegum:'theme-bubblegum',basalt:'theme-basalt',parchment:'theme-parchment'};if(m[t])r.classList.add(m[t]);else if(/^kr-(seoul|gingham|holo|neon)$/.test(t))r.classList.add('theme-kr','theme-'+t);else if(t!=='pink')r.classList.add('theme-kr','theme-kr-holo');}catch(_){r.classList.add('theme-kr','theme-kr-holo');}})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LoveSpark — Retro pink tools for the internet</title>
@@ -47,13 +47,28 @@
           <li><a class="site-nav-link" href="#support">Support</a></li>
         </ul>
       </nav>
-      <!-- Theme switcher (basalt default · bubblegum · parchment · kawaii). Retro archived 2026-10-25.
-           Bubblegum was called "candy" until 2026-10-25; a saved 'candy' is migrated below. -->
-      <div class="theme-switcher" role="group" aria-label="Site theme">
-        <button class="theme-pill" data-theme="basalt" type="button" aria-pressed="true">basalt</button>
-        <button class="theme-pill" data-theme="bubblegum"  type="button" aria-pressed="false">bubblegum</button>
-        <button class="theme-pill" data-theme="parchment" type="button" aria-pressed="false">parchment</button>
-        <button class="theme-pill" data-theme="pink"   type="button" aria-pressed="false">kawaii</button>
+      <!-- Theme dropdown: the four Korean themes first (Holo Mochi is the default since 2026-12-03), then the
+           classic four. Retro archived 2026-10-25; a saved 'candy' (old name of bubblegum) is migrated in <head>. -->
+      <div class="theme-switcher">
+        <button class="theme-pill is-active theme-toggle" id="theme-toggle" type="button"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu" aria-label="Site theme: Holo Mochi">
+          <span class="theme-swatch theme-swatch--kr-holo" aria-hidden="true"></span>
+          <span class="theme-toggle-name">holo mochi</span>
+          <span class="theme-toggle-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="theme-menu" id="theme-menu" role="menu" aria-label="Site theme" hidden>
+          <p class="theme-menu-label" role="presentation">Korean <span lang="ko">한국</span></p>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="kr-seoul"><span class="theme-swatch theme-swatch--kr-seoul" aria-hidden="true"></span>seoul y2k<span class="ko" lang="ko">서울</span></button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="kr-gingham"><span class="theme-swatch theme-swatch--kr-gingham" aria-hidden="true"></span>gingham sticker<span class="ko" lang="ko">깅엄</span></button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="true" data-theme="kr-holo"><span class="theme-swatch theme-swatch--kr-holo" aria-hidden="true"></span>holo mochi<span class="ko" lang="ko">모찌</span></button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="kr-neon"><span class="theme-swatch theme-swatch--kr-neon" aria-hidden="true"></span>neon usagi<span class="ko" lang="ko">네온</span></button>
+          <hr class="theme-menu-sep" role="presentation">
+          <p class="theme-menu-label" role="presentation">Classic</p>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="basalt"><span class="theme-swatch theme-swatch--basalt" aria-hidden="true"></span>basalt</button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="bubblegum"><span class="theme-swatch theme-swatch--bubblegum" aria-hidden="true"></span>bubblegum</button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="parchment"><span class="theme-swatch theme-swatch--parchment" aria-hidden="true"></span>parchment</button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="pink"><span class="theme-swatch theme-swatch--pink" aria-hidden="true"></span>kawaii</button>
+        </div>
       </div>
     </div>
   </header>

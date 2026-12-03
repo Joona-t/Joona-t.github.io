@@ -4,7 +4,7 @@ without a passing run for the exact commit.
 
 What it does, the way a visitor would:
   1. loads the home page and the Forge Notebook; any page error or console error fails;
-  2. clicks every theme button in turn (the real switcher, View Transition wipe included) and, for each switch,
+  2. opens the theme dropdown and picks every theme in turn (the real switcher, View Transition wipe included) and, for each switch,
      records the longest frame gap and long tasks from click until the wipe finishes, plus whether the glyph field and
      the section titles are right for the theme afterwards;
   3. runs the diagram geometry check (scripts/check_svg_diagrams.py) on the notebook,
@@ -55,8 +55,10 @@ if mismatch:
     print("REFUSED: another server answers there. Run without a base URL (it serves this checkout itself) or point it at a server of this tree.")
     sys.exit(2)
 RUNS, MAX_GAP, MAX_TASK = opt("--runs", 3), opt("--max-gap", 120.0), opt("--max-task", 100.0)
-ORDER = ["basalt", "parchment", "bubblegum", "pink", "basalt"]          # every transition type: dark<->light<->motion
-EXPECT = {"basalt": (True, True), "parchment": (True, True), "bubblegum": (False, False), "pink": (False, False)}
+# Every theme in the dropdown, and every transition type: dark<->light<->motion, Korean<->classic.
+ORDER = ["basalt", "kr-seoul", "parchment", "kr-gingham", "bubblegum", "kr-neon", "pink", "kr-holo", "basalt"]
+EXPECT = {"basalt": (True, True), "parchment": (True, True), "bubblegum": (False, False), "pink": (False, False),
+          "kr-seoul": (False, False), "kr-gingham": (False, False), "kr-holo": (False, False), "kr-neon": (False, False)}
 
 PROBE = """() => { window.__gaps = []; window.__tasks = []; let last = performance.now(), on = true;
   window.__stop = () => { on = false; };
@@ -64,7 +66,9 @@ PROBE = """() => { window.__gaps = []; window.__tasks = []; let last = performan
   new PerformanceObserver(l => l.getEntries().forEach(e => window.__tasks.push(e.duration))).observe({type: 'longtask'}); }"""
 STATE = """() => { const c = document.getElementById('glyphField');
   return {field: !!c && getComputedStyle(c).display !== 'none',
-          ink: [...document.querySelectorAll('.section-title')].every(h => getComputedStyle(h).backgroundImage.includes('glyph-ink'))}; }"""
+          ink: [...document.querySelectorAll('.section-title')].every(h => getComputedStyle(h).backgroundImage.includes('glyph-ink')),
+          menuClosed: document.getElementById('theme-menu').hidden,
+          checked: document.querySelector('.theme-option[aria-checked="true"]')?.dataset.theme}; }"""
 
 fails, report = [], {"base": BASE, "served": SERVED, "identity": "matched", "blocked": blocks, "switches": []}
 with sync_playwright() as p:
@@ -78,9 +82,10 @@ with sync_playwright() as p:
             pg.route(f"**/*{s}*", lambda r: r.abort())
         pg.goto(BASE + "/", wait_until="networkidle"); pg.wait_for_timeout(1500)
         for theme in ORDER:
-            pill = pg.locator(f'.theme-pill[data-theme="{theme}"]').first
+            pg.click("#theme-toggle")                         # the real dropdown: open, then pick
+            option = pg.locator(f'.theme-option[data-theme="{theme}"]').first
             pg.evaluate(PROBE)
-            pill.click()
+            option.click()
             pg.wait_for_function("() => !document.documentElement.classList.contains('is-theme-wipe')", timeout=5000)
             pg.wait_for_timeout(250)
             pg.evaluate("() => window.__stop()")
@@ -90,6 +95,8 @@ with sync_playwright() as p:
                    "frames": len(gaps), "long_tasks_ms": [round(t) for t in tasks], **st}
             report["switches"].append(row)
             want = EXPECT[theme]
+            if not st["menuClosed"] or st["checked"] != theme:
+                fails.append(f"run {run} -> {theme}: menu open={not st['menuClosed']}, checked={st['checked']}")
             if (st["field"], st["ink"]) != want:
                 fails.append(f"run {run} -> {theme}: field={st['field']} ink={st['ink']}, expected {want}")
             if row["max_gap_ms"] > MAX_GAP: fails.append(f"run {run} -> {theme}: frame gap {row['max_gap_ms']} ms > {MAX_GAP}")
