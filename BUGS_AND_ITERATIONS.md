@@ -10,6 +10,7 @@
 - Phone heart sized to its 200 px orb.
 - Korean taglines: a gradient in each theme's own inks, and the 𓈗 hieroglyph (as on basalt) for the emoji. The gradient stops are ≥ 3.4:1 on the page ground.
 **New check:** `scripts/check_swarm.py` reads the swarm's rendered canvas pixels in the 6 swarm themes x 6 widths (1440-360), at 4 moments of the orbit each. It fails on any pixel inside the heart's ink, under the site bar or off screen. On main before this fix it failed all 36 cases (~2,400 swarm pixels inside the heart per case); after it, 36/36 clean.
+**Also fixed (flaky checks):** `verify_site.py` failed a run on `ERR_CONNECTION_RESET`, the same flake as the earlier one-off "image failed" flags. The cause: Python 3.13's `ThreadingHTTPServer` listens with a backlog of 5, and Chromium's parallel requests overflow it. `check_gallery_panel.py` already had the fix (backlog 128); it is now in `verify_site.py`, `check_page_layout.py` and `check_swarm.py` too.
 **Verified:** `check_swarm.py` 36/36; `check_page_layout.py /` 0 problems over 56 combinations; screenshots of the 4 Korean and 2 classic pink themes at 1440, 390 and 360 px, read at 2x.
 **RSI:** ~1.5 h -> the phone crossing shipped because the swarm was only ever looked at on desktop -> fixed at the source (sized from the heart) and enforced by check_swarm.py at six widths.
 **Files:** script.js, styles.css, scripts/check_swarm.py
