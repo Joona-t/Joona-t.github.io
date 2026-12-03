@@ -8,7 +8,8 @@ Now: the page's five clouds one step deeper (pink #f7b3d9, sky #a9cdf5, butter #
 #a9e6c8) in pearl order (not spectral), repeating every 50% so the 10 s slide loops seamlessly, with a 0.75 px keyline
 in the theme's violet ink (#6d35d8, 6.9:1 on #efe4ff) as the letters' edge. First draft of the stops was in spectrum
 order and not periodic (the loop would jump); caught reading the stops before the first shot.
-Checks: full-res tagline at 3x (three moments of the slide, desktop + phone) and 1x inspected; layout 0/56.
+Checks: full-res tagline at 3x (three moments of the slide, desktop + phone) and 1x inspected; layout 0 problems over
+49 (7 themes since the quick-toggle merge, x 7 widths).
 
 ## 2026-12-04: BUG + ITER: basalt / cream were slow to switch; one-click basalt / cream pills; retro back as an archive
 
