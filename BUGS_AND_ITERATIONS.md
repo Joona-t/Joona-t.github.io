@@ -1,5 +1,20 @@
 # Bugs & Iterations
 
+## 2026-12-03: ITER: swarm v6, the #77 armillary solved around the heart; Holo tagline in holographic foil
+
+**Asked by Joona:** "the dyson swarm is also simplistic i prefered the old design", then "make the old design but correct the ui and make it even more intricate"; and "holo mochi colours are light and bright and the good vibes only doesn't utilize all of them nor reflect that".
+**What:**
+- Swarm v6: the #77 look (orbits each at its own tilt, crossing like an armillary sphere), now 9 orbits (#77 had 7, v5 had 4). Each one is solved around the heart instead of drawn through it. `layout()` finds the flattest ellipse that still holds the heart's real silhouette plus 12 px. The silhouette is the ink of all 108 frames of heart-pulse.mp4, as row extents. The solver then lowers an orbit's tilt until it clears the site bar and the wordmark, and fits the widths to the screen. v5's depth bands and collector trains are kept.
+- Mirrored pairs all crossed the vertical axis at one point under the heart, a knot (an ellipse is symmetric through its centre, and every orbit hugged the heart's tip). Fixed with a ladder: pairs are taken in order of their natural crossing, and each is pushed at least 11 px beyond the pair inside it. The crossings now weave into a lattice.
+- The heart's measured silhouette replaced v5's ink box. The real ink spans y .19-.70 of the frame, not .10-.70; the .10 came from stray specks.
+- Holo tagline: holographic foil in all five page hues (pink, peach, violet, sky, mint), two cycles across a 200% band, so every frame shows all five as it slides. A thin plum keyline holds the letters; the bright hues are 2.0-3.1:1 on the ground, below 4.5:1 for 16-22 px text, a trade made for the foil look and stated here. The shimmer is stepped at 20 updates/s: at 60 fps it cost ~20 ms of main thread per second, stepped ~1.
+**Defects found on the way:** the knot (above); the shimmer did not move, because the shared Korean rule's `background` shorthand reset `background-size` (fixed with specificity); with one cycle across the band only half the hues showed at a time.
+**Check:** `check_swarm.py` now tests the heart's silhouette (not its box) and also fails on any pixel over the wordmark. On the #77 swarm it fails 36/36 (up to ~2,200 pixels in the heart); v6 passes 36/36, with at least 18 px between the swarm and the heart and 13 px below the bar.
+**Cost:** main thread per second, Holo, hero in view, 3 runs each (headless Chromium, 2x DPR): v5 97-100 ms, v6 107-110 ms. v6 with the shimmer off: 102-110 ms.
+**Verified:** check_swarm.py 36/36; check_page_layout.py / 0 problems over 56 combinations; screenshots of the Korean and classic pink themes at 1440 and 390 px, and the tagline at 3x over time.
+**RSI:** ~1.5 h -> the knot and the unstepped shimmer were both found only by looking and measuring -> both measured now (crossings by eye; a frame-cost budget in verify_site.py would catch the shimmer class, not built yet).
+**Files:** script.js, styles.css, scripts/check_swarm.py
+
 ## 2026-12-03: BUG + ITER: the swarm crossed the heart (worst on phones); swarm v5 in 3D; Korean taglines
 
 **Reported by Joona:** "ui is broken" (a tangled swarm), then "make the visual for the dyson swarm be 3dimensional keeping this existing work and not cross through the heart", then "this current ui is not sota if we are making mistakes, the public will call it slop, but what we create is art". Also: "Good Vibes Only" in each Korean theme's own colours, and the basalt hieroglyph in place of the sunglasses emoji.

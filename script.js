@@ -192,19 +192,32 @@ const isMotionTheme = () => {
   const host = document.querySelector('.heart-orb');
   if (!host) return;
 
-  // v5 (2026-12-03, Joona: 3D, "not cross through the heart", and "what we create is art").
-  // Four NESTED rings: one centre, one node line, width and on-screen height (radius x cos inclination) both growing
-  // outward, so no two orbits ever cross and none crosses the heart: the front arc passes below it, the back arc
-  // above and behind it. Depth carries the 3D: near arcs are heavier and darker, far arcs hairline and lit by the
-  // star; collectors fly in trains and grow as they come toward us. The whole system breathes by a shared tilt.
-  // Sizes come from the heart, not the window: the heart's ink (measured from heart-pulse.mp4) fills x .237-.758 and
-  // y .100-.702 of its box, so its centre sits 9.9% of the box above the box centre and its half-height is 30.1% of
-  // the box (32.1% at the 1.067 breath peak). Each ring's on-screen half-height is that x (1.25 + 0.085 k), which
-  // clears the heart by ~19 px on desktop and keeps the outer arc under the site bar on a 360 px phone; widths
-  // shrink to fit the viewport. [radius px at full width, trains, panels per train]
-  const RINGS = [[200, 4, 11], [226, 5, 12], [252, 5, 14], [278, 6, 15]];
-  const MAX_R = 278, FPS = 24, SWAY = 0.022;    // the orbits are slow: 24 fps looks the same as 60; sway ~1.3 deg
-  const INK_UP = 0.099, INK_HALF = 0.321;
+  // v6 (2026-12-03, Joona: "make the old design but correct the ui and make it even more intricate").
+  // The #77 look, nine orbits each at its own tilt, crossing one another like an armillary sphere, but solved
+  // around the heart instead of drawn through it. For every orbit, layout() finds the flattest ellipse (ring
+  // radius a, node angle) that still holds the heart's real silhouette plus a margin (HEART: the ink of all
+  // 108 frames of heart-pulse.mp4, as row extents, fraction of the box), then lowers the tilt until the orbit
+  // clears the site bar and the wordmark. Mirrored pairs keep it symmetric; depth bands carry the 3D (near
+  // arcs heavy in the ink, far arcs hairline in the star-lit colour); collectors fly in tapered trains.
+  // [radius px at full width, node deg, trains, panels per train]. An ellipse is symmetric through its centre and a
+  // mirrored pair crosses on the vertical axis, so if every orbit just hugged the heart they would all cross the
+  // axis at one point above and one below it (a knot, seen 2026-12-03). layout() builds a ladder instead: each
+  // pair crosses the axis at least RUNG_GAP px beyond the pair inside it.
+  const RINGS = [
+    [300, 0, 6, 16],
+    [280, 16, 5, 14], [280, -16, 5, 14],
+    [250, 32, 5, 13], [250, -32, 5, 13],
+    [215, 48, 4, 12], [215, -48, 4, 12],
+    [180, 64, 4, 10], [180, -64, 4, 10],
+  ];
+  const RUNG_GAP = 11;
+  // [y, x left, x right] of the heart's ink (union over every frame of the video), fractions of its box
+  const HEART = [[.1875, .33, .67], [.20, .304, .694], [.23, .271, .725], [.26, .252, .746], [.29, .242, .754],
+    [.32, .238, .758], [.35, .238, .762], [.38, .238, .758], [.41, .246, .754], [.44, .254, .74], [.47, .271, .725],
+    [.50, .285, .706], [.53, .312, .685], [.56, .331, .662], [.59, .373, .625], [.62, .404, .598], [.65, .435, .567],
+    [.68, .467, .531], [.702, .5, .5]];
+  const HEART_CY = (0.1875 + 0.702) / 2, BREATH = 1.067, MARGIN = 12;
+  const FULL_R = 300, FPS = 24, SWAY = 0.04;    // the orbits are slow: 24 fps looks the same as 60; mirrored pairs breathe ±4% of their tilt
   const BANDS = 6;                               // depth bands: 0 = farthest, BANDS-1 = nearest
 
   let wrap = null, back = null, front = null, bctx = null, fctx = null;
@@ -232,29 +245,75 @@ const isMotionTheme = () => {
     return { ink, lit };
   }
 
-  // Canvas = the swarm's real extent (sampled over the full sway), not a square: the rings are flat, so a square
-  // canvas was mostly empty pixels to clear and composite every frame.
+  // Flattest ellipse (half-height b) of ring radius a, turned by th, that still holds every silhouette point
+  function minB(pts, a, th) {
+    const c = Math.cos(th), s = Math.sin(th);
+    let b = 0;
+    for (const [x, y] of pts) {
+      const xr = x * c + y * s, yr = -x * s + y * c;
+      if (Math.abs(xr) >= a * 0.995) return Infinity;
+      b = Math.max(b, Math.abs(yr) / Math.sqrt(1 - (xr / a) * (xr / a)));
+    }
+    return b;
+  }
+  const docTop = (e) => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };
+
+  // Canvas = the swarm's real extent (sampled over the full sway), not a square: most of a square canvas
+  // would be empty pixels to clear and composite every frame.
   let sizeW = 0, sizeH = 0;
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);         // sub-pixel panels: 1.5x is already sharp
     const heart = host.querySelector('.heart-mark');
     const size = (heart && heart.offsetWidth) || host.offsetWidth || 240;   // layout size: unaffected by the breath
-    const sx = Math.min(1, (innerWidth / 2 - 12) / MAX_R);
+    const s = size * BREATH, pts = [];
+    for (const [y, l, r] of HEART) for (const x of [l, r]) {
+      const dx = (x - 0.5) * s, dy = (y - HEART_CY) * s, d = Math.hypot(dx, dy) || 1, g = (d + MARGIN) / d;
+      pts.push([dx * g, dy * g]);
+    }
+    // room: from the heart's ink centre up to the sticky site bar and down to the wordmark (layout offsets, not
+    // getBoundingClientRect: the hero's entrance animation moves the boxes while this runs)
+    const cy = docTop(host) + host.offsetHeight / 2 + (HEART_CY - 0.5) * size;
+    const bar = document.querySelector('.site-bar'), mark = document.querySelector('.hero-mark');
+    const up = cy - (bar ? bar.offsetHeight : 0), down = mark && mark.offsetHeight ? docTop(mark) - cy : up;
+    const hMax = Math.min(up, down) - 14, wMax = innerWidth / 2 - 14;
+    const sx = Math.min(1, wMax / FULL_R);
     scale = Math.max(0.6, sx);
-    // never under the sticky site bar at the top of the page: cap the tallest ring at the room above the heart's ink
-    // (layout offsets, not getBoundingClientRect: the hero's entrance animation moves the box while this runs)
-    let top = 0; for (let e = host; e; e = e.offsetParent) top += e.offsetTop;
-    const bar = document.querySelector('.site-bar');
-    const room = top + host.offsetHeight / 2 - size * INK_UP - (bar ? bar.offsetHeight : 0) - 10;
-    const fit = Math.min(1, room / (size * INK_HALF * (1.25 + 0.085 * (RINGS.length - 1))));
-    rings.forEach((ring, k) => {
-      ring.R = ring.r * sx;
-      ring.inc = Math.acos(Math.min(0.98, fit * size * INK_HALF * (1.25 + 0.085 * k) / ring.R));
-    });
-    wrap.style.top = `calc(50% - ${(size * INK_UP).toFixed(1)}px)`;
+    // Fit one orbit: radius a, tilt lowered until it fits the room, half-height b at least the silhouette's and at
+    // least what puts its axis crossing at distance `rung` (1/r^2 = sin^2/a^2 + cos^2/b^2 at 90 deg).
+    const r90 = (a, b, th) => 1 / Math.sqrt(Math.sin(th) ** 2 / (a * a) + Math.cos(th) ** 2 / (b * b));
+    function fit(ring, rung) {
+      const a = ring.r * sx;
+      let th = ring.node0, b = 0;
+      for (let i = 0; i < 80; i++) {
+        const q = rung ? 1 / (rung * rung) - Math.sin(th) ** 2 / (a * a) : 1;
+        const bRung = !rung ? 0 : q > 0 ? Math.abs(Math.cos(th)) / Math.sqrt(q) : Infinity;
+        b = Math.min(a * 0.97, Math.max(minB(pts, a, th), bRung));
+        const h = Math.hypot(a * Math.sin(th), b * Math.cos(th)) * (1 + SWAY * 0.6);
+        if (h <= hMax || Math.abs(th) < 0.005) break;
+        th *= 0.94;
+      }
+      return { a, th, b, r: r90(a, b, th) };
+    }
+    // The ladder: take the pairs in order of where they would naturally cross the axis, and move each one out to
+    // at least RUNG_GAP beyond the pair before it.
+    const gap = RUNG_GAP * size / 240;
+    const groups = [...new Set(rings.map(r => Math.abs(r.node0)))]
+      .map(n => ({ n, nat: fit(rings.find(r => Math.abs(r.node0) === n), 0).r }))
+      .sort((x, y) => x.nat - y.nat);
+    let prev = -Infinity;
+    for (const g of groups) {
+      const target = Math.max(g.nat, prev + gap);
+      let got = 0;
+      for (const ring of rings) if (Math.abs(ring.node0) === g.n) {
+        const f = fit(ring, target);
+        ring.R = f.a; ring.node = f.th; ring.inc = Math.acos(f.b / f.a); got = f.r;
+      }
+      prev = got;
+    }
+    wrap.style.top = `calc(50% + ${((HEART_CY - 0.5) * size).toFixed(1)}px)`;
     let mx = 0, my = 0;
-    for (const ring of rings) for (const sw of [-SWAY, 0, SWAY]) for (let i = 0; i < 64; i++) {
-      const p = project(ring, (i / 64) * Math.PI * 2, 4, 3, sw);
+    for (const ring of rings) for (const sw of [-1, 0, 1]) for (let i = 0; i < 72; i++) {
+      const p = project(ring, (i / 72) * Math.PI * 2, 4, 3, sw);
       mx = Math.max(mx, Math.abs(p[0])); my = Math.max(my, Math.abs(p[1]));
     }
     sizeW = Math.ceil((mx + 10) * 2); sizeH = Math.ceil((my + 10) * 2);
@@ -266,21 +325,23 @@ const isMotionTheme = () => {
 
   function build() {
     rnd = 7;
-    rings = RINGS.map(([r, trains, per], k) => {
+    rings = RINGS.map(([r, node, trains, per], k) => {
       const sats = [];
       const step = 0.026 * 252 / r;                              // the same ~6.5 px pitch on every ring
       for (let j = 0; j < trains; j++) {
-        const head = (j / trains) * Math.PI * 2 + k * 0.7 + rand() * 0.35;
+        const head = (j / trains) * Math.PI * 2 + k * 0.9 + rand() * 0.4;
         const len = per - 3 + Math.round(rand() * 6);
         for (let i = 0; i < len; i++) {
           const edge = Math.min(i, len - 1 - i);               // trains taper: smaller panels at both ends
           sats.push({ a: head + i * step, s: Math.min(1, 0.55 + edge * 0.15) });
         }
       }
+      const dir = k === 0 || k % 2 ? 1 : -1;                     // mirrored pairs counter-rotate
       return {
-        r, R: r, inc: 1.1, w: 0.16 * Math.pow(200 / r, 1.5),   // Kepler: inner rings run faster
+        r, node0: node * Math.PI / 180, R: r, node: 0, inc: 1.2,
+        w: dir * 0.15 * Math.pow(200 / r, 1.5),                   // Kepler: smaller orbits run faster
         sats,
-        dust: Array.from({ length: 34 + k * 6 }, () => ({ a: rand() * Math.PI * 2, dr: (rand() - 0.5) * 7, dz: (rand() - 0.5) * 5, s: 0.5 + rand() * 0.5 })),
+        dust: Array.from({ length: 26 + Math.round(r / 12) }, () => ({ a: rand() * Math.PI * 2, dr: (rand() - 0.5) * 7, dz: (rand() - 0.5) * 5, s: 0.5 + rand() * 0.5 })),
       };
     });
     wrap = document.createElement('div');
@@ -295,20 +356,23 @@ const isMotionTheme = () => {
     layout();
   }
 
-  // 3D point on a ring at angle a, radial offset dr, height dz -> screen [x, y, z] (z > 0 = toward the viewer)
+  // 3D point on a ring at angle a, radial offset dr, height dz -> screen [x, y, z] (z > 0 = toward the viewer).
+  // sw in [-1, 1]: the breath, which opens and closes each mirrored pair's tilt together.
   function project(ring, a, dr, dz, sw) {
-    const R = ring.R + dr * scale, inc = ring.inc + sw;
+    const R = ring.R + dr * scale;
     const x = R * Math.cos(a), y = R * Math.sin(a), z = dz * scale;
-    const ci = Math.cos(inc), si = Math.sin(inc);
-    return [x, y * ci - z * si, y * si + z * ci];
+    const ci = Math.cos(ring.inc), si = Math.sin(ring.inc);
+    const y1 = y * ci - z * si, z1 = y * si + z * ci;              // tilt about x
+    const n = ring.node * (1 + SWAY * sw), cn = Math.cos(n), sn = Math.sin(n);
+    return [x * cn - y1 * sn, x * sn + y1 * cn, z1];               // then turn about the view axis
   }
   const band = (z, R) => Math.max(0, Math.min(BANDS - 1, ((z / R + 1) / 2 * BANDS) | 0));
 
   // One frame, batched: every primitive goes into a path keyed by layer (back/front) and depth band, then each path
-  // is filled or stroked once: ~30 draw calls a frame (the unbatched v1 swarm cost ~110 ms of main thread per second).
+  // is filled or stroked once: ~40 draw calls a frame (the unbatched v1 swarm cost ~110 ms of main thread per second).
   function draw() {
     for (const c of [bctx, fctx]) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, sizeW, sizeH); c.translate(sizeW / 2, sizeH / 2); }
-    const sw = Math.sin(t * 0.21) * SWAY;
+    const sw = Math.sin(t * 0.21);
     const mk = () => Array.from({ length: BANDS }, () => new Path2D());
     const P = [0, 1].map(() => ({ orbit: mk(), panel: mk(), dust: mk(), glint: new Path2D() }));
     for (const ring of rings) {
@@ -342,7 +406,7 @@ const isMotionTheme = () => {
         q.lineTo(p[0] + tx * hw - nx * hh, p[1] + ty * hw - ny * hh);
         q.closePath();
         // far side, square-on to us: the panel's sun-facing side flashes
-        if (p[2] < 0 && Math.abs(p[0]) < R * 0.16 && s.s === 1) P[0].glint.rect(p[0] - 0.7, p[1] - 0.7, 1.4, 1.4);
+        if (p[2] < -R * 0.8 && s.s === 1) P[0].glint.rect(p[0] - 0.7, p[1] - 0.7, 1.4, 1.4);
       }
     }
     [bctx, fctx].forEach((c, layer) => {
@@ -350,10 +414,10 @@ const isMotionTheme = () => {
       for (let k = 0; k < BANDS; k++) {
         const f = k / (BANDS - 1);                                     // 0 far .. 1 near
         c.strokeStyle = c.fillStyle = tones[k];
-        c.lineWidth = 0.45 + 0.75 * f;
-        c.globalAlpha = 0.12 + 0.3 * f; c.stroke(L.orbit[k]);
-        c.globalAlpha = 0.18 + 0.32 * f; c.fill(L.dust[k]);
-        c.globalAlpha = 0.5 + 0.4 * f; c.fill(L.panel[k]);
+        c.lineWidth = 0.4 + 0.7 * f;
+        c.globalAlpha = 0.1 + 0.28 * f; c.stroke(L.orbit[k]);
+        c.globalAlpha = 0.16 + 0.3 * f; c.fill(L.dust[k]);
+        c.globalAlpha = 0.48 + 0.42 * f; c.fill(L.panel[k]);
       }
       if (layer === 0) { c.globalAlpha = 0.9; c.fillStyle = colors.lit; c.fill(L.glint); }
       c.globalAlpha = 1;
