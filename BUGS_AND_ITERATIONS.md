@@ -1,5 +1,15 @@
 # Bugs & Iterations
 
+## 2026-12-04: ITER: Holo Mochi tagline in the theme's own pearl palette, not a rainbow
+Joona: "Have it match the color schemes of the holomochi. We don't have really strong orange. It's like a light
+yellow ... This looks like the rainbow flag for me, and I don't like that." The #79 foil used five saturated hues
+(#f0368f, #f26b3a orange, #9461f5, #2f86f0, #14b893) in spectrum order: a flag, and an orange the page doesn't have.
+Now: the page's five clouds one step deeper (pink #f7b3d9, sky #a9cdf5, butter #f6dc9a, lavender #c6aefb, mint
+#a9e6c8) in pearl order (not spectral), repeating every 50% so the 10 s slide loops seamlessly, with a 0.75 px keyline
+in the theme's violet ink (#6d35d8, 6.9:1 on #efe4ff) as the letters' edge. First draft of the stops was in spectrum
+order and not periodic (the loop would jump); caught reading the stops before the first shot.
+Checks: full-res tagline at 3x (three moments of the slide, desktop + phone) and 1x inspected; layout 0/56.
+
 ## 2026-12-04: BUG + ITER: basalt / cream were slow to switch; one-click basalt / cream pills; retro back as an archive
 
 **Reported by Joona:** switching to the classic themes "takes forever to load for the Ankh"; "I want Basalt and Cream to be on the left ... with that diagonal straight line ... you can just click on one of them. And then the drop-down menu will be the 4 Korean themes along with our 2 classical themes. And have the original one as well listed in the classic ... the retro one ... the arcade version ... as an archive"; "optimize for performance and latency".
