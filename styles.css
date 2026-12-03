@@ -1686,7 +1686,7 @@ html.theme-basalt .ankh-glyph {
   width: 200px;
   height: 200px;
   /* the glyph-grid ankh as beige glyphs on a transparent ground: no panel */
-  background: url("assets/hero-ankh-beige.png") center / cover no-repeat;
+  background: url("assets/hero-ankh-beige.webp") center / cover no-repeat;
   -webkit-mask-image: radial-gradient(circle, #000 60%, transparent 74%);
           mask-image: radial-gradient(circle, #000 60%, transparent 74%);
 }
@@ -2796,7 +2796,7 @@ html.theme-parchment .ankh-glyph {
   width: 200px;
   height: 200px;
   /* hero-ankh.png's glyphs as iron-gall ink on a transparent ground */
-  background: url("assets/hero-ankh-ink.png") center / cover no-repeat;
+  background: url("assets/hero-ankh-ink.webp") center / cover no-repeat;
   -webkit-mask-image: radial-gradient(circle, #000 60%, transparent 74%);
           mask-image: radial-gradient(circle, #000 60%, transparent 74%);
 }
@@ -2937,9 +2937,9 @@ html:is(.theme-basalt, .theme-parchment) .site-footer::before {
   flex: 0 0 auto;
   width: 36px;
   height: 36px;
-  background: url("assets/hero-ankh-beige.png") center / 170% no-repeat;
+  background: url("assets/hero-ankh-beige.webp") center / 170% no-repeat;
 }
-html.theme-parchment :is(.site-brand, .site-footer)::before { background-image: url("assets/hero-ankh-ink.png"); }
+html.theme-parchment :is(.site-brand, .site-footer)::before { background-image: url("assets/hero-ankh-ink.webp"); }
 html:is(.theme-basalt, .theme-parchment) .site-footer::before {
   width: 56px;
   height: 56px;
@@ -2973,7 +2973,7 @@ html.theme-kr-neon    { --swarm-ink: #ff8ae6; --swarm-lit: #3ef0dc; --swarm-path
    The gold ornaments are separate .section-deco elements, so they keep their colour. */
 html:is(.theme-basalt, .theme-parchment) .section-title {
   /* glyph strokes over a translucent wash of the same ink: texture with a solid enough body to read */
-  background: url("assets/glyph-ink-basalt.png") 0 0 / 160px repeat, linear-gradient(rgba(230, 214, 173, .42), rgba(230, 214, 173, .42));
+  background: url("assets/glyph-ink-basalt.webp") 0 0 / 160px repeat, linear-gradient(rgba(230, 214, 173, .42), rgba(230, 214, 173, .42));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -2983,7 +2983,7 @@ html:is(.theme-basalt, .theme-parchment) .section-title {
   filter: drop-shadow(0 0 12px rgba(217, 162, 59, .14));
 }
 html.theme-parchment .section-title {
-  background-image: url("assets/glyph-ink-parchment.png"), linear-gradient(rgba(43, 34, 25, .45), rgba(43, 34, 25, .45));
+  background-image: url("assets/glyph-ink-parchment.webp"), linear-gradient(rgba(43, 34, 25, .45), rgba(43, 34, 25, .45));
   filter: none;
 }
 
@@ -3122,6 +3122,7 @@ html body .site-bar .theme-switcher { position: relative; }
 .theme-swatch--bubblegum  { background: linear-gradient(135deg,#ffe8d9 50%,#ff49a6 50%); }
 .theme-swatch--parchment  { background: linear-gradient(135deg,#f3ecd8 50%,#5e3a24 50%); }
 .theme-swatch--pink       { background: linear-gradient(135deg,#fff5fa 50%,#ff6fb5 50%); }
+.theme-swatch--retro      { background: linear-gradient(135deg,#1a0a12 50%,#ff6eb4 50%); }
 
 .theme-menu {
   --tm-bg: rgba(255,250,253,.97); --tm-ink: var(--ink, #4a2a3a); --tm-dim: var(--ink-soft, #6b4a5a);
@@ -3170,6 +3171,33 @@ html.theme-parchment .theme-menu {
 .theme-option:not(:has(.ko))[aria-checked="true"]::after { margin-left: auto; }
 @media (max-width: 599px) {
   .theme-menu { right: 50%; translate: 50% 0; }
+}
+html.theme-retro .theme-menu {
+  --tm-bg: #1a0a12; --tm-ink: #fff5f9; --tm-dim: #ffb3d9;
+  --tm-line: #9c4a6e; --tm-hi: rgba(255,110,180,.18); --tm-check: #ff6eb4;
+  border-radius: 0; box-shadow: 4px 4px 0 #ff6eb4;
+}
+
+/* ── Basalt / cream quick pills (Joona, 2026-12-04) ─────────────────────────────
+   Left of the dropdown, split by a slash: one click switches. The pressed one is
+   underlined in the theme's accent; the dropdown pill keeps the filled look. */
+html body .site-bar .theme-switcher { gap: 8px; align-items: center; }
+.theme-quick-sep { opacity: .55; font-size: 15px; user-select: none; }
+.theme-quick[aria-pressed="true"] {
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
+}
+html.is-theme-loading, html.is-theme-loading * { cursor: progress !important; }
+.theme-toggle-short { display: none; }
+/* Narrow phones: one row. The slash is not a control, so the space around it shrinks;
+   cream and the dropdown keep 8px between them (4px gap + 4px margin). */
+@media (max-width: 400px) {
+  html body .site-bar .theme-switcher { gap: 4px; }
+  html body .site-bar .theme-quick { padding-inline: 5px; }
+  html body .site-bar .theme-toggle { margin-left: 4px; gap: 6px; padding-inline: 8px; }
+  .theme-toggle-name { display: none; }
+  .theme-toggle-short { display: inline; }
 }
 /* Kawaii: blend the heart video like the other light themes, so its pale disc lets the swarm's back panels show. */
 html:not(.theme-basalt):not(.theme-parchment):not(.theme-bubblegum):not(.theme-kr) .heart-mark { mix-blend-mode: darken; }

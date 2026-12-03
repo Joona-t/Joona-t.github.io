@@ -4,14 +4,18 @@ without a passing run for the exact commit.
 
 What it does, the way a visitor would:
   1. loads the home page and the Forge Notebook; any page error or console error fails;
-  2. opens the theme dropdown and picks every theme in turn (the real switcher, View Transition wipe included) and, for each switch,
-     records the longest frame gap and long tasks from click until the wipe finishes, plus whether the glyph field and
-     the section titles are right for the theme afterwards;
+  2. opens the theme dropdown and picks every theme in turn, and clicks the basalt / cream quick pills (the real switcher,
+     View Transition wipe included); for each switch it records the longest frame gap and long tasks from click until the
+     wipe finishes, the time from click until the theme's class is on <html> (apply_ms), any theme art (ankh, glyph-ink
+     tiles) that went over the network after the click (late_art: the 2.1 s ankh delay of 2026-12-04; an HTTP-cache
+     hit has transferSize 0 and does not count), plus whether
+     the glyph field and the section titles are right for the theme afterwards;
   3. runs the diagram geometry check (scripts/check_svg_diagrams.py) on the notebook,
      and the Bvby Ash card-order check (scripts/check_set_order.py: newest video first)
      and embed check (scripts/check_embeds.py: every card plays the song it names).
 Fails when a switch has a frame gap over --max-gap ms (default 120) or a long task over --max-task ms (default 100),
-or any theme ends in the wrong state. Writes .verify/<commit>.json with the numbers.
+a non-retro switch takes over --max-apply ms (default 250) to apply, any theme art downloads late, or any theme ends
+in the wrong state. Writes .verify/<commit>.json with the numbers.
 
 Usage: python3 scripts/verify_site.py [base-url] [--runs N] [--block path-substring ...]
   With no base-url it serves this checkout itself on a free port (nothing to start first). With a base-url it first
@@ -56,12 +60,19 @@ if mismatch:
     print("REFUSED: another server answers there. Run without a base URL (it serves this checkout itself) or point it at a server of this tree.")
     sys.exit(2)
 RUNS, MAX_GAP, MAX_TASK = opt("--runs", 3), opt("--max-gap", 120.0), opt("--max-task", 100.0)
-# Every theme in the dropdown, and every transition type: dark<->light<->motion, Korean<->classic.
-ORDER = ["basalt", "kr-seoul", "parchment", "kr-gingham", "bubblegum", "kr-neon", "pink", "kr-holo", "basalt"]
-EXPECT = {"basalt": (True, True), "parchment": (True, True), "bubblegum": (False, False), "pink": (False, False),
+MAX_APPLY = opt("--max-apply", 250.0)
+# Every theme in the dropdown, and every transition type: dark<->light<->motion, Korean<->classic, archive.
+# "quick:<theme>" clicks the basalt / cream pill beside the dropdown instead of the menu.
+ORDER = ["basalt", "kr-seoul", "parchment", "kr-gingham", "retro", "kr-neon", "quick:basalt", "quick:parchment", "kr-holo", "basalt"]
+EXPECT = {"basalt": (True, True), "parchment": (True, True), "retro": (False, False),
           "kr-seoul": (True, False), "kr-gingham": (True, False), "kr-holo": (True, False), "kr-neon": (True, False)}
+CLASS = {"basalt": "theme-basalt", "parchment": "theme-parchment", "retro": "theme-retro",
+         "kr-seoul": "theme-kr-seoul", "kr-gingham": "theme-kr-gingham", "kr-holo": "theme-kr-holo", "kr-neon": "theme-kr-neon"}
 
-PROBE = """() => { window.__gaps = []; window.__tasks = []; let last = performance.now(), on = true;
+PROBE = """(cls) => { window.__gaps = []; window.__tasks = []; let last = performance.now(), on = true;
+  const t0 = window.__t0 = performance.now(); window.__applied = null;
+  const mo = new MutationObserver(() => { if (document.documentElement.classList.contains(cls)) { window.__applied = performance.now() - t0; mo.disconnect(); } });
+  mo.observe(document.documentElement, {attributes: true, attributeFilter: ['class']});
   window.__stop = () => { on = false; };
   (function tick(t) { window.__gaps.push(t - last); last = t; if (on) requestAnimationFrame(tick); })(last);
   new PerformanceObserver(l => l.getEntries().forEach(e => window.__tasks.push(e.duration))).observe({type: 'longtask'}); }"""
@@ -69,7 +80,10 @@ STATE = """() => { const c = document.getElementById('glyphField');
   return {field: !!c && getComputedStyle(c).display !== 'none',
           ink: [...document.querySelectorAll('.section-title')].every(h => getComputedStyle(h).backgroundImage.includes('glyph-ink')),
           menuClosed: document.getElementById('theme-menu').hidden,
-          checked: document.querySelector('.theme-option[aria-checked="true"]')?.dataset.theme}; }"""
+          checked: document.querySelector('.theme-option[aria-checked="true"]')?.dataset.theme,
+          apply_ms: window.__applied === null ? null : Math.round(window.__applied),
+          late_art: performance.getEntriesByType('resource').filter(e => /hero-ankh|glyph-ink/.test(e.name) && e.startTime > window.__t0 && e.transferSize > 0)
+            .map(e => e.name.split('/').pop())}; }"""
 
 fails, report = [], {"base": BASE, "served": SERVED, "identity": "matched", "blocked": blocks, "switches": []}
 with sync_playwright() as p:
@@ -82,17 +96,22 @@ with sync_playwright() as p:
         for s in blocks:
             pg.route(f"**/*{s}*", lambda r: r.abort())
         pg.goto(BASE + "/", wait_until="networkidle"); pg.wait_for_timeout(1500)
-        for theme in ORDER:
-            pg.click("#theme-toggle")                         # the real dropdown: open, then pick
-            option = pg.locator(f'.theme-option[data-theme="{theme}"]').first
-            pg.evaluate(PROBE)
+        for step in ORDER:
+            theme = step.split(":")[-1]
+            if step.startswith("quick:"):
+                option = pg.locator(f'.theme-quick[data-theme="{theme}"]').first
+            else:
+                pg.click("#theme-toggle")                     # the real dropdown: open, then pick
+                option = pg.locator(f'.theme-option[data-theme="{theme}"]').first
+            pg.evaluate(PROBE, CLASS[theme])
             option.click()
+            pg.wait_for_function(f"() => document.documentElement.classList.contains('{CLASS[theme]}')", timeout=5000)
             pg.wait_for_function("() => !document.documentElement.classList.contains('is-theme-wipe')", timeout=5000)
             pg.wait_for_timeout(250)
             pg.evaluate("() => window.__stop()")
             gaps = pg.evaluate("() => window.__gaps.slice(1)"); tasks = pg.evaluate("() => window.__tasks")
             st = pg.evaluate(STATE)
-            row = {"run": run, "to": theme, "max_gap_ms": round(max(gaps or [0]), 1),
+            row = {"run": run, "to": step, "max_gap_ms": round(max(gaps or [0]), 1),
                    "frames": len(gaps), "long_tasks_ms": [round(t) for t in tasks], **st}
             report["switches"].append(row)
             want = EXPECT[theme]
@@ -100,6 +119,9 @@ with sync_playwright() as p:
                 fails.append(f"run {run} -> {theme}: menu open={not st['menuClosed']}, checked={st['checked']}")
             if (st["field"], st["ink"]) != want:
                 fails.append(f"run {run} -> {theme}: field={st['field']} ink={st['ink']}, expected {want}")
+            if st["late_art"]: fails.append(f"run {run} -> {step}: theme art fetched after the click: {st['late_art']}")
+            if theme != "retro" and (st["apply_ms"] is None or st["apply_ms"] > MAX_APPLY):
+                fails.append(f"run {run} -> {step}: applied after {st['apply_ms']} ms > {MAX_APPLY}")
             if row["max_gap_ms"] > MAX_GAP: fails.append(f"run {run} -> {theme}: frame gap {row['max_gap_ms']} ms > {MAX_GAP}")
             if tasks and max(tasks) > MAX_TASK: fails.append(f"run {run} -> {theme}: long task {max(tasks):.0f} ms > {MAX_TASK}")
         pg.goto(BASE + "/forge-notebook/", wait_until="networkidle"); pg.wait_for_timeout(800)
@@ -124,9 +146,11 @@ report["embeds"] = e.stdout.strip() or e.stderr[-200:]
 if e.returncode: fails.append("bvby-ash embeds: " + report["embeds"])
 
 by = {}
-for r in report["switches"]: by.setdefault(r["to"], []).append(r["max_gap_ms"])
-for t, g in by.items():
-    print(f"switch -> {t:9s} max frame gap median {statistics.median(g):6.1f} ms  (runs: {', '.join(f'{x:.0f}' for x in g)})")
+for r in report["switches"]: by.setdefault(r["to"], []).append(r)
+for t, rs in by.items():
+    g = [r["max_gap_ms"] for r in rs]; a = [r["apply_ms"] or 0 for r in rs]
+    print(f"switch -> {t:16s} max frame gap median {statistics.median(g):6.1f} ms  (runs: {', '.join(f'{x:.0f}' for x in g)})"
+          f"  applied median {statistics.median(a):5.0f} ms")
 allt = [t for r in report["switches"] for t in r["long_tasks_ms"]]
 print(f"long tasks during switches: {len(allt)}, max {max(allt) if allt else 0} ms")
 sha = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
