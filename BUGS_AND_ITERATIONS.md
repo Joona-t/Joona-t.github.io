@@ -1,5 +1,11 @@
 # Bugs & Iterations
 
+## 2026-12-04: ITER: glints become flickers of the specks themselves
+Joona: "The stars seem out of place, so let's just have like little flickers of what we have. The stars just don't fit
+into the Dyson swarm, like the diamond stars." The four-point stars were a new shape the swarm has nowhere else. Now a
+glint mote is the same square speck, up to 1.4x larger and in the swarm's lit colour at the peak of its flash: the same
+language as the orbits' own glints. check_swarm 36/36; layout 0/56.
+
 ## 2026-12-04: ITER: the ascent as glitter x space dust (shipped with the ascent below)
 Joona, on the preview: "yes do it but make it more intricate and half of them 50% smaller / think glitter x space dust".
 300 motes at full width; every other one is dust at half size and steady, the rest are glitter flakes whose alpha
