@@ -8,16 +8,65 @@ const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mqFine = window.matchMedia('(hover: hover) and (pointer: fine)');
 
 // ══════════════════════════════════════════════════════════════════════════════
-// THEME SWITCHER — a dropdown: four Korean themes (Holo Mochi default since
-// 2026-12-03 · Seoul Y2K · Gingham Sticker · Neon Usagi), then the classic four
-// (basalt · bubblegum (was 'candy') · parchment · kawaii ('pink')).
-// The Korean themes reuse the bubblegum glass skin (html.theme-kr) with their own
-// tokens (html.theme-kr.theme-kr-*). The FOUC-prevention script in <head> already
-// applied the saved theme class (Holo Mochi when nothing is saved; kawaii = no
-// class). This wires the dropdown and syncs across tabs via the storage event.
+// THEME SWITCHER (Joona, 2026-12-04) — basalt / cream as one-click pills, then a
+// dropdown: four Korean themes (Holo Mochi default · Seoul Y2K · Gingham Sticker ·
+// Neon Usagi) and the classics: basalt, cream (key 'parchment') and retro, the
+// original arcade theme, kept as an archive (archive/styles-retro.css, loaded
+// only when chosen). Bubblegum and kawaii left the menu; the <head> script opens
+// a saved one on Holo Mochi. The Korean themes reuse the bubblegum glass skin
+// (html.theme-kr) with their own tokens (html.theme-kr.theme-kr-*).
+//
+// Latency: basalt and cream paint their ankh, glyph-ink tiles and Cinzel /
+// Cormorant from files that used to start downloading only on the click, racing
+// the 0.8 MB wordmark video (2.1 s to the ankh on lovespark.love, 2026-12-04).
+// Now warm() fetches and decodes a theme's files (idle after load for basalt and
+// cream, on hover / focus / menu-open for retro) and the switch waits for it,
+// capped at WARM_CAP_MS, so the wipe reveals the finished theme.
 // ══════════════════════════════════════════════════════════════════════════════
+const themeWarm = (function () {
+  const RETRO_CSS = ['archive/styles-retro.css?v=2026-12-04b', 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'];
+  const SERIF = ['500 1em Cinzel', '600 1em Cinzel', '700 1em Cinzel', '500 1em "Cormorant Garamond"', '600 1em "Cormorant Garamond"'];
+  const FILES = {
+    basalt: { img: ['assets/hero-ankh-beige.webp', 'assets/glyph-ink-basalt.webp'], font: SERIF },
+    parchment: { img: ['assets/hero-ankh-ink.webp', 'assets/glyph-ink-parchment.webp'], font: SERIF },
+    retro: { css: RETRO_CSS, font: ['1em "Press Start 2P"'] },
+  };
+  const done = {};
+
+  function loadCss(href) {
+    const have = [...document.querySelectorAll('link[rel="stylesheet"]')].find(l => l.getAttribute('href') === href);
+    if (have && have.sheet) return Promise.resolve();
+    const link = have || Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+    const p = new Promise(res => { link.addEventListener('load', res, { once: true }); link.addEventListener('error', res, { once: true }); });
+    if (!have) document.head.append(link);
+    return p;
+  }
+  function loadImg(src) {
+    const img = new Image();
+    img.src = src;
+    return img.decode().catch(() => {});
+  }
+  function warm(theme) {
+    const f = FILES[theme];
+    if (!f) return Promise.resolve();
+    return (done[theme] ||= Promise.all([...(f.css || []).map(loadCss), ...(f.img || []).map(loadImg)])
+      .then(() => Promise.all((f.font || []).map(x => document.fonts.load(x).catch(() => {}))))
+      .then(() => {}));
+  }
+
+  // Idle prefetch of basalt + cream (≈ 205 KB of WebP): skipped on Save-Data or 2G.
+  const c = navigator.connection;
+  if (!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')))) {
+    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1200));
+    const go = () => idle(() => { warm('basalt'); warm('parchment'); }, { timeout: 1500 });
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  }
+  return warm;
+})();
+
 (function setupThemeSwitcher() {
   const KEY = 'lovespark-theme';
+  const WARM_CAP_MS = 1200;
 
   function init() {
     const root = document.documentElement;
@@ -28,13 +77,15 @@ const mqFine = window.matchMedia('(hover: hover) and (pointer: fine)');
       return;
     }
     const options = [...menu.querySelectorAll('.theme-option')];
+    const quick = [...document.querySelectorAll('.theme-quick')];
     const nameEl = toggle.querySelector('.theme-toggle-name');
+    const shortEl = toggle.querySelector('.theme-toggle-short');   // first word, for narrow phones
     const swatchEl = toggle.querySelector('.theme-swatch');
 
     const CLASSES = {
       'kr-seoul': ['theme-kr', 'theme-kr-seoul'], 'kr-gingham': ['theme-kr', 'theme-kr-gingham'],
       'kr-holo': ['theme-kr', 'theme-kr-holo'], 'kr-neon': ['theme-kr', 'theme-kr-neon'],
-      basalt: ['theme-basalt'], bubblegum: ['theme-bubblegum'], parchment: ['theme-parchment'], pink: [],
+      basalt: ['theme-basalt'], parchment: ['theme-parchment'], retro: ['theme-retro'],
     };
     const ALL = [...new Set(Object.values(CLASSES).flat())];
     const DEFAULT = 'kr-holo';
@@ -43,30 +94,39 @@ const mqFine = window.matchMedia('(hover: hover) and (pointer: fine)');
       const o = options.find(x => x.dataset.theme === theme);
       return o ? o.childNodes[1].textContent.trim() : theme;
     }
+    let current = DEFAULT;
     function sync(theme) {
+      current = theme;
       options.forEach(o => o.setAttribute('aria-checked', String(o.dataset.theme === theme)));
+      quick.forEach(q => q.setAttribute('aria-pressed', String(q.dataset.theme === theme)));
       nameEl.textContent = label(theme);
+      if (shortEl) shortEl.textContent = label(theme).split(' ')[0];
       swatchEl.className = `theme-swatch theme-swatch--${theme}`;
       toggle.setAttribute('aria-label', `Site theme: ${label(theme)}`);
     }
     function apply(theme) {
       if (!(theme in CLASSES)) theme = DEFAULT;
       root.classList.remove(...ALL);
-      if (CLASSES[theme].length) root.classList.add(...CLASSES[theme]);  // pink (kawaii) = no class
+      root.classList.add(...CLASSES[theme]);
       sync(theme);
       try { localStorage.setItem(KEY, theme); } catch (_) {}
-      // Lets other modules (hero videos, swarm) react to a theme change.
+      // Lets other modules (hero videos, swarm, retro effects) react to a theme change.
       document.dispatchEvent(new CustomEvent('lovespark:theme', { detail: theme }));
     }
 
-    const current = Object.keys(CLASSES).find(t => CLASSES[t].length && CLASSES[t].every(c => root.classList.contains(c)))
-      || 'pink';
-    sync(current);
+    sync(Object.keys(CLASSES).find(t => CLASSES[t].every(c => root.classList.contains(c))) || DEFAULT);
 
-    // Theme wipe: a clip-path circle grows from the theme button over a View
-    // Transition. Falls back to a plain swap without the API or under reduced
-    // motion. Cross-tab sync (storage event below) keeps using plain apply().
-    function switchTheme(theme, from) {
+    // Theme wipe: a clip-path circle grows from the clicked control over a View
+    // Transition, once the theme's files are warm (or WARM_CAP_MS passed). Falls
+    // back to a plain swap without the API or under reduced motion. Cross-tab
+    // sync (storage event below) keeps using plain apply().
+    let seq = 0;
+    async function switchTheme(theme, from) {
+      const mine = ++seq;
+      root.classList.add('is-theme-loading');
+      await Promise.race([themeWarm(theme), new Promise(r => setTimeout(r, WARM_CAP_MS))]);
+      if (mine !== seq) return;                    // a newer click won
+      root.classList.remove('is-theme-loading');
       if (!document.startViewTransition || mqReduce.matches || !from) {
         apply(theme);
         return;
@@ -94,12 +154,21 @@ const mqFine = window.matchMedia('(hover: hover) and (pointer: fine)');
       vt.finished.finally(() => root.classList.remove('is-theme-wipe'));
     }
 
+    // Quick pills: one click switches; hover / focus starts the warm-up early.
+    quick.forEach(q => {
+      const warmIt = () => themeWarm(q.dataset.theme);
+      q.addEventListener('pointerenter', warmIt);
+      q.addEventListener('focus', warmIt);
+      q.addEventListener('click', () => { if (q.dataset.theme !== current) switchTheme(q.dataset.theme, q); });
+    });
+
     // Menu button pattern (WAI-ARIA APG): Enter/Space/ArrowDown open on the
     // checked item, arrows move, Home/End jump, Escape/Tab close.
     function isOpen() { return !menu.hidden; }
     function open(focusLast) {
       menu.hidden = false;
       toggle.setAttribute('aria-expanded', 'true');
+      options.forEach(o => themeWarm(o.dataset.theme));   // retro's sheet + font start now
       const checked = options.find(o => o.getAttribute('aria-checked') === 'true');
       (focusLast ? options[options.length - 1] : checked || options[0]).focus();
     }
@@ -117,8 +186,7 @@ const mqFine = window.matchMedia('(hover: hover) and (pointer: fine)');
     });
     options.forEach(o => o.addEventListener('click', () => {
       close(true);
-      const theme = o.dataset.theme;
-      if (o.getAttribute('aria-checked') !== 'true') switchTheme(theme, toggle);
+      if (o.dataset.theme !== current) switchTheme(o.dataset.theme, toggle);
     }));
     menu.addEventListener('keydown', (e) => {
       const i = options.indexOf(document.activeElement);
@@ -135,7 +203,7 @@ const mqFine = window.matchMedia('(hover: hover) and (pointer: fine)');
     });
 
     window.addEventListener('storage', (e) => {
-      if (e.key === KEY && e.newValue in CLASSES) apply(e.newValue);
+      if (e.key === KEY && e.newValue in CLASSES) themeWarm(e.newValue).then(() => apply(e.newValue));
     });
   }
 
@@ -170,7 +238,7 @@ const heroActivity = (function () {
 
 const isMotionTheme = () => {
   const c = document.documentElement.classList;
-  return !c.contains('theme-basalt') && !c.contains('theme-parchment');
+  return !c.contains('theme-basalt') && !c.contains('theme-parchment') && !c.contains('theme-retro');
 };
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -742,6 +810,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
   const root = document.documentElement;
 
   function themeShowsVideo(v) {
+    if (root.classList.contains('theme-retro')) return false;   // retro: ♡ glyph + pixel wordmark
     const own = v.classList.contains('hero-mark--basalt') ? 'theme-basalt'
       : v.classList.contains('hero-mark--parchment') ? 'theme-parchment' : null;
     const active = ['theme-basalt', 'theme-parchment'].find(c => root.classList.contains(c));
@@ -777,6 +846,88 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
   document.addEventListener('lovespark:theme', sync);
   if (mqReduce.addEventListener) mqReduce.addEventListener('change', sync);
   heroActivity.subscribe(sync);
+})();
+
+// ══════════════════════════════════════════════════════════════════════════════
+// RETRO EFFECTS — the original arcade theme's sparkle field, cursor spark trail
+// and starburst (restored 2026-12-04 from 929a199, where they ran on every page
+// load). Now nothing is built until retro is on, and it is all removed again on
+// a switch away. Field + starburst need motion allowed; the trail also needs a
+// hover-capable fine pointer. Styling: styles.css (#sparkle-field,
+// #cursor-sparks, .starburst) and archive/styles-retro.css.
+// ══════════════════════════════════════════════════════════════════════════════
+(function retroEffects() {
+  const root = document.documentElement;
+  const orb = document.querySelector('.heart-orb');   // the starburst centres on the heart
+  const GLYPHS = ['✦', '★', '♡', '✿', '⋆', '✧'];
+  const COLORS = ['#FF4FB3', '#FF79C6', '#FFF5B5', '#C5E1FF', '#B5F0E2'];
+  let field = null, burst = null, trail = null, pool = [], next = 0, lastTime = 0;
+
+  function el(tag, props) { return Object.assign(document.createElement(tag), props); }
+
+  function buildField() {
+    field = el('div', { id: 'sparkle-field' });
+    field.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 48; i++) {
+      const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      const s = el('span', { textContent: GLYPHS[i % GLYPHS.length] });
+      s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;` +
+        `font-size:${(9 + Math.random() * 12).toFixed(1)}px;color:${color};text-shadow:0 0 8px ${color};` +
+        `animation:sparkleTwinkle ${(3 + Math.random() * 4).toFixed(2)}s ease-in-out infinite;` +
+        `animation-delay:-${(Math.random() * 6).toFixed(2)}s;`;
+      field.append(s);
+    }
+    document.body.prepend(field);
+  }
+  function buildBurst() {
+    if (!orb) return;
+    burst = el('div', { className: 'starburst-wrap' });
+    burst.setAttribute('aria-hidden', 'true');
+    burst.append(el('div', { className: 'starburst' }), el('div', { className: 'starburst starburst-slow' }));
+    orb.prepend(burst);
+  }
+
+  function spark(x, y) {
+    const s = pool[next];
+    next = (next + 1) % pool.length;
+    const color = COLORS[Math.floor(Math.random() * 4)];
+    s.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+    s.style.cssText = `left:${x}px;top:${y}px;font-size:${(9 + Math.random() * 7).toFixed(1)}px;` +
+      `color:${color};text-shadow:0 0 6px ${color};`;
+    s.getAnimations().forEach(a => a.cancel());
+    s.animate([
+      { transform: 'translate(0, 0) scale(0.6)', opacity: 1 },
+      { transform: `translate(${((Math.random() - 0.5) * 50).toFixed(0)}px, ${(-(20 + Math.random() * 40)).toFixed(0)}px) scale(1.4)`, opacity: 0 },
+    ], { duration: 800, easing: 'ease-out', fill: 'forwards' });
+  }
+  function onMove(e) {
+    if (e.timeStamp - lastTime < 60) return;
+    lastTime = e.timeStamp;
+    spark(e.clientX, e.clientY);
+  }
+
+  function sync() {
+    const retro = root.classList.contains('theme-retro');
+    const motion = retro && !mqReduce.matches;
+    const wantTrail = motion && mqFine.matches && !!Element.prototype.animate;
+    if (motion && !field) { buildField(); buildBurst(); }
+    if (!motion && field) { field.remove(); field = null; if (burst) { burst.remove(); burst = null; } }
+    if (wantTrail && !trail) {
+      trail = el('div', { id: 'cursor-sparks' });
+      trail.setAttribute('aria-hidden', 'true');
+      pool = Array.from({ length: 12 }, () => trail.appendChild(el('span')));
+      document.body.prepend(trail);
+      document.addEventListener('pointermove', onMove, { passive: true });
+    } else if (!wantTrail && trail) {
+      document.removeEventListener('pointermove', onMove);
+      trail.remove(); trail = null; pool = []; next = 0;
+    }
+  }
+
+  sync();
+  document.addEventListener('lovespark:theme', sync);
+  if (mqReduce.addEventListener) mqReduce.addEventListener('change', sync);
+  if (mqFine.addEventListener) mqFine.addEventListener('change', sync);
 })();
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -841,7 +992,7 @@ document.querySelectorAll('.win-btn-close').forEach(btn => {
   // Optional U+FE0F variation selector rides along with the emoji it follows.
   const re = new RegExp('(' + Object.keys(ANCIENT).join('|') + ')️?', 'gu');
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-    acceptNode: n => n.parentElement.closest('script, style, .lore, .glyph-swap') ? NodeFilter.FILTER_REJECT
+    acceptNode: n => n.parentElement.closest('script, style, .lore, .glyph-swap, #sparkle-field, #cursor-sparks') ? NodeFilter.FILTER_REJECT
       : (re.lastIndex = 0, re.test(n.nodeValue)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
   });
   const nodes = [];
