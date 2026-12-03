@@ -1,5 +1,15 @@
 # Bugs & Iterations
 
+## 2026-12-03: ITER: theme dropdown with the four Korean themes, Holo Mochi by default
+
+**Asked by Joona:** put the lovespark.love theme changes into a dropdown, replace kawaii and bubblegum with "our other korean themes", have Mochi open by default, and list the four Korean ones first, then the old ones.
+**What:** the four pills became one menu button (`#theme-toggle`, WAI-ARIA menu button: arrows, Home/End, Escape, click outside) opening Korean (Seoul Y2K, Gingham Sticker, Holo Mochi, Neon Usagi) then Classic (basalt, bubblegum, parchment, kawaii). A visitor with no saved theme now opens on Holo Mochi (was basalt); saved choices and the old 'candy' migration still work. The Korean themes wear the bubblegum glass skin: every `html.theme-bubblegum` rule became `html:is(.theme-bubblegum,.theme-kr)` (same specificity) and each `html.theme-kr.theme-kr-*` block sets the skin's tokens, colours from forge-notebook's kr-* themes. Pills styled by `.is-active` instead of `aria-pressed`.
+**Defects found and fixed before shipping:** menu rows wrapped under the site's wide letter-spacing; Neon Usagi showed the pale hero videos as a white blob, then as black patches (the hero is its own stacking context, so the blend had nothing under it: flattened like basalt and parchment, videos inverted and screened); the glass gloss washed Neon cards grey; Holo and Seoul showed a pink box round the hero marks (`darken` against a lavender/blue ground: contrast clips the video ground to white and `multiply` drops it).
+**Checks changed:** `verify_site.py` drives the dropdown through all eight themes and checks the menu closes on the picked theme. `check_page_layout.py` reads the dropdown's themes, checks the open menu (every option on screen, one line, unclipped: fails 14 times on the first draft's wrapped rows), and now skips text in closed `<details>` and 1px screen-reader text: on `main` the home page gave 2,443 false flags in one theme, now 0.
+**Verified:** `check_page_layout.py /` 0 problems over 56 combinations (8 themes x 7 widths); `verify_site.py --runs 3` VERIFY OK, switch frame gaps 42-58 ms medians (main: 34-67); keyboard flow and saved-theme migration tested in Playwright; screenshots read for every theme with the menu open at 1440 and 390 px; text contrast 5.1:1 or better in all four Korean themes. Image-decode flags in the layout check vary run to run (different files each time, all decode in PIL): a flaky local fetch, not this change.
+**RSI:** ~1.5 h -> three rounds on Neon's hero blend found only by looking at screenshots -> the hero-mark look per theme is still checked by eye; no automated check yet.
+**Files:** index.html, script.js, styles.css, scripts/verify_site.py, scripts/check_page_layout.py
+
 ## 2026-11-30: ITER: LoveSpark Publisher page and privacy policy
 
 **Asked by Joona:** "Yes, add it" (a privacy page, so Google lets the upload app leave testing), then "Do whatever is the best practice. You are the architect, so you choose."
