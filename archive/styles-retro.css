@@ -599,6 +599,17 @@ html.theme-retro .win-title {
     font-size: 0.48rem;
   }
 }
+/* Phones (2026-12-04, retro back from the archive): card titles added since October
+   ("Sparky Reads · Web 🌐") are wider than a 360 px title bar in the pixel font.
+   Wrap them instead of cutting them off with an ellipsis. */
+@media (max-width: 400px) {
+  html.theme-retro .win-title {
+    white-space: normal;
+    overflow: visible;
+    max-width: none;
+    line-height: 1.6;
+  }
+}
 html.theme-retro .win98-card--aaron {
   background: #0d1117;
   border-top: 2px solid #1a5c35;

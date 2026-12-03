@@ -4,10 +4,13 @@ The Forge Notebook's title is letterforms made of tiny dense hatch strokes. Thes
 texture through background-clip: text, so every major title gets it without per-title artwork (Joona 2026-11-12:
 "all major titles to have the charcoal text"). Gaps between strokes are transparent, so the page ground shows through.
 
-Writes assets/glyph-ink-basalt.png (beige ink) and assets/glyph-ink-parchment.png (charcoal ink), 320 px tiles meant
-for background-size: 160px (2x for retina). Run with a Python that has Playwright.
+Writes assets/glyph-ink-basalt.webp (beige ink) and assets/glyph-ink-parchment.webp (charcoal ink), 320 px tiles meant
+for background-size: 160px (2x for retina). Lossless WebP (2026-12-04): pixel-identical to the old PNGs at under half
+the bytes, so the theme switch has less to fetch. Run with a Python that has Playwright and Pillow.
 """
+import io
 from pathlib import Path
+from PIL import Image
 from playwright.sync_api import sync_playwright
 
 OUT = Path(__file__).resolve().parent.parent / "assets"
@@ -32,6 +35,7 @@ with sync_playwright() as p:
     pg.set_content(HTML)
     for name, ink in INKS.items():
         pg.evaluate(f"draw('{ink}')")
-        pg.locator("#c").screenshot(path=str(OUT / f"glyph-ink-{name}.png"), omit_background=True)
+        png = pg.locator("#c").screenshot(omit_background=True)
+        Image.open(io.BytesIO(png)).save(OUT / f"glyph-ink-{name}.webp", "WEBP", lossless=True, method=6)
     b.close()
-print("tiles:", [str(OUT / f"glyph-ink-{n}.png") for n in INKS])
+print("tiles:", [str(OUT / f"glyph-ink-{n}.webp") for n in INKS])

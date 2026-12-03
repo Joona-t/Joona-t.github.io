@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>(()=>{const r=document.documentElement;try{let t=localStorage.getItem('lovespark-theme')||'kr-holo';if(t==='candy'||t==='retro'){t=t==='candy'?'bubblegum':'basalt';localStorage.setItem('lovespark-theme',t);}const m={bubblegum:'theme-bubblegum',basalt:'theme-basalt',parchment:'theme-parchment'};if(m[t])r.classList.add(m[t]);else if(/^kr-(seoul|gingham|holo|neon)$/.test(t))r.classList.add('theme-kr','theme-'+t);else if(t!=='pink')r.classList.add('theme-kr','theme-kr-holo');}catch(_){r.classList.add('theme-kr','theme-kr-holo');}})();</script>
+  <script>(()=>{const c=document.documentElement.classList;let t;try{t=localStorage.getItem('lovespark-theme');}catch(_){}if(t==='basalt'||t==='parchment'||t==='retro')c.add('theme-'+t);else c.add('theme-kr','theme-'+(/^kr-(seoul|gingham|neon)$/.test(t)?t:'kr-holo'));})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>LoveSpark — Retro pink tools for the internet</title>
@@ -18,7 +18,10 @@
   <!-- Theme-specific fonts (basalt/parchment/hero-CTA serif) — non-blocking -->
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="styles.css?v=2026-11-22-music">
+  <link rel="stylesheet" href="styles.css?v=2026-12-04-themes2">
+  <!-- Retro (the original arcade theme, archived 2026-10-25, back in the menu 2026-12-04): its sheet and pixel font
+       load only for a visitor who chose it. Written here, after styles.css, so it blocks the first paint (no flash). -->
+  <script>if(document.documentElement.classList.contains('theme-retro'))document.write('<link rel="stylesheet" href="archive/styles-retro.css?v=2026-12-04b"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">');</script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
@@ -47,13 +50,18 @@
           <li><a class="site-nav-link" href="#support">Support</a></li>
         </ul>
       </nav>
-      <!-- Theme dropdown: the four Korean themes first (Holo Mochi is the default since 2026-12-03), then the
-           classic four. Retro archived 2026-10-25; a saved 'candy' (old name of bubblegum) is migrated in <head>. -->
+      <!-- Theme switcher (Joona, 2026-12-04): basalt / cream as one-click pills on the left, then the dropdown with the
+           four Korean themes (Holo Mochi is the default) and the classics: basalt, cream (key 'parchment') and the
+           original retro arcade theme as an archive. Bubblegum and kawaii left the menu; a saved one opens Holo Mochi. -->
       <div class="theme-switcher">
+        <button class="theme-pill theme-quick" type="button" data-theme="basalt" aria-pressed="false">basalt</button>
+        <span class="theme-quick-sep" aria-hidden="true">/</span>
+        <button class="theme-pill theme-quick" type="button" data-theme="parchment" aria-pressed="false">cream</button>
         <button class="theme-pill is-active theme-toggle" id="theme-toggle" type="button"
                 aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu" aria-label="Site theme: Holo Mochi">
           <span class="theme-swatch theme-swatch--kr-holo" aria-hidden="true"></span>
           <span class="theme-toggle-name">holo mochi</span>
+          <span class="theme-toggle-short" aria-hidden="true">holo</span>
           <span class="theme-toggle-caret" aria-hidden="true">▾</span>
         </button>
         <div class="theme-menu" id="theme-menu" role="menu" aria-label="Site theme" hidden>
@@ -65,9 +73,8 @@
           <hr class="theme-menu-sep" role="presentation">
           <p class="theme-menu-label" role="presentation">Classic</p>
           <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="basalt"><span class="theme-swatch theme-swatch--basalt" aria-hidden="true"></span>basalt</button>
-          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="bubblegum"><span class="theme-swatch theme-swatch--bubblegum" aria-hidden="true"></span>bubblegum</button>
-          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="parchment"><span class="theme-swatch theme-swatch--parchment" aria-hidden="true"></span>parchment</button>
-          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="pink"><span class="theme-swatch theme-swatch--pink" aria-hidden="true"></span>kawaii</button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="parchment"><span class="theme-swatch theme-swatch--parchment" aria-hidden="true"></span>cream</button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="retro"><span class="theme-swatch theme-swatch--retro" aria-hidden="true"></span>retro<span class="ko">archive</span></button>
         </div>
       </div>
     </div>
@@ -1399,7 +1406,7 @@
     <p class="footer-heart" aria-hidden="true">♡</p>
   </footer>
 
-  <script src="script.js?v=2026-11-12-agentic"></script>
+  <script src="script.js?v=2026-12-04-themes2"></script>
   <script src="assets/glyph-field.js" defer></script>
 </body>
 </html>
