@@ -30,6 +30,7 @@ if "--quick" in sys.argv: WIDTHS = ((1440, 900), (768, 1024), (390, 844))
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+http.server.ThreadingHTTPServer.request_queue_size = 128   # default backlog 5 resets Chromium's parallel connections
 httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
 URL = f"http://127.0.0.1:{httpd.server_address[1]}/{page_path}"

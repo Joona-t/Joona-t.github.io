@@ -34,6 +34,7 @@ if pos:
 else:  # serve this checkout on a free port, so no other server can answer in its place
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a): pass
+    http.server.ThreadingHTTPServer.request_queue_size = 128   # default backlog 5 resets Chromium's parallel connections
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     BASE, SERVED = f"http://127.0.0.1:{httpd.server_address[1]}", "self"
