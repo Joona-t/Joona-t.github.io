@@ -1,5 +1,20 @@
 # Bugs & Iterations
 
+## 2026-12-03: BUG + ITER: the swarm crossed the heart (worst on phones); swarm v5 in 3D; Korean taglines
+
+**Reported by Joona:** "ui is broken" (a tangled swarm), then "make the visual for the dyson swarm be 3dimensional keeping this existing work and not cross through the heart", then "this current ui is not sota if we are making mistakes, the public will call it slop, but what we create is art". Also: "Good Vibes Only" in each Korean theme's own colours, and the basalt hieroglyph in place of the sunglasses emoji.
+**Root cause:** the swarm was sized from the window (`innerWidth / 1150`) and the heart was not. On phones the orbits shrank to 42% while the heart stayed 240 px, so every orbit ran straight through it. A second bug at the source: under 760 px the orb is 200 px but the heart video stayed 240 px and spilled out of its own box. The seven crossing orbits of #77 (and v4's mirrored pairs) also tangled at their ends.
+**Fix:**
+- Rings are sized from the heart's measured ink (x .237-.758, y .100-.702 of the heart-pulse.mp4 frame): four nested rings on one centre, each one's on-screen half-height 1.25-1.5x the ink's, so no two orbits cross and none crosses the heart. The front arc passes below it, the back arc above and behind. Widths fit the viewport, and the tallest ring is capped at the room under the sticky site bar.
+- Depth carries the 3D: six depth bands. Near arcs are heavier and in the ink colour, far arcs are hairline in the star-lit colour. Collectors fly in tapered trains and grow as they come toward the viewer, and the whole system breathes with a shared ~1.3 deg tilt.
+- Phone heart sized to its 200 px orb.
+- Korean taglines: a gradient in each theme's own inks, and the 𓈗 hieroglyph (as on basalt) for the emoji. The gradient stops are ≥ 3.4:1 on the page ground.
+**New check:** `scripts/check_swarm.py` reads the swarm's rendered canvas pixels in the 6 swarm themes x 6 widths (1440-360), at 4 moments of the orbit each. It fails on any pixel inside the heart's ink, under the site bar or off screen. On main before this fix it failed all 36 cases (~2,400 swarm pixels inside the heart per case); after it, 36/36 clean.
+**Also fixed (flaky checks):** `verify_site.py` failed a run on `ERR_CONNECTION_RESET`, the same flake as the earlier one-off "image failed" flags. The cause: Python 3.13's `ThreadingHTTPServer` listens with a backlog of 5, and Chromium's parallel requests overflow it. `check_gallery_panel.py` already had the fix (backlog 128); it is now in `verify_site.py`, `check_page_layout.py` and `check_swarm.py` too.
+**Verified:** `check_swarm.py` 36/36; `check_page_layout.py /` 0 problems over 56 combinations; screenshots of the 4 Korean and 2 classic pink themes at 1440, 390 and 360 px, read at 2x.
+**RSI:** ~1.5 h -> the phone crossing shipped because the swarm was only ever looked at on desktop -> fixed at the source (sized from the heart) and enforced by check_swarm.py at six widths.
+**Files:** script.js, styles.css, scripts/check_swarm.py
+
 ## 2026-12-03: ITER: Korean themes get the glyph field and teal marks; a new Dyson swarm; UI pass
 
 **Asked by Joona:** "all korean themes need the glyph grid background like we have in tforge and make the heart and lovespark teal coloured transluscent teal"; then for Gingham Sticker change the heart and text colour; make the Dyson swarm "more detailed and more intricate because it's hard to see what it is right now"; and a final UI pass.
