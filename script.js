@@ -192,29 +192,44 @@ const isMotionTheme = () => {
   const host = document.querySelector('.heart-orb');
   if (!host) return;
 
-  // [radius, inclination deg, node deg, collectors, dust]
-  // [radius, inclination deg, node deg, collectors, dust]. Nodes stay within ~30deg of level and inclinations high,
-  // so every orbit is a flat ellipse round the heart and clears the wordmark and tagline below it.
-  const RINGS = [
-    [138, 74, -26, 54, 40],
-    [176, 79, 18, 66, 46],
-    [214, 71, -8, 78, 52],
-    [252, 80, 30, 90, 58],
-    [290, 76, -32, 102, 64],
-    [328, 82, 6, 114, 70],
-    [366, 78, -18, 126, 76],
-  ];
-  const MAX_R = 366, FPS = 24;                   // the orbits are slow: 24 fps looks the same as 60
+  // v5 (2026-12-03, Joona: 3D, "not cross through the heart", and "what we create is art").
+  // Four NESTED rings: one centre, one node line, width and on-screen height (radius x cos inclination) both growing
+  // outward, so no two orbits ever cross and none crosses the heart: the front arc passes below it, the back arc
+  // above and behind it. Depth carries the 3D: near arcs are heavier and darker, far arcs hairline and lit by the
+  // star; collectors fly in trains and grow as they come toward us. The whole system breathes by a shared tilt.
+  // Sizes come from the heart, not the window: the heart's ink (measured from heart-pulse.mp4) fills x .237-.758 and
+  // y .100-.702 of its box, so its centre sits 9.9% of the box above the box centre and its half-height is 30.1% of
+  // the box (32.1% at the 1.067 breath peak). Each ring's on-screen half-height is that x (1.25 + 0.085 k), which
+  // clears the heart by ~19 px on desktop and keeps the outer arc under the site bar on a 360 px phone; widths
+  // shrink to fit the viewport. [radius px at full width, trains, panels per train]
+  const RINGS = [[200, 4, 11], [226, 5, 12], [252, 5, 14], [278, 6, 15]];
+  const MAX_R = 278, FPS = 24, SWAY = 0.022;    // the orbits are slow: 24 fps looks the same as 60; sway ~1.3 deg
+  const INK_UP = 0.099, INK_HALF = 0.321;
+  const BANDS = 6;                               // depth bands: 0 = farthest, BANDS-1 = nearest
 
   let wrap = null, back = null, front = null, bctx = null, fctx = null;
-  let rings = [], scale = 1, dpr = 1, raf = 0, last = 0, t = 0, colors = null;
+  let rings = [], scale = 1, dpr = 1, raf = 0, last = 0, t = 0, colors = null, tones = [];
   let rnd = 7;                                   // seeded: the same swarm on every visit
   const rand = () => ((rnd = (rnd * 16807) % 2147483647) - 1) / 2147483646;
 
+  const hex = (c) => {                           // '#rrggbb' or '#rgb' -> [r, g, b]; anything else -> null
+    const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);
+    if (!m) return null;
+    const h = m[1].length === 3 ? m[1].replace(/./g, '$&$&') : m[1];
+    return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+  };
   function readColors() {
     const cs = getComputedStyle(document.documentElement);
     const v = (n, d) => cs.getPropertyValue(n).trim() || d;
-    return { ink: v('--swarm-ink', '#8c3862'), lit: v('--swarm-lit', '#ff4fb3'), path: v('--swarm-path', 'rgba(196,84,138,.2)') };
+    const ink = v('--swarm-ink', '#8c3862'), lit = v('--swarm-lit', '#ff4fb3');
+    // one tone per depth band: far = the star-lit colour, near = the ink, blended in between
+    const a = hex(lit), b = hex(ink);
+    tones = Array.from({ length: BANDS }, (_, i) => {
+      if (!a || !b) return i < BANDS / 2 ? lit : ink;
+      const k = Math.min(1, i / (BANDS - 2));
+      return `rgb(${a.map((x, j) => Math.round(x + (b[j] - x) * k)).join(',')})`;
+    });
+    return { ink, lit };
   }
 
   // Canvas = the swarm's real extent (sampled over the full sway), not a square: the rings are flat, so a square
@@ -222,13 +237,27 @@ const isMotionTheme = () => {
   let sizeW = 0, sizeH = 0;
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);         // sub-pixel panels: 1.5x is already sharp
-    scale = Math.max(0.42, Math.min(1, innerWidth / 1150));
+    const heart = host.querySelector('.heart-mark');
+    const size = (heart && heart.offsetWidth) || host.offsetWidth || 240;   // layout size: unaffected by the breath
+    const sx = Math.min(1, (innerWidth / 2 - 12) / MAX_R);
+    scale = Math.max(0.6, sx);
+    // never under the sticky site bar at the top of the page: cap the tallest ring at the room above the heart's ink
+    // (layout offsets, not getBoundingClientRect: the hero's entrance animation moves the box while this runs)
+    let top = 0; for (let e = host; e; e = e.offsetParent) top += e.offsetTop;
+    const bar = document.querySelector('.site-bar');
+    const room = top + host.offsetHeight / 2 - size * INK_UP - (bar ? bar.offsetHeight : 0) - 10;
+    const fit = Math.min(1, room / (size * INK_HALF * (1.25 + 0.085 * (RINGS.length - 1))));
+    rings.forEach((ring, k) => {
+      ring.R = ring.r * sx;
+      ring.inc = Math.acos(Math.min(0.98, fit * size * INK_HALF * (1.25 + 0.085 * k) / ring.R));
+    });
+    wrap.style.top = `calc(50% - ${(size * INK_UP).toFixed(1)}px)`;
     let mx = 0, my = 0;
-    for (const ring of rings) for (const prec of [-0.12, 0, 0.12]) for (let i = 0; i < 64; i++) {
-      const p = project(ring, (i / 64) * Math.PI * 2, 12, 8, prec);
+    for (const ring of rings) for (const sw of [-SWAY, 0, SWAY]) for (let i = 0; i < 64; i++) {
+      const p = project(ring, (i / 64) * Math.PI * 2, 4, 3, sw);
       mx = Math.max(mx, Math.abs(p[0])); my = Math.max(my, Math.abs(p[1]));
     }
-    sizeW = Math.ceil((mx + 12) * 2); sizeH = Math.ceil((my + 12) * 2);
+    sizeW = Math.ceil((mx + 10) * 2); sizeH = Math.ceil((my + 10) * 2);
     for (const c of [back, front]) {
       c.width = sizeW * dpr; c.height = sizeH * dpr;
       c.style.width = sizeW + 'px'; c.style.height = sizeH + 'px';
@@ -237,12 +266,23 @@ const isMotionTheme = () => {
 
   function build() {
     rnd = 7;
-    rings = RINGS.map(([r, inc, node, n, dust], k) => ({
-      r, inc: inc * Math.PI / 180, node: node * Math.PI / 180,
-      w: 0.22 * Math.pow(138 / r, 1.5) * (k % 2 ? -1 : 1),   // Kepler, alternating direction
-      sats: Array.from({ length: n }, (_, i) => ({ a: (i / n) * Math.PI * 2 + rand() * 0.12, s: 0.8 + rand() * 0.5 })),
-      dust: Array.from({ length: dust }, () => ({ a: rand() * Math.PI * 2, dr: (rand() - 0.5) * 18, dz: (rand() - 0.5) * 12, s: 0.45 + rand() * 0.7, o: 0.2 + rand() * 0.4 })),
-    }));
+    rings = RINGS.map(([r, trains, per], k) => {
+      const sats = [];
+      const step = 0.026 * 252 / r;                              // the same ~6.5 px pitch on every ring
+      for (let j = 0; j < trains; j++) {
+        const head = (j / trains) * Math.PI * 2 + k * 0.7 + rand() * 0.35;
+        const len = per - 3 + Math.round(rand() * 6);
+        for (let i = 0; i < len; i++) {
+          const edge = Math.min(i, len - 1 - i);               // trains taper: smaller panels at both ends
+          sats.push({ a: head + i * step, s: Math.min(1, 0.55 + edge * 0.15) });
+        }
+      }
+      return {
+        r, R: r, inc: 1.1, w: 0.16 * Math.pow(200 / r, 1.5),   // Kepler: inner rings run faster
+        sats,
+        dust: Array.from({ length: 34 + k * 6 }, () => ({ a: rand() * Math.PI * 2, dr: (rand() - 0.5) * 7, dz: (rand() - 0.5) * 5, s: 0.5 + rand() * 0.5 })),
+      };
+    });
     wrap = document.createElement('div');
     wrap.className = 'dyson-swarm';
     wrap.setAttribute('aria-hidden', 'true');
@@ -255,71 +295,67 @@ const isMotionTheme = () => {
     layout();
   }
 
-  // 3D point on ring k at angle a, radial offset dr, height dz -> screen [x, y, z]
-  function project(ring, a, dr, dz, prec) {
-    const R = (ring.r + dr) * scale;
-    let x = R * Math.cos(a), y = R * Math.sin(a), z = dz * scale;
-    const ci = Math.cos(ring.inc), si = Math.sin(ring.inc);
-    const y1 = y * ci - z * si, z1 = y * si + z * ci;            // tilt about x
-    const n = ring.node + prec, cn = Math.cos(n), sn = Math.sin(n);
-    return [x * cn - y1 * sn, x * sn + y1 * cn, z1];               // spin about the view axis
+  // 3D point on a ring at angle a, radial offset dr, height dz -> screen [x, y, z] (z > 0 = toward the viewer)
+  function project(ring, a, dr, dz, sw) {
+    const R = ring.R + dr * scale, inc = ring.inc + sw;
+    const x = R * Math.cos(a), y = R * Math.sin(a), z = dz * scale;
+    const ci = Math.cos(inc), si = Math.sin(inc);
+    return [x, y * ci - z * si, y * si + z * ci];
   }
+  const band = (z, R) => Math.max(0, Math.min(BANDS - 1, ((z / R + 1) / 2 * BANDS) | 0));
 
-  // One frame, batched: every primitive is added to a path keyed by layer (back/front), colour and an alpha band,
-  // then each path is filled or stroked once. ~15 draw calls a frame instead of ~1,100 (2026-12-03 measurement:
-  // the unbatched swarm cost ~110 ms of main thread per second, batched see BUGS_AND_ITERATIONS.md).
-  const BANDS = 4;
+  // One frame, batched: every primitive goes into a path keyed by layer (back/front) and depth band, then each path
+  // is filled or stroked once: ~30 draw calls a frame (the unbatched v1 swarm cost ~110 ms of main thread per second).
   function draw() {
     for (const c of [bctx, fctx]) { c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, sizeW, sizeH); c.translate(sizeW / 2, sizeH / 2); }
-    const prec = Math.sin(t * 0.045) * 0.12;                      // a slow sway, never turning an orbit upright
-    const paths = [bctx, fctx].map(() => ({ orbit: new Path2D(), dust: [new Path2D(), new Path2D()],
-      panel: Array.from({ length: BANDS }, () => new Path2D()), glint: new Path2D() }));
+    const sw = Math.sin(t * 0.21) * SWAY;
+    const mk = () => Array.from({ length: BANDS }, () => new Path2D());
+    const P = [0, 1].map(() => ({ orbit: mk(), panel: mk(), dust: mk(), glint: new Path2D() }));
     for (const ring of rings) {
-      let p0 = project(ring, 0, 0, 0, prec);
-      for (let i = 1; i <= 96; i++) {
-        const p1 = project(ring, (i / 96) * Math.PI * 2, 0, 0, prec);
-        const o = paths[p0[2] < 0 ? 0 : 1].orbit;
+      const R = ring.R;
+      let p0 = project(ring, 0, 0, 0, sw);
+      for (let i = 1; i <= 128; i++) {
+        const p1 = project(ring, (i / 128) * Math.PI * 2, 0, 0, sw), z = (p0[2] + p1[2]) / 2;
+        const o = P[z < 0 ? 0 : 1].orbit[band(z, R)];
         o.moveTo(p0[0], p0[1]); o.lineTo(p1[0], p1[1]);
         p0 = p1;
       }
       const spin = t * ring.w;
       for (const d of ring.dust) {
-        const p = project(ring, d.a + spin * 0.93, d.dr, d.dz, prec);
-        paths[p[2] < 0 ? 0 : 1].dust[d.o > 0.4 ? 1 : 0].rect(p[0] - d.s / 2, p[1] - d.s / 2, d.s, d.s);
+        const p = project(ring, d.a + spin * 0.9, d.dr, d.dz, sw), k = band(p[2], R);
+        const s = d.s * (0.7 + 0.12 * k) * scale + 0.25;
+        P[p[2] < 0 ? 0 : 1].dust[k].rect(p[0] - s / 2, p[1] - s / 2, s, s);
       }
       for (const s of ring.sats) {
         const a = s.a + spin;
-        const p = project(ring, a, 0, 0, prec);
-        const depth = 1 + p[2] / (MAX_R * scale * 4);             // gentle perspective
-        const hw = 1.9 * s.s * depth * scale + 0.45, hh = 1.15 * s.s * depth * scale + 0.35;
-        // panel axes: along the orbit (tangent) and across it (ring normal), both projected from 3D
-        const t1 = project(ring, a + 0.0001, 0, 0, prec);
-        let tx = t1[0] - p[0], ty = t1[1] - p[1];
-        const tl = Math.hypot(tx, ty, t1[2] - p[2]) || 1; tx /= tl; ty /= tl;
-        const n1 = project(ring, a, 0, 1, prec);
-        let nx = n1[0] - p[0], ny = n1[1] - p[1];
-        const nl = Math.hypot(nx, ny, n1[2] - p[2]) || 1; nx /= nl; ny /= nl;
-        const behind = p[2] < 0;
-        // lit face toward us when behind the star; band = how square-on it is
-        const facing = Math.abs(p[2]) / (Math.hypot(p[0], p[1], p[2]) || 1);
-        const q = paths[behind ? 0 : 1].panel[behind ? Math.min(BANDS - 1, (facing * BANDS) | 0) : BANDS - 1];
+        const p = project(ring, a, 0, 0, sw), k = band(p[2], R);
+        const near = 0.75 + 0.5 * (p[2] / R + 1) / 2;                 // perspective: x0.75 far .. x1.25 near
+        const hw = (1.5 * s.s * near) * scale + 0.35, hh = (1.0 * s.s * near) * scale + 0.3;
+        // panel axes: along the orbit (tangent) and across it (out of the ring plane), both projected from 3D
+        const ta = project(ring, a + 0.001, 0, 0, sw), nb = project(ring, a, 0, 1, sw);
+        let tx = ta[0] - p[0], ty = ta[1] - p[1]; const tl = Math.hypot(tx, ty, ta[2] - p[2]) || 1; tx /= tl; ty /= tl;
+        let nx = nb[0] - p[0], ny = nb[1] - p[1]; const nl = Math.hypot(nx, ny, nb[2] - p[2]) || 1; nx /= nl; ny /= nl;
+        const q = P[p[2] < 0 ? 0 : 1].panel[k];
         q.moveTo(p[0] + tx * hw + nx * hh, p[1] + ty * hw + ny * hh);
         q.lineTo(p[0] - tx * hw + nx * hh, p[1] - ty * hw + ny * hh);
         q.lineTo(p[0] - tx * hw - nx * hh, p[1] - ty * hw - ny * hh);
         q.lineTo(p[0] + tx * hw - nx * hh, p[1] + ty * hw - ny * hh);
         q.closePath();
-        if (behind && facing > 0.86) paths[0].glint.rect(p[0] - 0.8, p[1] - 0.8, 1.6, 1.6);   // glint when square-on
+        // far side, square-on to us: the panel's sun-facing side flashes
+        if (p[2] < 0 && Math.abs(p[0]) < R * 0.16 && s.s === 1) P[0].glint.rect(p[0] - 0.7, p[1] - 0.7, 1.4, 1.4);
       }
     }
-    [bctx, fctx].forEach((c, k) => {
-      const P = paths[k], behind = k === 0;
-      c.globalAlpha = 1; c.strokeStyle = colors.path; c.lineWidth = 0.6; c.stroke(P.orbit);
-      c.fillStyle = colors.ink;
-      c.globalAlpha = behind ? 0.16 : 0.3; c.fill(P.dust[0]);
-      c.globalAlpha = behind ? 0.32 : 0.55; c.fill(P.dust[1]);
-      c.fillStyle = behind ? colors.lit : colors.ink;
-      P.panel.forEach((path, i) => { c.globalAlpha = behind ? 0.4 + 0.45 * (i + 0.5) / BANDS : 0.7; c.fill(path); });
-      if (behind) { c.globalAlpha = 0.75; c.fillStyle = '#ffffff'; c.fill(P.glint); }
+    [bctx, fctx].forEach((c, layer) => {
+      const L = P[layer];
+      for (let k = 0; k < BANDS; k++) {
+        const f = k / (BANDS - 1);                                     // 0 far .. 1 near
+        c.strokeStyle = c.fillStyle = tones[k];
+        c.lineWidth = 0.45 + 0.75 * f;
+        c.globalAlpha = 0.12 + 0.3 * f; c.stroke(L.orbit[k]);
+        c.globalAlpha = 0.18 + 0.32 * f; c.fill(L.dust[k]);
+        c.globalAlpha = 0.5 + 0.4 * f; c.fill(L.panel[k]);
+      }
+      if (layer === 0) { c.globalAlpha = 0.9; c.fillStyle = colors.lit; c.fill(L.glint); }
       c.globalAlpha = 1;
     });
   }
