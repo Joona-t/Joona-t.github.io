@@ -319,7 +319,7 @@ body{margin:0} img{max-width:100%} [hidden]{display:none!important}</style>
 <nav class="toc card" aria-label="Contents">
   <a href="#machine">The machine</a><a href="#models">The models</a><a href="#timeline">Timeline</a><a href="#tuning">vLLM tuning</a><a href="#tune4">Reading and writing</a><a href="#lock">The GPU lock</a>
   <a href="#engines">vLLM and Ollama</a><a href="#mtp">MTP on and off</a><a href="#llamacpp">llama.cpp</a><a href="#fault">The memory fault</a>
-  <a href="#heat">Heat and power</a><a href="#locktest">Lock test</a><a href="#eval">The 20-task eval</a><a href="#models20">Seven models</a><a href="#zenith">Loop or single agent</a><a href="#mistakes">Mistakes</a><a href="#open">Still open</a><a href="#append">Adding entries</a>
+  <a href="#heat">Heat and power</a><a href="#locktest">Lock test</a><a href="#eval">The 20-task eval</a><a href="#models20">Seven models</a><a href="#qwen4">Qwen4</a><a href="#zenith">Loop or single agent</a><a href="#mistakes">Mistakes</a><a href="#open">Still open</a><a href="#append">Adding entries</a>
 </nav>
 
 <div class="daynav" id="cal-top">
@@ -781,6 +781,98 @@ body{margin:0} img{max-width:100%} [hidden]{display:none!important}</style>
   </div>
 </section>
 
+<!-- ============ QWEN4 ============ -->
+<section id="qwen4">
+  <div class="sechead"><span class="eyebrow">2026-12-04 06:46 onwards, a session on the MacBook</span><h2>Qwen4-35B-A3B on release day</h2></div>
+  <div class="col">
+    <p>Qwen released Qwen4-35B-A3B on 4 December under Apache 2.0, so it may be used in work that earns money. It has 35 billion parameters, of which about 3 billion work on each token. Beside them sit a 20-billion-parameter n-gram embedding table and a 2-billion-parameter MTP head that drafts tokens ahead. Its native context is 1,048,576 tokens. Ten of its 40 layers keep a KV cache; the rest are Gated DeltaNet layers that carry a fixed-size state instead. Joona's order at 08:25: <q>test the new qwen we downloaded qwen 4 35b is out now</q>.</p>
+    <h3>What was done, and why</h3>
+    <ul>
+      <li><b>llama.cpp first</b>, 06:46 to 11:32. The 4-bit GGUF build (Unsloth UD-Q4_K_XL) ran on llama.cpp b12974 the same morning, before a vLLM build that knew the model was set up here. It got the <a href="#tune4">tune 4</a> speed test and <a href="#eval">the 20-task eval</a>, thinking on and off.</li>
+      <li><b>vLLM from the official image</b>, 13:42 to 14:05. Only the image <code>vllm/vllm-openai:qwen4</code> serves this model. The Forge's account is not in the docker group, and adding it needs Joona's password. So the image was fetched straight from the registry: 41 layers, each checked against its sha256 digest while it downloaded. It was then run without Docker, in a bubblewrap sandbox with the host driver's compute libraries (the same ones the NVIDIA container runtime would mount). Joona approved this route before it ran.</li>
+      <li><b>The official FP8 weights.</b> All 35 files of <code>Qwen/Qwen4-35B-A3B-FP8</code> match the sha256 the Hub lists, and its four Python files were read before any of them were allowed to run. The 3090s have no FP8 units (Ampere), so vLLM runs it with the Marlin kernel: 8-bit weights, 16-bit maths.</li>
+      <li><b>Fitting it on 2 × 24 GB.</b> The weights take 19.6 of 23.5 GiB on each card. The n-gram table stays in system memory. What starts: both cards, FP8 KV cache, the sparse-attention index cache in BF16 (its FP8 form needs newer cards), CUDA graphs for 1, 2, 4 and 8 requests only, and PyTorch's expandable memory segments. That gives a 52,224-token window for 16 requests at once, or 60,416 for 2. A 65,536-token window was 0.05 GiB short on card 0, which also drives the desktop.</li>
+      <li><b>Speed, the eval, then a sweep</b>, 14:46 onwards: one queue under the GPU lock. First the coding eval thinking on and off, each with a smoke test before it and a check after it that counted thinking blocks in every answer. Then seven server settings, each from a fresh start: MTP 0 to 3, larger prompt batches, and NCCL peer-to-peer off.</li>
+      <li><b>A 4-bit build was downloaded and checked, then dropped.</b> Joona asked for a 4-bit comparison at 14:20. The 4-bit build found for vLLM was a community one (Tech2wild). Its files matched their own published checksums, 25.6 GB of its tensors were byte-identical to Qwen's FP8, and its code was identical to Qwen's. At 16:17 Joona chose <q>FP8 only</q>, so it was never served.</li>
+    </ul>
+  </div>
+  <div class="tbl card" style="padding:4px 6px">
+    <table>
+      <tr><th>Model</th><th class="n">Thinking<br>on</th><th class="n">Thinking<br>off</th></tr>
+      <tr class="hi"><td>Qwen4-35B-A3B, FP8<br><span class="dim">vLLM, both cards, MTP 3</span></td><td class="n"><b>57</b> · 47.5 s<br><span class="dim">19, 19, 19</span></td><td class="n"><b>55</b> · 20 s<br><span class="dim">19, 17, 19</span></td></tr>
+      <tr><td>Qwen4-35B-A3B, 4-bit<br><span class="dim">UD-Q4_K_XL, llama.cpp, both cards, MTP</span></td><td class="n"><b>56</b> · 81.5 s<br><span class="dim">20, 18, 18</span></td><td class="n"><b>52</b> · 38.5 s<br><span class="dim">17, 19, 16</span></td></tr>
+      <tr><td>Qwen3.8-27B, FP8<br><span class="dim">vLLM, both cards, MTP 3</span></td><td class="n"><b>59</b> · 87 s<br><span class="dim">20, 19, 20</span></td><td class="n"><b>53</b> · 37.5 s<br><span class="dim">18, 16, 19</span></td></tr>
+      <tr><td>Qwen3.6-35B-A3B, FP8<br><span class="dim">vLLM, both cards, MTP 3</span></td><td class="n"><b>50</b> · 16 s<br><span class="dim">15, 17, 18</span></td><td class="n"><b>54</b> · 12.5 s<br><span class="dim">18, 16, 20</span></td></tr>
+    </table>
+  </div>
+  <p class="col note">Tasks passed out of 60 (20 tasks × 3 runs) · median seconds per task; below, the count in each of the three runs. Same tasks, same limits (300 s and 30 turns), one agent at a time. Qwen3.8-27B and Qwen3.6-35B are the 20 November runs (the thinking-on rows are the second run of that night). On vLLM, Qwen4's thinking-off run had 0 thinking blocks in 782 answers and the thinking-on run had them in 593 of 634.</p>
+  <div class="col">
+    <h3>What it shows</h3>
+    <p><b>Close to the best score in about half the time.</b> With thinking on, Qwen4 passed 57 of 60, one or two tasks under Qwen3.8-27B's 58 and 59, at 47.5 s a task instead of 87. Three runs can't tell one task apart from luck.</p>
+    <p><b>With thinking off it is the best fast model here:</b> 55 of 60 at 20 s a task. Qwen3.8-27B with thinking off passed 53 at 37.5 s; Qwen3.6-35B passed 54 at 12.5 s.</p>
+    <p><b>Its failures are the usual hard tasks.</b> Of Qwen4's 8 failed runs on vLLM, 3 were the log-rotation bash task (07) and 3 the config parser (05). The bash tasks and the config parser are also where the smaller models fell first on 20 November.</p>
+    <p><b>FP8 on vLLM beat the 4-bit build on llama.cpp</b> by one task with thinking on and three with it off. It was also faster per task, 47.5 s against 81.5 with thinking on and 20 against 38.5 with it off. Not like for like: weights, engine and tool-call handling all differ.</p>
+    <h3>Speed</h3>
+  </div>
+  <div class="tbl card" style="padding:4px 6px">
+    <table id="qwen4-speed">
+      <tr><th>Setup</th><th class="n">1 req</th><th class="n">16 req</th><th class="n">Short, 16</th></tr>
+      <tr class="hi"><td>Qwen4 FP8, vLLM, MTP 3<br><span class="dim">both cards, 52,224 window</span></td><td class="n">146</td><td class="n">223</td><td class="n">310</td></tr>
+      <tr><td>Qwen4 UD-Q4_K_XL, llama.cpp, MTP<br><span class="dim">both cards</span></td><td class="n">119</td><td class="n">254</td><td class="n">542</td></tr>
+      <tr><td>Qwen3.6-35B FP8, vLLM, MTP 3<br><span class="dim">20 November</span></td><td class="n">212</td><td class="n">649</td><td class="n dim">–</td></tr>
+      <tr><td>Qwen3.8-27B FP8, vLLM, MTP 3<br><span class="dim">20 November</span></td><td class="n">77</td><td class="n">165</td><td class="n">759</td></tr>
+    </table>
+  </div>
+  <p class="col note">Total tokens/s from the tune 4 client, median of three. 1 and 16 req: whole requests, a 2,3xx-token prompt and 300 tokens out. Short, 16: a short prompt and long answers, 16 at once (test A2). 0 failed requests in every row.</p>
+  <div class="col">
+    <p><b>One request is fast; many at once are not.</b> At 146 tokens/s for one request Qwen4 is about twice as fast as Qwen3.8-27B. With 16 requests it only reaches 223. The log shows why: once 4 or more requests wait, the reading of their prompts falls from 6,300 tokens/s to about 1,900, and the last request's first token arrives 65 to 91% of the way through the run. With MTP on, vLLM reads at most 2,048 prompt tokens per step. The sweep below tests larger steps and MTP off.</p>
+    <p><b>Long prompts.</b> One request with a 32,768-token prompt wrote 64 tokens/s; its first token came after 5.0 s. 8 requests at once with 4,096-token prompts wrote 254 tokens/s together (<code>vllm bench serve</code>).</p>
+    <p><b>Qwen3.6-35B, the same shape of model, wrote 212 for one request and 649 for 16.</b> Why Qwen4 is slower here is not known yet. The n-gram table in system memory is the first thing to test.</p>
+  </div>
+  <div class="col" id="qwen4-sweep">
+    <h3>The settings sweep</h3>
+    <p>Seven fresh server starts, 16:19 to 17:00, each with the same 52,224-token window, 16 requests and CUDA graphs for 1, 2, 4 and 8. Each was then measured with the same client as above.</p>
+  </div>
+  <div class="tbl card" style="padding:4px 6px">
+    <table id="qwen4-sweep-table">
+      <tr><th>MTP</th><th class="n">1 req</th><th class="n">8 req</th><th class="n">16 req</th><th class="n">Short,<br>8</th></tr>
+      <tr><td>off</td><td class="n">104.5</td><td class="n"><b>376</b></td><td class="n"><b>271</b></td><td class="n"><b>609</b></td></tr>
+      <tr><td>1</td><td class="n">134.5</td><td class="n">317</td><td class="n">319</td><td class="n">301</td></tr>
+      <tr><td>2</td><td class="n"><b>150</b></td><td class="n">195</td><td class="n">185</td><td class="n">241</td></tr>
+      <tr class="hi"><td>3</td><td class="n">146</td><td class="n">224.5</td><td class="n">222.5</td><td class="n">315</td></tr>
+      <tr><td>3, no<br>P2P</td><td class="n">146.4</td><td class="n">223</td><td class="n">222</td><td class="n">308</td></tr>
+    </table>
+  </div>
+  <p class="col note">Total tokens/s, median of three runs. The ranges were within about 5% of each median, and there were 0 failed requests. Every request wrote all 300 of its tokens, counted from the server's own usage figures. Short: a short prompt and a long answer. With 16 short prompts at once: 465 with MTP off, then 277, 222, 310 and 309 down the table. MTP: tokens drafted ahead per step. The MTP 3 row is the speed test above, run the same way; "no P2P" is the same with NCCL peer-to-peer off. Two larger prompt batches (16,384 and 32,768 tokens a step) did not start. At 16,384 no KV cache fitted after warm-up; at 32,768 card 0 ran out of memory. MTP 0 with 16,384 failed the same way.</p>
+  <div class="col">
+    <p><b>Drafting ahead is what makes it slow with many requests.</b> For one request, MTP 2 and 3 are the fastest: 150 and 146 tokens/s, within each other's ranges, against 104.5 with MTP off. From 8 requests up, MTP off wins every time: 376 against 224.5 with 8 requests, and 609 against 315 with short prompts. MTP 1 sits between the two. MTP 2 was slower than MTP 3 with many requests, so fewer drafted tokens is not simply better.</p>
+    <p><b>Where the time goes.</b> With MTP on and 8 or 16 short prompts, the server read waiting prompts at 51 to 101 tokens/s, and the first token came 76 to 93% of the way through the run. With MTP off it read them at 3,700 to 4,800 tokens/s, and the first token came at 2 to 3%. Our guess at the cause has not been tested yet. CUDA graphs were captured for at most 8 tokens a step, and with MTP 3 each request uses 4 tokens a step. Beyond 2 requests the server would then run without graphs. MTP off also slowed from 8 requests to 16, past the same 8, which fits the guess.</p>
+    <p><b>NCCL peer-to-peer off changed nothing</b> measurable: 146.4, 222 and 309 against 146, 222.5 and 310.</p>
+    <p><b>What it means for our work.</b> One agent at a time, as in the evals and in Qwen's coding sessions, is best with MTP 2 or 3. The asset loop runs two to four engineers and a reviewer at once, and there MTP 1 or off may well be faster. That is the next test, below.</p>
+  </div>
+  <div class="col" id="qwen4-realwork">
+    <h3>Real work, not puzzles</h3>
+    <p>Started 17:04: Qwen4 and Qwen3.8-27B each build three additions to our own projects. Each has hidden checks that fail on the code as it is and pass a reference solution written before either model saw the task. The three: ion charges in Molecule Lab's formula reader, an element recall module for learning the periodic table, and a stall alert for the asset loop (the defect behind its 22-hour outage on 3 December). Then each model builds the same ten chemistry-lab assets through the asset loop, unchanged. Results go here when they end.</p>
+    <h3>Tests still to run</h3>
+    <ul>
+      <li><b>CUDA graphs for more tokens a step</b>, with MTP 3 at 8 and 16 requests. If the guess above is right, one setting gives both the single-request and the many-request speed.</li>
+      <li><b>The asset loop's real load:</b> two to four engineers and the reviewer at once, with MTP 3, 1 and off. Measure assets finished per hour and how many pass.</li>
+      <li><b>Why 16 requests stay far below Qwen3.6-35B</b> (271 with MTP off, against 649). The n-gram table kept in system memory is still the first suspect.</li>
+      <li><b>Qwen4 as the reviewer</b>, with vision: its marks on the same picture sheets as Qwen3.8-27B's, compared with the architect's verdicts. The loop can only run unwatched if the reviewer is right.</li>
+      <li><b>Thinking off on real work.</b> On the eval it passed two tasks fewer of 60 and took 20 s a task instead of 47.5; real work may differ.</li>
+      <li><b>More runs.</b> Two runs a task can show a clear gap, not a small one.</li>
+    </ul>
+  </div>
+  <div class="col">
+    <h3>Three things that would have given wrong numbers</h3>
+    <ul>
+      <li><b>A "thinking off" run that thought.</b> llama.cpp ignores the agent's <code>thinking: disabled</code>, so the first llama.cpp eval, labelled thinking off, had thinking blocks in 102 of 114 answers. The thinking-block count after every run caught it, and it was relabelled as thinking on. Thinking off on llama.cpp needs <code>enable_thinking=false</code> on the server. The agent's effort setting also has to be dropped, or Qwen4's template stops with "Conflicting thinking settings" (HTTP 500).</li>
+      <li><b>A server that answered 501.</b> The recipe turns on vLLM's new Rust front end, which does not serve the Anthropic-style <code>/v1/messages</code> the agent uses. The evals ran on the Python front end; the speed tests use the Rust one.</li>
+      <li><b>A tool result the template refuses.</b> Claude Code sent a <code>tool_reference</code> block (a tool-search result) and Qwen4's template answered with HTTP 500 eleven times in one llama.cpp run. That cost the run one task. The fix is to turn tool search off for local models, as the other worker already does.</li>
+    </ul>
+  </div>
+</section>
+
 <!-- ============ ZENITH ============ -->
 <section id="zenith">
   <div class="sechead"><span class="eyebrow">2026-11-13 17:47 to 2026-11-14 01:59, paused</span><h2>A loop against a single agent</h2></div>
@@ -838,6 +930,8 @@ body{margin:0} img{max-width:100%} [hidden]{display:none!important}</style>
           <tr><td class="mono">11-20 02:40</td><td>Speed round 2 first ran two GGUF copies at once, one per card. Together they drew 837 to 850 W against the test's 780 W stop, and llama.cpp's 16 slots of 3,072 tokens each refused the 13,600-token prompt.</td><td>One build at a time with one shared 65,536-token cache. The re-run reached 16 requests with 0 errors.</td></tr>
       <tr><td class="mono">11-20 06:20</td><td>gpt-oss-20b was skipped as "not downloaded" although every weight file was complete. The check looked for any partial file in the model's folder, and two were left over from the download interrupted on 18 November. Qwen3-Coder-Next had three and would have been skipped next.</td><td>Removed after checking each finished file was full size; gpt-oss-20b ran at the end of the queue. The check itself still looks at the folder (Still open).</td></tr>
       <tr><td class="mono">11-20 06:21</td><td>The session's watcher for the next result read the run log from the MacBook's own disk instead of the Forge's, so Qwen3.5-9B's score was not reported until Joona asked at 08:28.</td><td>Remote paths are written so they expand on the Forge. The watchers after it reported every result.</td></tr>
+      <tr><td class="mono">12-04 10:29</td><td>The first Qwen4 eval on llama.cpp was run as thinking off, but llama.cpp ignored the agent's <code>thinking: disabled</code> and the model thought in 102 of the first 114 answers. The setting was assumed to reach the model, not checked.</td><td>Every eval run now counts the thinking blocks in every answer, after the smoke test and after the full run. The full run does not start if the smoke test's count does not match the label.</td></tr>
+      <tr><td class="mono">12-04 16:17</td><td>A note added to the running queue's log rewrote the file instead of appending to it. The queue kept writing to the deleted copy, so the log, the watcher and the supervisor all stopped seeing it. The thinking-off result was only found by reading the open file through <code>/proc</code>.</td><td>A live log is only appended to. The output was mirrored to a new file (<code>tail --pid</code> on the open handle) and the supervisor pointed at it.</td></tr>
 </table>
   </div>
 </section>
@@ -863,6 +957,10 @@ body{margin:0} img{max-width:100%} [hidden]{display:none!important}</style>
       <li>Whether Qwen3.6-35B, four times faster at 52 of 60, holds up against Qwen3.8-27B on real work rather than the generic tasks.</li>
       <li>The download check in the eval queue looks for any partial file in a model's folder instead of checking the model's own files.</li>
       <li>Which shape of harness the real work wants: different orchestrations on harnesses customised for Joona's own use cases. This comes before more guide-driven tuning.</li>
+      <li>Why Qwen4 on vLLM writes slower than Qwen3.6-35B, the same shape of model: 146 against 212 tokens/s for one request, 223 against 649 for 16. The n-gram table in system memory is the first thing to test.</li>
+      <li>Whether Qwen4 does better than Qwen3.8-27B on real work. The first test: ten chemistry-lab assets through the asset loop.</li>
+      <li>A 65,536-token window for Qwen4 on vLLM: 0.05 GiB short on card 0, which also drives the desktop.</li>
+      <li>The fixes for Qwen4's thinking control (drop the effort when thinking is off; tool search off) are only in the eval's copy of the agent, not the shared one.</li>
     </ul>
   </div>
 </section>
@@ -966,6 +1064,20 @@ const ENTRIES = [
  ["2026-11-20","11:27","test","Qwen3.5-4B: 28 of 60","Median 44.5 s per task; it passed one of the two smoke tasks."],
  ["2026-11-20","12:20","test","gpt-oss-20b: 47 of 60","Median 31.5 s per task. 706 tokens/s for 16 requests, the most of the seven."],
  ["2026-11-20","12:22","note","Back to the default server","The queue ends after 7 h 43 min and restarts the usual Qwen3.8-27B server."],
+ ["2026-12-04","06:46","setup","Qwen4-35B-A3B on the Forge","Release day. Qwen's FP8 weights (57 GiB) and Unsloth's 4-bit GGUF are downloaded. All 35 FP8 files match the sha256 the Hub lists."],
+ ["2026-12-04","08:25","decision","Test the new model","Joona: <q>test the new qwen we downloaded qwen 4 35b is out now</q>. The asset loop is paused so both cards are free."],
+ ["2026-12-04","08:39","test","llama.cpp speed: 119 for one request","The 4-bit build with MTP on llama.cpp b12974, tune 4 client: 119 tokens/s for one request, 254 for 16, 542 for 16 short prompts."],
+ ["2026-12-04","10:29","test","llama.cpp eval: 56 of 60","Median 81.5 s per task. Labelled thinking off, but llama.cpp ignored the agent's <code>thinking: disabled</code>: 102 of the first 114 answers had thinking blocks. Relabelled thinking on."],
+ ["2026-12-04","10:35","fault","Conflicting thinking settings","The first true thinking-off run made no progress: Qwen4's template answers HTTP 500 when the server turns thinking off and the agent still sends an effort level. A gate that drops the effort fixed it."],
+ ["2026-12-04","11:32","test","llama.cpp thinking off: 52 of 60","Median 38.5 s per task, 1,112 answers with 0 thinking blocks. One failed task was Claude Code's <code>tool_reference</code> block, which the template refuses."],
+ ["2026-12-04","13:44","setup","The vLLM image, without Docker","<code>vllm/vllm-openai:qwen4</code> fetched from the registry, 41 layers each checked against its sha256, and run in a bubblewrap sandbox with the host driver. The Forge's account is not in the docker group."],
+ ["2026-12-04","14:05","setup","Qwen4 FP8 starts on vLLM","After four starts that ran out of KV-cache memory: default memory use, CUDA graphs for 1 to 8 requests, expandable segments. A 52,224-token window for 16 requests."],
+ ["2026-12-04","14:40","test","vLLM speed: 146 for one request","223 for 16, 310 for 16 short prompts. Prompt reading falls from 6,300 tokens/s to about 1,900 once 4 or more requests wait."],
+ ["2026-12-04","15:55","test","vLLM thinking on: 57 of 60","Median 47.5 s per task, against 87 for Qwen3.8-27B's 59. 593 of 634 answers had thinking blocks, 0 errors."],
+ ["2026-12-04","16:17","decision","FP8 only","Joona: <q>FP8 only</q>. The community 4-bit build, downloaded and checked, is never served."],
+ ["2026-12-04","16:17","mistake","A running job's log replaced","Adding a note rewrote the queue's log instead of appending to it. The queue kept writing to the deleted file. The thinking-off result was read back through <code>/proc</code> and the log mirrored to a new file."],
+ ["2026-12-04","16:19","test","vLLM thinking off: 55 of 60","Median 20 s per task. 782 answers, 0 with thinking blocks, 0 errors. The best score of the fast models here."],
+ ["2026-12-04","16:19","test","Settings sweep starts","Seven fresh server starts: MTP 0 to 3, larger prompt batches, NCCL peer-to-peer off."],
 ];
 
 /* ---------- Hand-entered memory checks (the eval's own checks come from the live data) ---------- */
