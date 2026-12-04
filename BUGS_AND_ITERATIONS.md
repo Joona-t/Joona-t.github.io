@@ -1,5 +1,19 @@
 # Bugs & Iterations
 
+## 2026-12-04: ITER: Depth Feed on lovespark.love, with a panel under Bvby Ash
+Joona asked for Depth Feed (our fork of Karpathy's HackerTube) on the site, with a clickable screenshot panel under
+Bvby Ash. The built feed (`lovespark-depth-feed` 0.8.0, `site/index.html`, one self-contained file) is served at
+`depth-feed/`; a new Learning section follows Music on the home page with a Win98 card reusing `.music-panel-art`.
+Panel image: Playwright shot of the live feed at 1280x720 @2x, downscaled to 1280x720 webp (100 KB).
+**BUG (checker):** the first gate on `depth-feed/` flagged 21 "text on text" (HN quote over the Watch / Save / Not
+for me buttons) at every width. The screenshot showed no overlap: the quote is clamped to 3 lines with
+`overflow: hidden` (box bottom 924 px, buttons from 930 px), but the checker read the hidden lines' rects as painted.
+**Fix:** `check_page_layout.py` clips each text rect to its overflow-hiding ancestors. Proven on a test page: the old
+checker flagged a clamped paragraph 3 times, the new one 0; a real absolute-positioned overlap still fails at all widths.
+The checker also now reads a `select#theme` picker, so all 7 Depth Feed themes are covered (it saw only 1).
+**RSI:** one false-positive round (~5 min) -> overflow clip ignored -> clipped in the checker, test page above.
+**Files:** index.html, depth-feed/index.html, images/learning/depth-feed-panel.webp, scripts/check_page_layout.py
+
 ## 2026-12-04: ITER: Bvby Ash card says what she is
 Joona: "For Baby Ash, say Baby Ash is a Love Spark project built with Claude to exercise creativity and vibes", then
 "Lovespark Art project". The home-page card now opens "Bvby Ash is a LoveSpark Art project built with Claude to
