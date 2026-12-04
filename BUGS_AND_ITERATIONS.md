@@ -1,5 +1,12 @@
 # Bugs & Iterations
 
+## 2026-12-04: ITER: Bvby Ash card says what she is
+Joona: "For Baby Ash, say Baby Ash is a Love Spark project built with Claude to exercise creativity and vibes", then
+"Lovespark Art project". The home-page card now opens "Bvby Ash is a LoveSpark Art project built with Claude to
+exercise creativity and vibes." before the club-set line (name kept in its on-site spelling, Bvby).
+Checks: page layout 0 problems over 49 (7 themes x 7 widths); card read on desktop in the preview.
+**Files:** index.html
+
 ## 2026-12-04: BUG: merge_pr.sh could merge a commit it had not verified
 
 **Seen on PR #81:** after a push of `fc6f956`, the script printed "verified 940113c: merging PR #81" and the merge commit `14c462c` has `fc6f956` as its parent. No harm this time: `fc6f956` had its own clean passing run. But the gate named one commit and merged another.
