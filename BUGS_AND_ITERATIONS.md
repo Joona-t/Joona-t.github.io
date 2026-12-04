@@ -840,3 +840,6 @@ Joona: the Bvby Ash card above the Kotoba one, "the first thing people see", und
 
 ## ITER (2026-11-30): Holo Mochi glyph grid behind the Bvby Ash page
 Joona: "for the background, let's have Holomochi glyph grid." The kana rain became a fixed 20 x 22 px glyph grid: drifting noise through a 4x4 Bayer threshold picks each cell's glyph, a second field slides the Holo Mochi colours over it, and Ash's words fall on the grid in the side margins. Kawaii Day takes Holo Mochi's real base (pastel blobs over #efe4ff, from papers `build.py`) instead of gingham; Cyber Night keeps its dark base with the same hues as foil. Atlas sprites, changed cells only, about 12 fps, one still frame under reduced motion.
+
+## ITER (2026-12-04): 新たな夜明け (A New Dawn) on the Bvby Ash page
+Joona: "embed the youtube video on ash site". New first card (w8bbzX3LnzQ, 4 Dec 2026, 2:49) with a still of the conductor Claudio, the hall cover first under Cover art, the home page's newest-first list updated; Afterimage's "New" tag became "Anatomy". Added with `scripts/add_bvby_video.py`. Checks: check_embeds OK, check_set_order 6 cards OK, layout 42 + 49 combinations 0 problems. Standing rule (Joona, same day: "always do it once the new youtube version is live"): every new Bvby Ash video goes on this page as soon as it is public.
