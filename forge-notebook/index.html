@@ -831,7 +831,37 @@ body{margin:0} img{max-width:100%} [hidden]{display:none!important}</style>
   </div>
   <div class="col" id="qwen4-sweep">
     <h3>The settings sweep</h3>
-    <p class="dim">Running: seven fresh server starts, MTP 0 to 3, larger prompt batches, NCCL peer-to-peer off. Results go here when it ends.</p>
+    <p>Seven fresh server starts, 16:19 to 17:00, each with the same 52,224-token window, 16 requests and CUDA graphs for 1, 2, 4 and 8. Each was then measured with the same client as above.</p>
+  </div>
+  <div class="tbl card" style="padding:4px 6px">
+    <table id="qwen4-sweep-table">
+      <tr><th>MTP</th><th class="n">1 req</th><th class="n">8 req</th><th class="n">16 req</th><th class="n">Short,<br>8</th></tr>
+      <tr><td>off</td><td class="n">104.5</td><td class="n"><b>376</b></td><td class="n"><b>271</b></td><td class="n"><b>609</b></td></tr>
+      <tr><td>1</td><td class="n">134.5</td><td class="n">317</td><td class="n">319</td><td class="n">301</td></tr>
+      <tr><td>2</td><td class="n"><b>150</b></td><td class="n">195</td><td class="n">185</td><td class="n">241</td></tr>
+      <tr class="hi"><td>3</td><td class="n">146</td><td class="n">224.5</td><td class="n">222.5</td><td class="n">315</td></tr>
+      <tr><td>3, no<br>P2P</td><td class="n">146.4</td><td class="n">223</td><td class="n">222</td><td class="n">308</td></tr>
+    </table>
+  </div>
+  <p class="col note">Total tokens/s, median of three runs. The ranges were within about 5% of each median, and there were 0 failed requests. Every request wrote all 300 of its tokens, counted from the server's own usage figures. Short: a short prompt and a long answer. With 16 short prompts at once: 465 with MTP off, then 277, 222, 310 and 309 down the table. MTP: tokens drafted ahead per step. The MTP 3 row is the speed test above, run the same way; "no P2P" is the same with NCCL peer-to-peer off. Two larger prompt batches (16,384 and 32,768 tokens a step) did not start. At 16,384 no KV cache fitted after warm-up; at 32,768 card 0 ran out of memory. MTP 0 with 16,384 failed the same way.</p>
+  <div class="col">
+    <p><b>Drafting ahead is what makes it slow with many requests.</b> For one request, MTP 2 and 3 are the fastest: 150 and 146 tokens/s, within each other's ranges, against 104.5 with MTP off. From 8 requests up, MTP off wins every time: 376 against 224.5 with 8 requests, and 609 against 315 with short prompts. MTP 1 sits between the two. MTP 2 was slower than MTP 3 with many requests, so fewer drafted tokens is not simply better.</p>
+    <p><b>Where the time goes.</b> With MTP on and 8 or 16 short prompts, the server read waiting prompts at 51 to 101 tokens/s, and the first token came 76 to 93% of the way through the run. With MTP off it read them at 3,700 to 4,800 tokens/s, and the first token came at 2 to 3%. Our guess at the cause has not been tested yet. CUDA graphs were captured for at most 8 tokens a step, and with MTP 3 each request uses 4 tokens a step. Beyond 2 requests the server would then run without graphs. MTP off also slowed from 8 requests to 16, past the same 8, which fits the guess.</p>
+    <p><b>NCCL peer-to-peer off changed nothing</b> measurable: 146.4, 222 and 309 against 146, 222.5 and 310.</p>
+    <p><b>What it means for our work.</b> One agent at a time, as in the evals and in Qwen's coding sessions, is best with MTP 2 or 3. The asset loop runs two to four engineers and a reviewer at once, and there MTP 1 or off may well be faster. That is the next test, below.</p>
+  </div>
+  <div class="col" id="qwen4-realwork">
+    <h3>Real work, not puzzles</h3>
+    <p>Started 17:04: Qwen4 and Qwen3.8-27B each build three additions to our own projects. Each has hidden checks that fail on the code as it is and pass a reference solution written before either model saw the task. The three: ion charges in Molecule Lab's formula reader, an element recall module for learning the periodic table, and a stall alert for the asset loop (the defect behind its 22-hour outage on 3 December). Then each model builds the same ten chemistry-lab assets through the asset loop, unchanged. Results go here when they end.</p>
+    <h3>Tests still to run</h3>
+    <ul>
+      <li><b>CUDA graphs for more tokens a step</b>, with MTP 3 at 8 and 16 requests. If the guess above is right, one setting gives both the single-request and the many-request speed.</li>
+      <li><b>The asset loop's real load:</b> two to four engineers and the reviewer at once, with MTP 3, 1 and off. Measure assets finished per hour and how many pass.</li>
+      <li><b>Why 16 requests stay far below Qwen3.6-35B</b> (271 with MTP off, against 649). The n-gram table kept in system memory is still the first suspect.</li>
+      <li><b>Qwen4 as the reviewer</b>, with vision: its marks on the same picture sheets as Qwen3.8-27B's, compared with the architect's verdicts. The loop can only run unwatched if the reviewer is right.</li>
+      <li><b>Thinking off on real work.</b> On the eval it passed two tasks fewer of 60 and took 20 s a task instead of 47.5; real work may differ.</li>
+      <li><b>More runs.</b> Two runs a task can show a clear gap, not a small one.</li>
+    </ul>
   </div>
   <div class="col">
     <h3>Three things that would have given wrong numbers</h3>
