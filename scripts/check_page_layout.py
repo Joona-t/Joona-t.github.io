@@ -1,6 +1,6 @@
 """Layout check for HTML pages with their own theme and font pickers (the Bvby Ash page by default). Exit 1 on any problem.
 
-For every theme button ([data-set-theme], or each option of the home page's theme dropdown) and every font option (#fontPick) at 2560, 1920, 1280, 1024, 768, 390 and 360 px
+For every theme button ([data-set-theme], each option of the home page's theme dropdown, or of a select#theme) and every font option (#fontPick) at 2560, 1920, 1280, 1024, 768, 390 and 360 px
 wide, it scrolls the
 whole page (so lazy images load) and fails when:
   1. the page scrolls sideways (2026-11-22: the first Bvby Ash draft was 407 px wide on a 390 px phone);
@@ -70,9 +70,19 @@ JS = r"""() => {
     // a line's client rect is the font's whole ascent+descent box, which overlaps the next line under a tight
     // line-height without any ink touching; keep the glyph core (centre +- 0.42 em) for the text-on-text test
     const half = parseFloat(getComputedStyle(el).fontSize) * 0.42;
+    // clip to every ancestor that hides its overflow: a line-clamped quote's hidden lines are never painted
+    // (2026-12-04: Depth Feed's 3-line HN quote was flagged on top of the buttons below its clamp box)
+    const clips = [];
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.overflowX !== "visible" || cs.overflowY !== "visible") clips.push(e.getBoundingClientRect());
+    }
     const rects = [...r.getClientRects()].filter((q) => q.width > 1 && q.height > 1).map((q) => {
-      const c = (q.top + q.bottom) / 2; return { left: q.left, right: q.right, top: c - half, bottom: c + half };
-    });
+      const c = (q.top + q.bottom) / 2; let x = { left: q.left, right: q.right, top: c - half, bottom: c + half };
+      for (const k of clips) x = { left: Math.max(x.left, k.left), right: Math.min(x.right, k.right),
+                                   top: Math.max(x.top, k.top), bottom: Math.min(x.bottom, k.bottom) };
+      return x;
+    }).filter((x) => x.right - x.left > 1 && x.bottom - x.top > 1);
     return { el, rects };
   });
   const name = (el) => `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? "." + el.className.split(" ")[0] : ""} "${el.textContent.trim().slice(0, 28)}"`;
@@ -114,6 +124,8 @@ with sync_playwright() as p:
     # The home page's theme dropdown (#theme-toggle opens #theme-menu of .theme-option[data-theme]) counts too.
     menu = probe.eval_on_selector_all("#theme-menu .theme-option", "els => els.map(e => e.dataset.theme)")
     if menu: themes = menu
+    picker = probe.eval_on_selector_all("select#theme option", "els => els.map(e => e.value)")  # a <select> theme picker (Depth Feed)
+    if picker and not menu: themes = picker
     fonts = probe.eval_on_selector_all("#fontPick option", "els => els.map(e => e.value)") or [""]
     probe.close()
     for w, h in WIDTHS:
@@ -133,6 +145,7 @@ with sync_playwright() as p:
             if t and menu:
                 page.click("#theme-toggle"); page.click(f"#theme-menu .theme-option[data-theme='{t}']")
                 page.wait_for_function("() => !document.documentElement.classList.contains('is-theme-wipe')")
+            elif t and picker: page.select_option("select#theme", t)
             elif t: page.click(f"[data-set-theme='{t}']")
             for f in fonts:
                 if f: page.select_option("#fontPick", f)          # a page without a font picker has one font
