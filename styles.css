@@ -3211,16 +3211,19 @@ html:not(.theme-basalt):not(.theme-parchment):not(.theme-bubblegum):not(.theme-k
 /* ── "Good Vibes Only" in the Korean themes (Joona, 2026-12-03) ─────────────────
    Each theme letters it in its own gradient, and the 😎 becomes basalt's hieroglyph (𓈗, water N035), the same
    .glyph-swap that script.js already builds for basalt and parchment. */
-/* Holo Mochi (Joona: "holo mochi colours are light and bright and the good vibes only doesn't utilize all of them"):
-   holographic foil in all five of the page's hues, in the order they sit on the page (pink top left, peach bottom
-   left, lavender centre, sky right, mint bottom right), sliding slowly like foil catching light. Bright hues on a
-   pastel ground can't reach 4.5:1 (the tagline is 16-22 px, body-size text: pink 2.9, peach 2.4, violet 3.1, sky
-   2.8, mint 2.0 at their weakest), so a thin plum keyline, like a foil sticker's edge, holds the letterforms. */
-html.theme-kr-holo    { --kr-tagline: linear-gradient(90deg, #f0368f 0%, #f26b3a 10%, #9461f5 21%, #2f86f0 32%, #14b893 41%,
-                                         #f0368f 50%, #f26b3a 60%, #9461f5 71%, #2f86f0 82%, #14b893 91%, #f0368f 100%); }
+/* Holo Mochi: a pearl holo sticker in the page's own colours (Joona, 2026-12-04: "Have it match the color schemes of
+   the holomochi ... We don't have really strong orange. It's like a light yellow ... This looks like the rainbow flag
+   for me, and I don't like that"). The fill is the page's five clouds, one step deeper so they show on the lavender
+   ground: pink #ffd1ea, sky #cfe6ff, butter (the peach cloud reads as light yellow), lavender, mint #c8f7e1. Pearl
+   order, not the spectrum's (pink-yellow-green-blue-violet is the rainbow), and the band repeats every 50% so the
+   slide loops without a jump. A violet keyline in the theme's own ink
+   (#6d35d8, 6.9:1 on #efe4ff) carries the letterforms, as the edge of a holo sticker does. */
+html.theme-kr-holo    { --kr-tagline: linear-gradient(90deg, #f7b3d9 0%, #a9cdf5 10%, #f6dc9a 20%, #c6aefb 30%, #a9e6c8 40%,
+                                         #f7b3d9 50%, #a9cdf5 60%, #f6dc9a 70%, #c6aefb 80%, #a9e6c8 90%, #f7b3d9 100%); }
 html.theme-kr.theme-kr-holo .tagline {          /* beats the shared rule below, whose background shorthand resets size */
   background-size: 200% 100%;
-  filter: drop-shadow(0 0 0.55px rgba(43, 27, 74, .8)) drop-shadow(0 1px 1.5px rgba(43, 27, 74, .2));
+  -webkit-text-stroke: 0.75px #6d35d8;
+  filter: drop-shadow(0 1px 1.5px rgba(109, 53, 216, .22));
   animation: holoFoil 10s steps(200) infinite;   /* 20 updates/s, a ~2.6 px drift per step on a smooth ramp. At 60 fps
                                                   the repaints cost ~20 ms of main thread per second; stepped, ~1 */
 }
