@@ -1,5 +1,14 @@
 # Bugs & Iterations
 
+## 2026-12-04: BUG: merge_pr.sh could merge a commit it had not verified
+
+**Seen on PR #81:** after a push of `fc6f956`, the script printed "verified 940113c: merging PR #81" and the merge commit `14c462c` has `fc6f956` as its parent. No harm this time: `fc6f956` had its own clean passing run. But the gate named one commit and merged another.
+**Root cause:** the script reads the PR head from `gh pr view` (GitHub had not caught up with the push made seconds earlier), checks `.verify/<that sha>.json`, then calls `gh pr merge`, which merges whatever the head is at that moment. Nothing tied the two together.
+**Fix:** `gh pr merge --match-head-commit "$head"`: GitHub refuses unless the head is the verified commit.
+**Status:** partial. The flag is GitHub's own guard; there is no regression test here that replays a stale head.
+**Also from #81:** `BUGS_AND_ITERATIONS.md` conflicted twice in an hour as main moved (#80, #82); `.gitattributes` now merges it by union locally. The ten-minute full layout check is the window main moved in: run the gate and merge straight after it.
+**RSI:** #81 took 3 merge attempts and about 25 min after approval -> main moved twice under a ten-minute check and the log conflicted each time -> union merge for the log (done), head-match on the merge (this entry).
+**Files:** scripts/merge_pr.sh
 ## 2026-12-04: ITER: Holo Mochi tagline in the theme's own pearl palette, not a rainbow
 Joona: "Have it match the color schemes of the holomochi. We don't have really strong orange. It's like a light
 yellow ... This looks like the rainbow flag for me, and I don't like that." The #79 foil used five saturated hues
