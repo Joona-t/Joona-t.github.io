@@ -46,7 +46,9 @@
   --font-display: 'Pacifico', 'Brush Script MT', cursive;
   --font-pixel:   'Press Start 2P', monospace;
   --font-mono:    'DM Mono', 'Courier New', monospace;
-  --font-body:    'OpenDyslexic', 'Atkinson Hyperlegible', system-ui, -apple-system, 'SF Pro Rounded', 'Segoe UI', Roboto, sans-serif;
+  /* Body: Atkinson Hyperlegible (2026-12-06, Joona: "the font of this site is bad"). OpenDyslexic's wide,
+     weighted letters made every page read as one heavy block; it stays vendored above for opt-in elements. */
+  --font-body:    'Atkinson Hyperlegible', system-ui, -apple-system, 'SF Pro Rounded', 'Segoe UI', Roboto, sans-serif;
 
   /* Symmetric layout rhythm — every gap in the hero is a multiple of these */
   --gap-xs: 8px;
@@ -365,7 +367,7 @@ html:not(.theme-retro) #cursor-sparks { display: none; }
 .hero-mark--basalt, .hero-mark--parchment { display: none; }
 
 .tagline {
-  font-family: 'OpenDyslexic', var(--font-body);
+  font-family: var(--font-body);
   font-size: var(--fs-lg);
   font-weight: 500;
   color: var(--ink);
@@ -1741,7 +1743,7 @@ html.theme-basalt .logo-text {
 /* ── TAGLINES ──────────────────────────────────────────────────────────────── */
 html.theme-basalt .tagline {
   color: var(--bs-text);
-  font-family: 'OpenDyslexic', var(--font-body);
+  font-family: var(--font-body);
 }
 html.theme-basalt .sub-tagline {
   color: var(--bs-ember);
