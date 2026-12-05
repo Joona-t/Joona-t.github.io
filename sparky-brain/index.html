@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>(()=>{try{let t=localStorage.getItem('lovespark-theme')||'basalt';if(t==='candy')t='bubblegum';if(t==='retro')t='basalt';const m={bubblegum:'theme-bubblegum',basalt:'theme-basalt',parchment:'theme-parchment'};if(m[t])document.documentElement.classList.add(m[t]);}catch(_){document.documentElement.classList.add('theme-basalt');}})();</script>
+  <script>(()=>{const c=document.documentElement.classList;let t;try{t=localStorage.getItem('lovespark-theme');}catch(_){}if(t==='basalt'||t==='parchment'||t==='retro')c.add('theme-'+t);else c.add('theme-kr','theme-'+(/^kr-(seoul|gingham|neon)$/.test(t)?t:'kr-holo'));})();</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sparky and SparkyBrain — LoveSpark</title>
-  <meta name="description" content="How the Sparky app and SparkyBrain, the shared memory for LoveSpark's AI agents, work, and why they are kept separate.">
+  <meta name="description" content="How SparkyBrain, the shared memory for LoveSpark's AI agents, and the Sparky app work, and why they are kept separate.">
   <meta property="og:title" content="Sparky and SparkyBrain">
-  <meta property="og:description" content="A local knowledge app and a plain-markdown agent memory, and why they are two things.">
+  <meta property="og:description" content="A plain-markdown memory shared by every agent and machine, a local knowledge app, and why they are two things.">
   <meta property="og:image" content="../og.png">
   <link rel="icon" href="../images/sparky-avatar.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,7 +15,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Pacifico&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="../styles.css?v=2026-11-03-sparkybrain">
+  <link rel="stylesheet" href="../styles.css?v=2026-12-06-atkinson">
+  <script>if(document.documentElement.classList.contains('theme-retro'))document.write('<link rel="stylesheet" href="../archive/styles-retro.css?v=2026-12-04b"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">');</script>
+
   <style>
     /* Page-local layout only; all colours come from the site theme via the card. */
     .explainer { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; display: grid; gap: 28px; }
@@ -53,16 +55,35 @@
           <li><a class="site-nav-link" href="../#mission">Mission</a></li>
         </ul>
       </nav>
-      <div class="theme-switcher" role="group" aria-label="Site theme">
-        <button class="theme-pill" data-theme="basalt" type="button" aria-pressed="true">basalt</button>
-        <button class="theme-pill" data-theme="bubblegum" type="button" aria-pressed="false">bubblegum</button>
-        <button class="theme-pill" data-theme="parchment" type="button" aria-pressed="false">parchment</button>
-        <button class="theme-pill" data-theme="pink" type="button" aria-pressed="false">kawaii</button>
+      <div class="theme-switcher">
+        <button class="theme-pill theme-quick" type="button" data-theme="basalt" aria-pressed="false">basalt</button>
+        <span class="theme-quick-sep" aria-hidden="true">/</span>
+        <button class="theme-pill theme-quick" type="button" data-theme="parchment" aria-pressed="false">cream</button>
+        <button class="theme-pill is-active theme-toggle" id="theme-toggle" type="button"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu" aria-label="Site theme: Holo Mochi">
+          <span class="theme-swatch theme-swatch--kr-holo" aria-hidden="true"></span>
+          <span class="theme-toggle-name">holo mochi</span>
+          <span class="theme-toggle-short" aria-hidden="true">holo</span>
+          <span class="theme-toggle-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="theme-menu" id="theme-menu" role="menu" aria-label="Site theme" hidden>
+          <p class="theme-menu-label" role="presentation">Korean <span lang="ko">한국</span></p>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="kr-seoul"><span class="theme-swatch theme-swatch--kr-seoul" aria-hidden="true"></span>seoul y2k<span class="ko" lang="ko">서울</span></button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="kr-gingham"><span class="theme-swatch theme-swatch--kr-gingham" aria-hidden="true"></span>gingham sticker<span class="ko" lang="ko">깅엄</span></button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="true" data-theme="kr-holo"><span class="theme-swatch theme-swatch--kr-holo" aria-hidden="true"></span>holo mochi<span class="ko" lang="ko">모찌</span></button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="kr-neon"><span class="theme-swatch theme-swatch--kr-neon" aria-hidden="true"></span>neon usagi<span class="ko" lang="ko">네온</span></button>
+          <hr class="theme-menu-sep" role="presentation">
+          <p class="theme-menu-label" role="presentation">Classic</p>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="basalt"><span class="theme-swatch theme-swatch--basalt" aria-hidden="true"></span>basalt</button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="parchment"><span class="theme-swatch theme-swatch--parchment" aria-hidden="true"></span>cream</button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="retro"><span class="theme-swatch theme-swatch--retro" aria-hidden="true"></span>retro<span class="ko">archive</span></button>
+        </div>
       </div>
     </div>
   </header>
 
   <div class="grain-overlay" aria-hidden="true"></div>
+  <canvas id="glyphField" aria-hidden="true"></canvas>
 
   <main id="main">
   <section class="tools-section" aria-labelledby="page-title">
@@ -73,7 +94,62 @@
     </div>
 
     <div class="explainer">
-      <p class="card-desc explainer-lede">Two separate pieces with two different jobs. <strong>Sparky</strong> is a Mac app for one person. <strong>SparkyBrain</strong> is the plain-text memory that my AI agents share across machines. They are kept apart on purpose, and they are not wired together yet.</p>
+      <p class="card-desc explainer-lede">Two pieces with two different jobs. <strong>Sparky</strong> is a Mac app for one person. <strong>SparkyBrain</strong> is the shared memory that my AI agents read and write across machines. SparkyBrain works and is in use every day, but its code is not public yet: we are rebuilding the memory layer, and it will be released once that settles.</p>
+
+      <div class="win98-card">
+        <div class="titlebar"><span class="win-title">The goal: continuous memory</span></div>
+        <div class="card-body">
+          <div class="card-badge">Current work · started December 2026</div>
+          <p class="card-desc">One shared, trustworthy memory that every session, model and machine reads and writes, so nothing learned is lost when a conversation ends. Claude on two accounts, Codex, and a local Qwen model on my GPU workstation all use the same brain today. SparkyBrain is version zero of that memory; the work now is making it trustworthy: who wrote each fact, where it came from, and proof that nothing was changed quietly.</p>
+        </div>
+      </div>
+
+      <div class="win98-card">
+        <div class="titlebar"><span class="win-title">SparkyBrain 🜁: shared agent memory</span></div>
+        <div class="card-body">
+          <div class="card-badge">Markdown + git · Python · Mac mini · private for now</div>
+          <h3>Storage</h3>
+          <p class="card-desc">A folder of markdown files with front matter (about 1,200 notes), tracked in git, on a Mac mini that is always on. Any editor or Obsidian can open it.</p>
+          <ul class="card-desc">
+            <li><code>profile.md</code>: who I am; agents read this first.</li>
+            <li><code>notes/</code>, <code>knowledge/</code>, <code>projects/</code> (one note per project), <code>inbox/</code> (dated facts agents save), <code>chats/</code> (private).</li>
+            <li><code>ledgers/</code>: append-only JSONL files (see below).</li>
+          </ul>
+          <h3>Server</h3>
+          <p class="card-desc">One Python file, <code>brain.py</code>, with no dependencies beyond Python itself. It builds a SQLite FTS5 index from the files; the index can be deleted and rebuilt at any time, because the markdown is the source of truth. It answers over:</p>
+          <ul class="card-desc">
+            <li>MCP over stdio, for agents on the Mac mini;</li>
+            <li>MCP and plain HTTP on the home network, with a separate token for each model or machine, so every read and write is recorded under the name of who made it;</li>
+            <li>a command line for me.</li>
+          </ul>
+          <p class="card-desc">The local Qwen model reads a mirror of the brain and writes through an outbox that the Mac mini applies with the same write path and rules as everyone else.</p>
+          <h3>Every memory says where it came from</h3>
+          <p class="card-desc">A note or saved fact carries a <code>source</code>: my words with a date, a file or commit, a URL, a command that was run, or "inferred". A write without one is kept and marked "source: not given", so a missing source is visible instead of silent.</p>
+          <h3>An empty search is an answer, not a shrug</h3>
+          <p class="card-desc">When nothing matches, search does not return a bare empty list. It says <em>absent</em> (and what was searched, so it can be run again) or that the query had no searchable words. "I found nothing" and "I didn't look" are no longer the same reply.</p>
+          <h3>Writes are commits</h3>
+          <p class="card-desc">Every agent write is a git commit named after the client that made it, for example <code>claude-code: write projects/tongue-mac.md</code>. <code>git log</code> shows which agent changed what, and <code>git revert</code> undoes it. Every change from every writer also gets a line in a change ledger.</p>
+          <h3>Privacy</h3>
+          <p class="card-desc">A note with <code>private: true</code> in its front matter never appears in MCP or HTTP results, and is not even counted in an empty search's answer; only my own command line sees it. Chat transcripts are private.</p>
+          <h3>Project notes from coding sessions</h3>
+          <ol class="card-desc">
+            <li>When a Claude Code session starts, a hook loads a short continuity note and that project's note into the session.</li>
+            <li>When the session ends, a background job folds what happened into the project note under What it is, Current state, Decisions, Open threads and Log.</li>
+            <li>The result is committed under the name of the writer.</li>
+          </ol>
+          <h3>Ledgers</h3>
+          <p class="card-desc">Append-only files, written through <code>ledger.py</code>, which rejects an entry with a missing field:</p>
+          <ul class="card-desc">
+            <li><strong>failures</strong>: each bug or false "done", with root cause, why it was missed, the prevention, and whether that prevention is enforced in code or only written down;</li>
+            <li><strong>jobs</strong>: long-running work and its state;</li>
+            <li><strong>decisions</strong>: my calls, in my words;</li>
+            <li><strong>deliveries</strong>: what shipped and how it was checked.</li>
+          </ul>
+          <p class="card-desc">Before an agent starts work it reads the failures that are still open; afterwards it checks its work against them and logs what it delivered.</p>
+          <h3>The Primordial ledger</h3>
+          <p class="card-desc">A separate, record-only log that never acts as memory: it records everything the brain holds and every change and tool call since, with who made it. It stores hashes, not note contents, and is copied to more than one place, so after an attack or a bad write the brain can be checked against it.</p>
+        </div>
+      </div>
 
       <div class="win98-card">
         <div class="titlebar"><span class="win-title">Sparky ✨: the app</span></div>
@@ -96,47 +172,6 @@
       </div>
 
       <div class="win98-card">
-        <div class="titlebar"><span class="win-title">SparkyBrain 🜁: shared agent memory</span></div>
-        <div class="card-body">
-          <div class="card-badge">Markdown + git · Python · Mac mini</div>
-          <h3>Storage</h3>
-          <p class="card-desc">A folder of markdown files with front matter, tracked in git, on a Mac mini that is always on. Any editor or Obsidian can open it.</p>
-          <ul class="card-desc">
-            <li><code>profile.md</code>: who I am; agents read this first.</li>
-            <li><code>notes/</code>, <code>knowledge/&lt;type&gt;/</code>, <code>projects/</code> (one note per code repository), <code>inbox/</code> (dated facts agents save), <code>chats/</code> (private).</li>
-            <li><code>ledgers/</code>: four append-only JSONL files (see below).</li>
-          </ul>
-          <h3>Server</h3>
-          <p class="card-desc">One Python file, <code>brain.py</code>, with no dependencies beyond Python itself. It builds a SQLite FTS5 index from the files; the index can be deleted and rebuilt at any time, because the markdown is the source of truth. It answers over:</p>
-          <ul class="card-desc">
-            <li>MCP over stdio, for agents on the Mac mini;</li>
-            <li>MCP and plain HTTP on the home network, behind a bearer token, for the other machines;</li>
-            <li>a command line for me.</li>
-          </ul>
-          <p class="card-desc">Claude Code, Codex and Hermes (running a local Qwen model) are registered as clients.</p>
-          <h3>Writes are commits</h3>
-          <p class="card-desc">Every agent write is a git commit named after the client that made it, for example <code>claude-code: write projects/tongue-mac.md</code>. <code>git log</code> shows which agent changed what, and <code>git revert</code> undoes it. A scheduled job pushes a snapshot to a private repository every night.</p>
-          <h3>Privacy</h3>
-          <p class="card-desc">A note with <code>private: true</code> in its front matter never appears in MCP or HTTP results; only the owner's command line sees it. Chat transcripts are private.</p>
-          <h3>Project notes from coding sessions</h3>
-          <ol class="card-desc">
-            <li>When a Claude Code session starts in a repository, a hook loads that project's note into the session.</li>
-            <li>When the session ends, a background job reads the transcript and folds it into the note under What it is, Current state, Decisions, Open threads and Log. It uses <code>claude -p</code>, or a local Qwen model through Ollama if the CLI isn't signed in.</li>
-            <li>The result is committed as <code>claude-code</code>.</li>
-          </ol>
-          <h3>Ledgers</h3>
-          <p class="card-desc">Four append-only files, written through <code>ledger.py</code>, which rejects an entry with a missing field:</p>
-          <ul class="card-desc">
-            <li><strong>failures</strong>: each bug or false "done", with root cause, why it was missed, the prevention, and whether that prevention is enforced in code or only written down;</li>
-            <li><strong>jobs</strong>: long-running work and its state;</li>
-            <li><strong>decisions</strong>: my calls, in my words;</li>
-            <li><strong>deliveries</strong>: what shipped and how it was checked.</li>
-          </ul>
-          <p class="card-desc">Before an agent starts work it reads the failures that are still open; afterwards it checks its work against them and logs what it delivered.</p>
-        </div>
-      </div>
-
-      <div class="win98-card">
         <div class="titlebar"><span class="win-title">Why they're separate</span></div>
         <div class="card-body">
           <h3>The heavy version didn't hold up</h3>
@@ -144,11 +179,15 @@
           <h3>Different jobs, different machines</h3>
           <p class="card-desc">Sparky is an app I use on my MacBook, with a typed schema and a UI. SparkyBrain is read and written by agents on several machines, so it has to stay on, be reachable over the network, and be readable by anything that can open a text file, including small local models.</p>
           <h3>Code and notes apart</h3>
-          <p class="card-desc">The SparkyBrain code and the notes live in separate repositories, so the code can be shared without exposing personal notes.</p>
+          <p class="card-desc">The SparkyBrain code and the notes live in separate repositories, so the code can be shared later without exposing personal notes.</p>
           <h3>The trade-off</h3>
           <p class="card-desc">SparkyBrain only has keyword search: no typed graph and no vectors. Sparky has both, but it lives on one Mac.</p>
-          <h3>Not built yet</h3>
-          <p class="card-desc">The Sparky app does not read SparkyBrain today. A shared contract between Sparky and the other LoveSpark apps (SparkyBridge) is planned, but it has no code yet.</p>
+          <h3>Not done yet</h3>
+          <ul class="card-desc">
+            <li>Entries are not signed yet, so the brain is not tamper-evident on its own; signing and a trust level for each writer are the next steps.</li>
+            <li>The Sparky app does not read SparkyBrain today, and the shared contract between Sparky and the other LoveSpark apps (SparkyBridge) has no code yet.</li>
+            <li>The SparkyBrain code is private until the memory layer settles.</li>
+          </ul>
         </div>
       </div>
     </div>
@@ -167,5 +206,6 @@
   </footer>
 
   <script src="../script.js?v=2026-12-05-reads"></script>
+  <script src="../assets/glyph-field.js" defer></script>
 </body>
 </html>
