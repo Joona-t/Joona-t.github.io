@@ -1,5 +1,29 @@
 # Bugs & Iterations
 
+## 2026-12-05: ITER: Sparky Reads public shelf at /reads/ (read-only), with a Glyph Grid parchment scroll
+Joona asked for his Sparky Reads reading list to be viewable on lovespark.love, with adding and editing only his.
+`scripts/publish_reads_shelf.py` copies an allowlist of public fields (title, author, status, cover, series, year,
+pages, progress for books being read, rating, favourite, start/finish dates) from the Sparky Reads library on his Mac
+into `reads/shelf.json`; notes, quotes, reflections, vocab, sessions and ids never leave the Mac. Covers only from
+Open Library / Google Books hosts, upgraded to https. `--check` fails when the JSON is stale. `reads/index.html` +
+`shelf.js` render it with no write path (textContent only). Mark: a parchment scroll rendered in Glyph Grid Studio
+(source and command in `glyph-art-pieces/scroll-parchment/`), tinted per theme with SVG filters like the home page's
+(teal, berry, neon, plus basalt beige and parchment ink). Title in Cinzel, not the cursive display face (Joona).
+**BUG (shared script.js, every sub-page):** the theme prefetch requested `assets/hero-ankh-*.webp` and
+`glyph-ink-*.webp` relative to the page, so `/reads/` and `/sparky-brain/` got four 404s, and choosing retro on a
+sub-page asked for `<page>/archive/styles-retro.css`. **Fix:** those paths resolve against script.js's own URL; the
+stylesheet lookup compares absolute hrefs. Cache version bumped on the three pages that load it. After: 0 404s.
+**BUG (filters):** the home page's mark filters add a constant to alpha, so the filter region's 10% margin of
+transparent black came out as a solid teal frame around the scroll; the page's copies gate alpha by source alpha and
+clip the region to the element. The raw render's ground sat at luminance 0.867, on the 0.865 cut-off, so the web
+copy's ground is lifted to near-white.
+**BUG (checker):** `check_page_layout.py` scrolled back to the top with `scrollTo(0, 0)`, which glides under the
+site's `scroll-behavior: smooth`, so it measured the sticky header over mid-page text (3 and 12 "text on text" on two
+runs, at different widths and themes) and screenshotted cards mid fade-in. Now it scrolls with `behavior: 'instant'`
+and finishes finite animations before measuring (waiting on them hung on paused ones: one run timed out).
+Bvby Ash still passes (18 combinations, 0 problems). Long titles hyphenate instead of breaking mid-word.
+Contrast (all six site themes): tabs, titles, meta and intro 6.46:1 or better.
+
 ## 2026-12-04: ITER: Depth Feed on lovespark.love, with a panel under Bvby Ash
 Joona asked for Depth Feed (our fork of Karpathy's HackerTube) on the site, with a clickable screenshot panel under
 Bvby Ash. The built feed (`lovespark-depth-feed` 0.8.0, `site/index.html`, one self-contained file) is served at
