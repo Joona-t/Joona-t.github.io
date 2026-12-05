@@ -384,7 +384,7 @@ window.OPENAI_WATCH = {
       "date": "2026-11-18",
       "status": "Community campaign",
       "title": "Subscribers ask OpenAI to keep GPT-5.6 Sol",
-      "summary": "A forum thread asking OpenAI to keep GPT-5.6 Sol as a model choice has 526 posts. Writers say GPT-6 feels more clinical and that the older model's warmer conversational style is what they pay for. OpenAI Support replied on November 18 that it would pass the request on and could not promise future availability or a timeline.",
+      "summary": "A forum thread asking OpenAI to keep GPT-5.6 Sol as a model choice has 526 posts. Writers say GPT-6 feels more clinical and that the older model's warmer conversational style is what they pay for. OpenAI Support replied on November 18 that it would pass the request on and could not promise future availability or a timeline. OpenAI later set December 23 as the target date to retire Sol in Chat. A second thread, opened December 1, had 45 posts and 1,146 views when read.",
       "tags": [
         "gpt-5.6 sol",
         "model choice",
@@ -805,6 +805,25 @@ window.OPENAI_WATCH = {
         {
           "label": "Announcement",
           "url": "https://openai.com/index/introducing-shirudo/"
+        }
+      ]
+    },
+    {
+      "id": "gpt-5-6-sol-terra-retirement",
+      "date": "2026-11-23",
+      "type": "deprecation",
+      "channel": "Models",
+      "title": "GPT-5.6 Sol and Terra to retire on December 23",
+      "summary": "OpenAI is targeting December 23 to retire GPT-5.6 Sol in Chat, and GPT-5.6 Sol and Terra in ChatGPT Work and Codex; GPT-5.6 Luna stays in Work and Codex. Sol remains available afterwards through Daybreak Blue, and workspaces with UAE inference residency keep GPT-5.6 Terra for now.",
+      "tags": [
+        "gpt-5.6 sol",
+        "gpt-5.6 terra",
+        "retirement"
+      ],
+      "links": [
+        {
+          "label": "Model release notes",
+          "url": "https://help.openai.com/en/articles/9624314-model-release-notes"
         }
       ]
     },
