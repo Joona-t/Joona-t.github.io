@@ -58,8 +58,8 @@
       "cards": [
         {
           "title": "OpenAI Watch ◉",
-          "badge": "Release tracker · Updates paused",
-          "desc": "A source-linked ledger of OpenAI releases, patches, retirements, and security signals, checked by an agent against official ChatGPT notes, the API changelog, OpenAI news, and system status. Updates are paused: the last check was on 30 October 2026.",
+          "badge": "Release tracker",
+          "desc": "A source-linked ledger of OpenAI releases, patches, retirements and security signals, with what users are complaining about and a sourced comparison with Claude. Checked by Claude against official ChatGPT notes, the API changelog, OpenAI news and system status; the page shows the date of its last check.",
           "url": "https://lovespark.love/openai-watch/",
           "link_label": "Open tracker ✦"
         },
@@ -256,8 +256,8 @@
         },
         {
           "title": "OpenAI Watch ◉",
-          "badge": "Release tracker · Paused",
-          "desc": "A source-linked tracker of OpenAI releases, patches, deprecations and security notes. Updates paused since 30 October 2026.",
+          "badge": "Release tracker",
+          "desc": "A source-linked tracker of OpenAI releases, patches, retirements and security notes, with community criticism and a comparison with Claude. The page shows the date of its last check.",
           "url": "https://lovespark.love/openai-watch/",
           "link_label": "Open feed ✦"
         },

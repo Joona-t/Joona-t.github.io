@@ -1,5 +1,40 @@
 # Bugs & Iterations
 
+## 2026-12-06: ITER: OpenAI Watch taken over from Codex, with community criticism and a Claude comparison
+Joona: "take over this job ... I want openai updates and the negative sentiment from the community", then "we should
+also note that Claude and anthropic have better models & usage". The tracker had not been checked since 2026-10-30
+(Codex's daily task stopped; source lived on a private branch of another repo plus a publish script).
+- **One home.** The tracker is now maintained here, in `openai-watch/`, where it is served. Codex's validator moved to
+  `scripts/validate_openai_watch.mjs` (run from the repo root); the private copy and the publish script are retired.
+  History and authorship of the earlier commits are unchanged.
+- **Data, 2026-10-30 to 2026-12-05:** 50 new ledger entries (238 total) from the ChatGPT release notes, the API
+  changelog, 33 OpenAI news posts and one Help Center article; 9 new community reports (12 total) from Hacker News,
+  the OpenAI forum, Decrypt, Futurism, ARY News and two blogs; status snapshot now shows component states at the
+  last check (two incidents being monitored) and the readout no longer says "Live".
+- **Comparison section (new):** 11 sourced rows, Claude Fable 5.2 against GPT-6.2 Astra. Claude leads on Artificial
+  Analysis's Intelligence Index, ARC-AGI-3 (standard), Epoch's real-work tasks, AA-Briefcase and Ramp business spend;
+  OpenAI leads on cost and time per task and on its own launch charts; Terminal-Bench is mixed; plan allowances are
+  marked not published because neither company gives them in tokens. The section says it is compiled by Claude.
+- **BUG class closed (stale cadence claim, failures ledger 2026-12-06 and 2026-10-30):** the header chip is now
+  rendered from `verifiedAt` ("Last check <date>", turning to "Updates late" after 3 days), and the validator fails
+  on any cadence word in the page ("daily", "once a day", a clock time, "live"). Proven on the real defect: run
+  against the page at dc48219 it reports four cadence claims and exits 1. Home-page cards no longer say "paused".
+- **Layout:** community cards now lay out in rows of three (the old first/last-child rules only fitted one row), with
+  the six newest shown and a button for the rest; the comparison table stacks into labelled rows under 760 px.
+- **Verification of agent research:** two Sonnet agents gathered community links and comparison figures (about 118k
+  and 150k tokens). Every quotation and figure used was re-checked by script against the fetched page: 19 of 20
+  community quotations matched (the one that did not was dropped), one thread date was corrected, and all
+  comparison numbers were found in context on the source pages. Reddit and X could not be fetched, so no new Reddit
+  or X links were added. Not covered: voice retirement backlash (one small thread), ads, Health and Tax privacy
+  (nothing found in the window).
+- Checks: `validate_openai_watch.mjs` passed (238 signals, 12 reports, 11 rows); `check_page_layout.py openai-watch/`
+  7 widths, 0 problems; a second pass over dark and beige at 1440, 1024, 768, 390, 360 and 320 px with reports
+  collapsed and expanded: 0 overflow, overlap or small-target problems; 52 of 52 new links return 200; screenshots
+  of the comparison and community sections viewed in dark at 1440 px and beige at 390 px.
+- RSI: about 2 h -> top loss: reading 33 news posts and re-verifying agent quotes by hand-written scripts -> fix:
+  the fetch and quote-check scripts are worth keeping as `scripts/` tools once the recurring run needs them a second
+  time; none added now.
+
 ## 2026-12-05: ITER: Sparky Reads public shelf at /reads/ (read-only), with a Glyph Grid parchment scroll
 Joona asked for his Sparky Reads reading list to be viewable on lovespark.love, with adding and editing only his.
 `scripts/publish_reads_shelf.py` copies an allowlist of public fields (title, author, status, cover, series, year,
