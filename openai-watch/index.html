@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090a08">
   <title>OpenAI Watch - Release Intelligence</title>
-  <meta name="description" content="A daily intelligence feed for OpenAI releases, patches, deprecations, security notes, and platform signals.">
+  <meta name="description" content="A source-linked record of OpenAI releases, patches, retirements and security notes, with community criticism and a comparison with Claude.">
   <link rel="preload" href="assets/signal-globe.png" as="image" type="image/png">
   <script>
     try { if (localStorage.getItem("openai-watch-theme") === "beige") document.documentElement.dataset.theme = "beige"; } catch (e) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=beige1">
-  <script defer src="src/updates.js?v=3848e1ef5b4c"></script>
-  <script defer src="src/app.js?v=beige1"></script>
+  <link rel="stylesheet" href="styles.css?v=20261206">
+  <script defer src="src/updates.js?v=20261206"></script>
+  <script defer src="src/app.js?v=20261206"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
@@ -27,10 +27,10 @@
     </a>
     <p class="edition">Independent release intelligence</p>
     <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">Beige theme</button>
-    <div class="sync-chip" aria-label="Tracker status">
+    <div class="sync-chip" id="syncChip" aria-label="Date of the last check">
       <span class="pulse" aria-hidden="true"></span>
-      <span>Updates</span>
-      <strong>paused</strong>
+      <span id="syncLabel">Last check</span>
+      <strong id="syncValue">--</strong>
     </div>
   </header>
 
@@ -41,7 +41,7 @@
       <div class="hero-content">
         <p class="eyebrow">Release monitor / OpenAI ecosystem</p>
         <h1 id="heroTitle">OpenAI<br><span>Watch</span></h1>
-        <p class="hero-deck">Every meaningful release, patch, retirement, and security signal. Verified against primary sources. Updates are paused; the date below is the last check.</p>
+        <p class="hero-deck">Every meaningful release, patch, retirement, and security signal, checked against primary sources. With what users are complaining about, and how OpenAI compares with Claude.</p>
         <div class="hero-meta" aria-label="Tracker metadata">
           <div>
             <span>Last verified</span>
@@ -81,9 +81,33 @@
           <p class="section-number">/ Community reports</p>
           <h2 id="communityTitle">Signals from users</h2>
         </div>
-        <p>Public observations, clearly separated from confirmed OpenAI releases and incidents. Reports may be incomplete, mistaken, or have different underlying causes.</p>
+        <p>Criticism and public observations from users and the press, kept apart from confirmed OpenAI releases. Reports may be incomplete, mistaken, or have different causes. Point and comment counts are as read on the last check.</p>
       </div>
       <div class="community-reports" id="communityReports"></div>
+      <button class="community-more" id="communityMore" type="button" aria-expanded="false" hidden>Show older reports</button>
+    </section>
+
+    <section class="compare" aria-labelledby="compareTitle">
+      <div class="community-heading compare-heading">
+        <div>
+          <p class="section-number">/ Against Claude</p>
+          <h2 id="compareTitle">OpenAI vs<br>Anthropic</h2>
+        </div>
+        <p id="compareSummary"></p>
+      </div>
+      <table class="compare-table">
+        <caption class="visually-hidden" id="compareCaption">Flagship models and usage compared</caption>
+        <thead>
+          <tr>
+            <th scope="col">Measure</th>
+            <th scope="col" id="compareAnthropic">Claude</th>
+            <th scope="col" id="compareOpenai">OpenAI</th>
+            <th scope="col">Ahead</th>
+          </tr>
+        </thead>
+        <tbody id="compareRows"></tbody>
+      </table>
+      <p class="compare-note" id="compareDisclosure"></p>
     </section>
 
     <section class="ledger" id="releaseFeed" aria-labelledby="ledgerTitle">
@@ -94,7 +118,7 @@
 
         <div class="status-readout">
           <div class="readout-head">
-            <span>Live platform status</span>
+            <span>Platform status at last check</span>
             <span class="pulse" aria-hidden="true"></span>
           </div>
           <strong id="statusLabel">--</strong>
@@ -130,7 +154,7 @@
   <footer class="site-footer">
     <div>
       <a class="footer-mark" href="#top">OA/WATCH</a>
-      <p>Independent, source-linked, and maintained by a daily agent.</p>
+      <p>Independent, source-linked, and maintained by Claude. The date at the top is the last check.</p>
     </div>
     <p class="footer-note">OpenAI names and trademarks belong to OpenAI. This tracker is not affiliated with or endorsed by OpenAI.</p>
     <a href="https://openai.com/policies/terms-of-use/" target="_blank" rel="noreferrer">Terms +</a>

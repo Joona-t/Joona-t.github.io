@@ -4,7 +4,8 @@
   var state = {
     filter: "all",
     query: "",
-    sort: "desc"
+    sort: "desc",
+    allReports: false
   };
 
   var themeToggle = document.getElementById("themeToggle");
@@ -106,6 +107,16 @@
     }).join("");
   }
 
+  // The header chip shows the date of the last check, read from the data, so the
+  // page can never claim a cadence the data does not back.
+  function renderSyncChip() {
+    var ageDays = Math.floor((Date.now() - new Date(data.verifiedAt + "T12:00:00").getTime()) / 86400000);
+    var stale = ageDays > 3;
+    document.getElementById("syncChip").classList.toggle("is-stale", stale);
+    document.getElementById("syncLabel").textContent = stale ? "Updates late, last check" : "Last check";
+    document.getElementById("syncValue").textContent = formatDate(data.verifiedAt);
+  }
+
   function renderStatus() {
     document.getElementById("verifiedDate").textContent = formatDate(data.verifiedAt);
     document.getElementById("trackedCount").textContent = String(data.updates.length).padStart(2, "0");
@@ -136,7 +147,15 @@
     var reports = Array.isArray(data.communityReports) ? data.communityReports : [];
     var reportsNode = document.getElementById("communityReports");
 
-    reportsNode.innerHTML = reports.map(function (report) {
+    var moreButton = document.getElementById("communityMore");
+    var visible = state.allReports ? reports : reports.slice(0, 6);
+    moreButton.hidden = reports.length <= 6;
+    moreButton.setAttribute("aria-expanded", state.allReports ? "true" : "false");
+    moreButton.textContent = state.allReports
+      ? "Show fewer reports"
+      : "Show " + (reports.length - 6) + " older reports";
+
+    reportsNode.innerHTML = visible.map(function (report) {
       var links = report.links.map(function (link) {
         return [
           '<a href="',
@@ -165,6 +184,61 @@
         '<div class="community-links">',
         links,
         "</div></article>"
+      ].join("");
+    }).join("");
+  }
+
+  var leadLabels = {
+    anthropic: "Claude ahead",
+    openai: "OpenAI ahead",
+    mixed: "Mixed",
+    unknown: "Not published"
+  };
+
+  function renderComparison() {
+    var comparison = data.comparison;
+    if (!comparison) {
+      return;
+    }
+
+    document.getElementById("compareSummary").textContent = comparison.summary;
+    document.getElementById("compareAnthropic").textContent = comparison.models.anthropic;
+    document.getElementById("compareOpenai").textContent = comparison.models.openai;
+    document.getElementById("compareDisclosure").textContent =
+      comparison.disclosure + " Checked " + formatDate(comparison.checkedAt) + ".";
+
+    document.getElementById("compareRows").innerHTML = comparison.rows.map(function (row) {
+      var links = row.links.map(function (link) {
+        return [
+          '<a href="',
+          escapeHtml(link.url),
+          '" target="_blank" rel="noreferrer">',
+          escapeHtml(link.label),
+          " +</a>"
+        ].join("");
+      }).join("");
+
+      return [
+        '<tr data-lead="',
+        escapeHtml(row.lead),
+        '"><th scope="row"><span class="compare-area">',
+        escapeHtml(row.area),
+        "</span>",
+        escapeHtml(row.metric),
+        row.note ? '<span class="compare-detail">' + escapeHtml(row.note) + "</span>" : "",
+        '<span class="compare-links">',
+        links,
+        '</span></th><td data-label="',
+        escapeHtml(comparison.models.anthropic),
+        '">',
+        escapeHtml(row.anthropic),
+        '</td><td data-label="',
+        escapeHtml(comparison.models.openai),
+        '">',
+        escapeHtml(row.openai),
+        '</td><td data-label="Ahead"><span class="lead-pill">',
+        escapeHtml(leadLabels[row.lead] || row.lead),
+        "</span></td></tr>"
       ].join("");
     }).join("");
   }
@@ -233,9 +307,11 @@
 
   function render() {
     renderFilters();
+    renderSyncChip();
     renderStatus();
     renderTicker();
     renderCommunityReports();
+    renderComparison();
     renderFeed();
     sortButton.textContent = state.sort === "desc" ? "Newest first" : "Oldest first";
   }
@@ -249,6 +325,11 @@
     state.filter = button.getAttribute("data-filter");
     renderFilters();
     renderFeed();
+  });
+
+  document.getElementById("communityMore").addEventListener("click", function () {
+    state.allReports = !state.allReports;
+    renderCommunityReports();
   });
 
   searchInput.addEventListener("input", function () {
