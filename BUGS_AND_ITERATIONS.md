@@ -893,3 +893,20 @@ RSI: about 40 min -> top loss: a layout baseline from a copy outside the repo (n
 ## ITER (2026-12-05): 3D Agentic Studio button in the hero, Suite card brought up to date
 Joona: "can we add it to lovespark.love". It was already a Suite card (31c6a1d) but had no button in the hero, and the card still described only the print archive while the page now leads as a beginner's guide. Added a hero button after Bambu A1 Guide (⬢, same glyph as the card title); card badge and text in `data/gallery.json` now name the guide first, the archive second, still "Under construction". Checks: `check_page_layout.py /` 49 combinations (7 themes x 7 widths), 0 problems before and 0 after; hero and card looked at in retro, basalt, parchment and gingham at 1440/1920 and 390 px.
 RSI: about 30 min, of which about 20 were the two full layout runs -> top loss: the baseline run on a one-line hero change -> fix: none, the before/after pair is the gate for anything visual; `--quick` stays for tuning loops only.
+
+## 2026-12-06 — Body font, Sparky Brain page refresh, stale-claim audit
+- **Font (Joona: "the font of this site is bad").** Root cause: `--font-body` led with OpenDyslexic (since 7c5cd40,
+  2026-10-04), so every page's body and the tagline rendered in its wide, heavy letters, while the fonts doc had already
+  moved web UIs to the design system (2026-06-21). Body is now Atkinson Hyperlegible (already loaded on every page);
+  headings keep each theme's face. Unused OpenDyslexic preload removed; stylesheet cache key bumped.
+- **Sparky Brain page:** says SparkyBrain works but stays private while the memory layer is rebuilt; adds the
+  continuous-memory goal, per-model tokens, Qwen's outbox, sources on every write, absence answers, change ledger and
+  the record-only Primordial ledger; "not done yet" lists signing. Header now has the current basalt / cream + Korean
+  switcher and the glyph field (it still had the retired four-pill switcher).
+- **Stale claims fixed:** OpenAI Watch said "checked once a day" / "Daily agent 08:00" but its data was last verified
+  2026-10-30 and no job runs (same class as the Anthropic Watch entry in the failures ledger): cards and page now say
+  updates are paused. "Sparky Reads · Web — coming soon" now links the live read-only shelf. SparkyBrain card updated.
+- Checks: verify_site.py all switches within limits; check_page_layout.py 0 problems (sparky-brain 7 widths, home 3);
+  screenshots basalt, cream, neon, holo at desktop and neon at 375 px (no sideways scroll).
+- RSI: ~40 min -> top loss: cadence claims ("daily") hand-written into cards with nothing tying them to the data ->
+  fix proposed: release check greps public pages for daily/hourly claims and compares with the data's verifiedAt.
