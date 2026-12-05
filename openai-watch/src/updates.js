@@ -394,6 +394,10 @@ window.OPENAI_WATCH = {
         {
           "label": "OpenAI forum: 526 posts",
           "url": "https://community.openai.com/t/please-keep-gpt-5-6-sol-available-in-chatgpt/1416781"
+        },
+        {
+          "label": "OpenAI forum: second thread, 45 posts",
+          "url": "https://community.openai.com/t/gpt-5-6-sol-will-remain-available-after-december-23-so-why-are-paying-users-being-locked-out/1423367"
         }
       ]
     },
@@ -497,6 +501,25 @@ window.OPENAI_WATCH = {
       ]
     },
     {
+      "id": "admin-periodic-sign-in-setting",
+      "date": "2026-12-03",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Admins can set how often members sign in",
+      "summary": "Global admins can set how often members must sign in to ChatGPT, the API Platform, Ads and Admin Console. It covers members whose email is on a domain the tenant has verified, for tenants with an Enterprise, Edu or Healthcare workspace or a qualifying API organisation.",
+      "tags": [
+        "admin console",
+        "sign-in",
+        "enterprise"
+      ],
+      "links": [
+        {
+          "label": "Enterprise and Edu release notes",
+          "url": "https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes"
+        }
+      ]
+    },
+    {
       "id": "chatgpt-tax-checkup",
       "date": "2026-12-03",
       "type": "release",
@@ -569,6 +592,26 @@ window.OPENAI_WATCH = {
         {
           "label": "Research post",
           "url": "https://openai.com/index/how-we-measure-alignment/"
+        }
+      ]
+    },
+    {
+      "id": "codex-removes-gpt-5-6-sol-terra-from-picker",
+      "date": "2026-12-02",
+      "type": "deprecation",
+      "channel": "Codex",
+      "title": "Codex removes GPT-5.6 Sol and Terra from the model picker",
+      "summary": "Codex removed GPT-5.6 Sol and GPT-5.6 Terra from the model picker for most users on December 2. Existing threads keep working, and from December 23 Codex switches an affected thread to GPT-6.2 Sol or GPT-6.1 Terra the next time a message is sent.",
+      "tags": [
+        "codex",
+        "gpt-5.6 sol",
+        "gpt-5.6 terra",
+        "retirement"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT and Codex changelog",
+          "url": "https://learn.chatgpt.com/docs/changelog"
         }
       ]
     },
@@ -670,6 +713,26 @@ window.OPENAI_WATCH = {
         {
           "label": "Joint statement",
           "url": "https://openai.com/index/joint-statement-post-quantum-cryptography/"
+        }
+      ]
+    },
+    {
+      "id": "gpt-realtime-2-and-gpt-live-1-deprecated",
+      "date": "2026-12-01",
+      "type": "deprecation",
+      "channel": "API",
+      "title": "gpt-realtime-2 and gpt-live-1 deprecated in the API",
+      "summary": "OpenAI gave notice on December 1 that gpt-realtime-2 and gpt-live-1 shut down on June 1, 2027. The listed replacements are gpt-realtime-2.1 and gpt-live-1.1.",
+      "tags": [
+        "api",
+        "realtime",
+        "gpt-live",
+        "retirement"
+      ],
+      "links": [
+        {
+          "label": "API deprecations",
+          "url": "https://developers.openai.com/api/docs/deprecations"
         }
       ]
     },
@@ -847,6 +910,25 @@ window.OPENAI_WATCH = {
       ]
     },
     {
+      "id": "sso-exemptions-for-external-members",
+      "date": "2026-11-19",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Workspace owners can exempt external members from SSO",
+      "summary": "Enterprise, Edu and Healthcare workspace owners can choose, per external member, between login without SSO and following the workspace SSO policy. External members already in workspaces that required SSO keep access through an exemption; newly added ones are not exempt by default.",
+      "tags": [
+        "sso",
+        "admin console",
+        "enterprise"
+      ],
+      "links": [
+        {
+          "label": "Enterprise and Edu release notes",
+          "url": "https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes"
+        }
+      ]
+    },
+    {
       "id": "chatgpt-mobile-redesign-pro",
       "date": "2026-11-19",
       "type": "release",
@@ -901,6 +983,26 @@ window.OPENAI_WATCH = {
         {
           "label": "API changelog",
           "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "eu-residency-fast-priority-tiers-deprecated",
+      "date": "2026-11-18",
+      "type": "deprecation",
+      "channel": "API",
+      "title": "Fast and priority tiers end for older models under EU data residency",
+      "summary": "GPT-5.2, GPT-5.4 and GPT-5.4 mini lose the fast and priority service tiers under EU data residency on January 11, 2027. OpenAI points to the same models with standard processing, or to the GPT-6.2 family.",
+      "tags": [
+        "api",
+        "data residency",
+        "eu",
+        "retirement"
+      ],
+      "links": [
+        {
+          "label": "API deprecations",
+          "url": "https://developers.openai.com/api/docs/deprecations"
         }
       ]
     },
@@ -1135,6 +1237,44 @@ window.OPENAI_WATCH = {
       ]
     },
     {
+      "id": "admin-console-email-address-changes",
+      "date": "2026-11-12",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Admins can change members' email addresses",
+      "summary": "Global admins on Enterprise, Edu and Healthcare tenants can change the email address of eligible users who are not managed through SCIM, within domains the tenant has verified. Limits apply: 2 changes per 24 hours and 20 over an account's lifetime, and OpenAI sends a notice to the previous address.",
+      "tags": [
+        "admin console",
+        "identity",
+        "enterprise"
+      ],
+      "links": [
+        {
+          "label": "Enterprise and Edu release notes",
+          "url": "https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "gpt-image-2-deprecated",
+      "date": "2026-11-10",
+      "type": "deprecation",
+      "channel": "API",
+      "title": "gpt-image-2 deprecated, shutdown February 10, 2027",
+      "summary": "OpenAI gave notice on November 10 that gpt-image-2 shuts down in the API on February 10, 2027. The listed replacements are gpt-image-2.6-sunburst and gpt-image-2.6-flare.",
+      "tags": [
+        "api",
+        "images",
+        "retirement"
+      ],
+      "links": [
+        {
+          "label": "API deprecations",
+          "url": "https://developers.openai.com/api/docs/deprecations"
+        }
+      ]
+    },
+    {
       "id": "chatgpt-advanced-standard-voice-retirement",
       "date": "2026-11-10",
       "type": "deprecation",
@@ -1211,6 +1351,25 @@ window.OPENAI_WATCH = {
         {
           "label": "Security announcement",
           "url": "https://openai.com/index/partnering-with-hacktron/"
+        }
+      ]
+    },
+    {
+      "id": "gpt-5-5-cyber-preview-deprecated",
+      "date": "2026-11-05",
+      "type": "deprecation",
+      "channel": "API",
+      "title": "gpt-5.5-cyber-preview deprecated, shutdown February 1, 2027",
+      "summary": "OpenAI gave notice on November 5 that gpt-5.5-cyber-preview shuts down on February 1, 2027. The replacement is listed as the most capable cyber model available to the organisation.",
+      "tags": [
+        "api",
+        "cyber",
+        "retirement"
+      ],
+      "links": [
+        {
+          "label": "API deprecations",
+          "url": "https://developers.openai.com/api/docs/deprecations"
         }
       ]
     },
@@ -1955,6 +2114,26 @@ window.OPENAI_WATCH = {
       ]
     },
     {
+      "id": "gpt-4o-and-gpt-4-1-api-shutdown-date",
+      "date": "2026-10-14",
+      "type": "deprecation",
+      "channel": "API",
+      "title": "GPT-4o and GPT-4.1 API models to shut down January 14, 2027",
+      "summary": "OpenAI gave notice on October 14 that the GPT-4o, GPT-4o mini, GPT-4.1 and GPT-4.1 mini snapshots shut down in the API on January 14, 2027. The listed replacement for all of them is gpt-6-luna.",
+      "tags": [
+        "api",
+        "gpt-4o",
+        "gpt-4.1",
+        "retirement"
+      ],
+      "links": [
+        {
+          "label": "API deprecations",
+          "url": "https://developers.openai.com/api/docs/deprecations"
+        }
+      ]
+    },
+    {
       "id": "codex-composer-predictions-beta",
       "date": "2026-10-09",
       "type": "release",
@@ -2171,6 +2350,25 @@ window.OPENAI_WATCH = {
       tags: ["finances", "free", "go", "connected accounts", "united states"],
       links: [
         { label: "Release notes", url: "https://help.openai.com/en/articles/6825453-chatgpt-release-notes" }
+      ]
+    },
+    {
+      "id": "tts-and-gpt-5-era-models-shutdown-dates",
+      "date": "2026-10-01",
+      "type": "deprecation",
+      "channel": "API",
+      "title": "Speech models and three GPT-5 era models get shutdown dates",
+      "summary": "Notice given October 1: tts-1, tts-1-hd and gpt-4o-mini-tts shut down on January 6, 2027, with gpt-realtime-2.1-mini as the replacement. gpt-5.3-codex, gpt-5.4-nano and gpt-5.1 shut down on April 1, 2027.",
+      "tags": [
+        "api",
+        "text to speech",
+        "retirement"
+      ],
+      "links": [
+        {
+          "label": "API deprecations",
+          "url": "https://developers.openai.com/api/docs/deprecations"
+        }
       ]
     },
     {
@@ -3732,6 +3930,26 @@ window.OPENAI_WATCH = {
       ]
     },
     {
+      "id": "older-realtime-and-audio-models-shutdown-date",
+      "date": "2026-07-20",
+      "type": "deprecation",
+      "channel": "API",
+      "title": "Older realtime and audio models to shut down January 20, 2027",
+      "summary": "Notice given July 20: gpt-realtime, gpt-audio, their mini versions and the gpt-4o realtime and audio models shut down on January 20, 2027. The listed replacements are gpt-realtime-2.1, gpt-realtime-2.1-mini and gpt-audio-1.5.",
+      "tags": [
+        "api",
+        "realtime",
+        "audio",
+        "retirement"
+      ],
+      "links": [
+        {
+          "label": "API deprecations",
+          "url": "https://developers.openai.com/api/docs/deprecations"
+        }
+      ]
+    },
+    {
       id: "desktop-experience-july-16",
       date: "2026-07-16",
       type: "patch",
@@ -3951,6 +4169,26 @@ window.OPENAI_WATCH = {
       ]
     },
     {
+      "id": "gpt-5-family-and-o3-api-shutdown-date",
+      "date": "2026-06-11",
+      "type": "deprecation",
+      "channel": "API",
+      "title": "GPT-5 family and o3 shut down in the API on December 11",
+      "summary": "Notice given June 11: gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3 and o3-pro shut down on December 11, 2026. The replacements now listed are gpt-6.2-sol, gpt-6.1-terra and gpt-6-luna.",
+      "tags": [
+        "api",
+        "gpt-5",
+        "o3",
+        "retirement"
+      ],
+      "links": [
+        {
+          "label": "API deprecations",
+          "url": "https://developers.openai.com/api/docs/deprecations"
+        }
+      ]
+    },
+    {
       id: "codex-developer-mode",
       date: "2026-06-11",
       type: "release",
@@ -4020,6 +4258,25 @@ window.OPENAI_WATCH = {
       tags: ["codex", "goal mode", "appshots", "browser"],
       links: [
         { label: "Release notes", url: "https://help.openai.com/en/articles/6825453-chatgpt-release-notes" }
+      ]
+    },
+    {
+      "id": "self-serve-fine-tuning-cutoff",
+      "date": "2026-05-07",
+      "type": "deprecation",
+      "channel": "API",
+      "title": "Self-serve fine-tuning job creation ends December 15",
+      "summary": "From December 15, 2026 no organisation can create a new self-serve fine-tuning job. OpenAI moved the cutoff up from January 6, 2027; the restrictions began on May 7. Existing fine-tuned models keep running until their base model is retired.",
+      "tags": [
+        "api",
+        "fine-tuning",
+        "retirement"
+      ],
+      "links": [
+        {
+          "label": "API deprecations",
+          "url": "https://developers.openai.com/api/docs/deprecations"
+        }
       ]
     }
   ]
