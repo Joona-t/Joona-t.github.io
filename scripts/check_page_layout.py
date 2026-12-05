@@ -135,7 +135,16 @@ with sync_playwright() as p:
         page.goto(URL, wait_until="networkidle")
         for y in range(0, page.evaluate("document.body.scrollHeight") + h, h // 2):  # load lazy images
             page.evaluate(f"scrollTo(0, {y})"); page.wait_for_timeout(60)
-        page.wait_for_load_state("networkidle"); page.evaluate("scrollTo(0, 0)")
+        page.wait_for_load_state("networkidle")
+        # Back to the top instantly and let finite entrance animations settle: the site sets
+        # scroll-behavior: smooth, so a plain scrollTo(0, 0) was still gliding when the checks ran and the sticky
+        # header was measured on top of mid-page text (and cards caught mid fade-in), 2026-12-05 on /reads/.
+        # finish() jumps each finite animation to its end at once (waiting on .finished hung on paused ones).
+        page.evaluate("""() => { scrollTo({ top: 0, left: 0, behavior: 'instant' });
+          for (const a of document.getAnimations()) {
+            const t = a.effect && a.effect.getComputedTiming();
+            if (t && t.iterations !== Infinity) { try { a.finish(); } catch (e) {} }
+          } }""")
         fails += [f"[{w}px] {m}" for m in page.evaluate(IMAGES)]
         if menu:  # the open dropdown: every option on screen and on one line, with the menu at the top of the page
             page.click("#theme-toggle"); page.wait_for_timeout(150)
