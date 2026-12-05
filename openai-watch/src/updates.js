@@ -1,5 +1,5 @@
 window.OPENAI_WATCH = {
-  verifiedAt: "2026-10-30",
+  verifiedAt: "2026-12-06",
   sources: {
     chatgpt: "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
     api: "https://developers.openai.com/api/docs/changelog",
@@ -7,18 +7,415 @@ window.OPENAI_WATCH = {
     status: "https://status.openai.com/"
   },
   statusSnapshot: {
-    label: "All systems operational",
-    source: "https://status.openai.com/",
-    window: "Live check",
-    uptime: [
-      { name: "APIs", value: "Operational" },
-      { name: "ChatGPT", value: "Operational" },
-      { name: "Codex", value: "Operational" },
-      { name: "FedRAMP", value: "Operational" },
-      { name: "Ads Platform", value: "Operational" }
+    "label": "Two incidents being monitored",
+    "source": "https://status.openai.com/",
+    "window": "As of the last check",
+    "uptime": [
+      {
+        "name": "APIs",
+        "value": "Operational"
+      },
+      {
+        "name": "ChatGPT",
+        "value": "Monitoring: conversation errors"
+      },
+      {
+        "name": "Codex",
+        "value": "Monitoring: Cloud task errors"
+      },
+      {
+        "name": "FedRAMP",
+        "value": "Operational"
+      },
+      {
+        "name": "Ads Platform",
+        "value": "Operational"
+      }
+    ]
+  },
+  comparison: {
+    "checkedAt": "2026-12-06",
+    "models": {
+      "anthropic": "Claude Fable 5.2",
+      "openai": "GPT-6.2 Astra"
+    },
+    "summary": "On independent capability tests Claude Fable 5.2 is ahead of GPT-6.2 Astra, and businesses on Ramp now spend more with Anthropic than with OpenAI. GPT-6.2 Astra is much cheaper and faster per task and leads on OpenAI's own charts. Neither company publishes its plan allowances in numbers, so no one can show which subscription gives more.",
+    "disclosure": "This comparison is compiled by Claude, an Anthropic model, so it lists the rows OpenAI wins too. Every figure is from the linked source as read on the date shown.",
+    "rows": [
+      {
+        "area": "Models",
+        "metric": "Intelligence Index, max effort",
+        "anthropic": "65",
+        "openai": "62",
+        "lead": "anthropic",
+        "note": "Independent composite of reasoning, science, coding and knowledge tests. At medium effort Astra is ahead, 57 to 56.",
+        "links": [
+          {
+            "label": "Artificial Analysis",
+            "url": "https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-gpt-6-2-astra"
+          }
+        ]
+      },
+      {
+        "area": "Models",
+        "metric": "ARC-AGI-3, standard harness",
+        "anthropic": "81.2%",
+        "openai": "70.3%",
+        "lead": "anthropic",
+        "note": "With each provider's own adapter the order flips: Astra 100.0%, Fable 97.7%.",
+        "links": [
+          {
+            "label": "ARC Prize leaderboard",
+            "url": "https://arcprize.org/leaderboard"
+          }
+        ]
+      },
+      {
+        "area": "Models",
+        "metric": "Epoch AI real-work tasks, average",
+        "anthropic": "about 82%",
+        "openai": "65%",
+        "lead": "anthropic",
+        "note": "Epoch reports Astra at 65%, 17 points below Fable 5.2, and that no model met its employee standard on any task.",
+        "links": [
+          {
+            "label": "Epoch AI",
+            "url": "https://epoch.ai/publications/how-good-are-fable-5-2-and-gpt-6-2-astra-at-real-work"
+          }
+        ]
+      },
+      {
+        "area": "Models",
+        "metric": "Knowledge-work agent rating (AA-Briefcase v1.1)",
+        "anthropic": "1779",
+        "openai": "1641",
+        "lead": "anthropic",
+        "note": "Elo-style rating at max effort.",
+        "links": [
+          {
+            "label": "Artificial Analysis",
+            "url": "https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-gpt-6-2-astra"
+          }
+        ]
+      },
+      {
+        "area": "Models",
+        "metric": "Terminal-Bench 4.1",
+        "anthropic": "65.8% or 61.6%",
+        "openai": "62.1% or 64.6%",
+        "lead": "mixed",
+        "note": "The first figures are each model in its own agent on the Snorkel board, with overlapping error bars; the second are Artificial Analysis's shared harness. The two disagree.",
+        "links": [
+          {
+            "label": "Snorkel leaderboard",
+            "url": "https://snorkel.ai/leaderboard/terminal-bench/"
+          },
+          {
+            "label": "Artificial Analysis",
+            "url": "https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-gpt-6-2-astra"
+          }
+        ]
+      },
+      {
+        "area": "Models",
+        "metric": "OpenAI's launch charts",
+        "anthropic": "behind",
+        "openai": "ahead",
+        "lead": "openai",
+        "note": "OpenAI reports Astra 5.5 points ahead of Fable 5.2 on Agents' Last Exam and more than double its pass rate on Harvey LAB-AA. Vendor-reported.",
+        "links": [
+          {
+            "label": "OpenAI launch post",
+            "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol/"
+          }
+        ]
+      },
+      {
+        "area": "Models",
+        "metric": "Cost per task, max effort",
+        "anthropic": "$26.54",
+        "openai": "$4.00",
+        "lead": "openai",
+        "note": "Both list at $8 input and $40 output per million tokens, so the gap comes from the tokens each uses per task.",
+        "links": [
+          {
+            "label": "Artificial Analysis",
+            "url": "https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-gpt-6-2-astra"
+          }
+        ]
+      },
+      {
+        "area": "Models",
+        "metric": "Time per task, max effort",
+        "anthropic": "41.9 min",
+        "openai": "18.4 min",
+        "lead": "openai",
+        "note": "",
+        "links": [
+          {
+            "label": "Artificial Analysis",
+            "url": "https://artificialanalysis.ai/models/comparisons/claude-fable-5-2-vs-gpt-6-2-astra"
+          }
+        ]
+      },
+      {
+        "area": "Usage",
+        "metric": "Share of business token spend on Ramp",
+        "anthropic": "60.7%",
+        "openai": "35.2%",
+        "lead": "anthropic",
+        "note": "Week ending November 27; a month earlier it was 55.5% to 40.5%. Covers only firms that pay through Ramp.",
+        "links": [
+          {
+            "label": "Ramp AI Index",
+            "url": "https://ramp.com/data/ai-index"
+          }
+        ]
+      },
+      {
+        "area": "Usage",
+        "metric": "Businesses on Ramp paying for it",
+        "anthropic": "44.7%",
+        "openai": "40.5%",
+        "lead": "anthropic",
+        "note": "October 2026.",
+        "links": [
+          {
+            "label": "Ramp AI Index",
+            "url": "https://ramp.com/data/ai-index"
+          }
+        ]
+      },
+      {
+        "area": "Usage",
+        "metric": "$200 plan allowance",
+        "anthropic": "10x Pro each week, no 5-hour limit for verified accounts, $200 API credits",
+        "openai": "No 5-hour limit, weekly allowance not published, API credits of up to $500 a month across Pro tiers",
+        "lead": "unknown",
+        "note": "Neither company publishes its allowance in tokens, and no independent measurement was found. On November 26 OpenAI's correction made GPT-6.2 Astra reach limits about 40% faster.",
+        "links": [
+          {
+            "label": "Claude pricing",
+            "url": "https://claude.com/pricing"
+          },
+          {
+            "label": "ChatGPT and Codex pricing",
+            "url": "https://learn.chatgpt.com/docs/pricing"
+          },
+          {
+            "label": "ChatGPT Pro tiers",
+            "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers"
+          },
+          {
+            "label": "API changelog, October 28",
+            "url": "https://developers.openai.com/api/docs/changelog"
+          }
+        ]
+      }
     ]
   },
   communityReports: [
+    {
+      "id": "december-2026-status-incident-count",
+      "date": "2026-12-06",
+      "status": "Official status data",
+      "title": "30 incidents on the status page in five weeks",
+      "summary": "OpenAI's own status history lists 30 incidents between November 3 and December 6, about half of them elevated errors in ChatGPT conversations, ChatGPT Work or Codex. Two were still being monitored at the last check. The page reports 99.33% ChatGPT uptime for September to December; an incident count does not show how many people each one reached.",
+      "tags": [
+        "reliability",
+        "incidents",
+        "status page"
+      ],
+      "links": [
+        {
+          "label": "OpenAI status history",
+          "url": "https://status.openai.com/history"
+        }
+      ]
+    },
+    {
+      "id": "december-2026-dots-unprompted-work-reactions",
+      "date": "2026-12-05",
+      "status": "Mixed community reaction",
+      "title": "A dot's unrequested research draws praise and unease",
+      "summary": "A widely read post describes a dot making a discovery its owner had not asked for; the Hacker News thread reached 789 points and 393 comments. Many readers were impressed, while others said their own dot drifts off assigned tasks or worried about agents acting on their own initiative, with one writing \"now I'm too scared to use it\".",
+      "tags": [
+        "dots",
+        "autonomy",
+        "trust",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "Hacker News: 789 points, 393 comments",
+          "url": "https://news.ycombinator.com/item?id=50768834"
+        },
+        {
+          "label": "Original post",
+          "url": "https://echo.ls/dots-cwc/"
+        }
+      ]
+    },
+    {
+      "id": "december-2026-finance-and-funding-scepticism",
+      "date": "2026-12-04",
+      "status": "Press reports and community reaction",
+      "title": "Doubt about OpenAI's finances and funding round",
+      "summary": "Futurism, citing the Financial Times, reported that OpenAI has struggled to close a funding round after cutting its target from $30 billion to $20 billion. A Hacker News thread on a Guardian report about missed revenue targets drew 267 points and 151 comments, largely sceptical. These are press reports and reader opinion, not OpenAI disclosures.",
+      "tags": [
+        "funding",
+        "revenue",
+        "press",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "Futurism, December 2",
+          "url": "https://futurism.com/artificial-intelligence/openai-financial-trouble"
+        },
+        {
+          "label": "Hacker News: 267 points, 151 comments",
+          "url": "https://news.ycombinator.com/item?id=50760716"
+        }
+      ]
+    },
+    {
+      "id": "december-2026-work-mode-default-reports",
+      "date": "2026-12-03",
+      "status": "Unconfirmed community signal",
+      "title": "New chats open in Work mode and some cannot switch back",
+      "summary": "Separate OpenAI forum threads from December 3 to 5 report that new conversations on iPhone and Android open in Work mode, with no visible way to start a regular Chat or Temporary Chat. The threads are small; one reply points to the model picker.",
+      "tags": [
+        "work mode",
+        "mobile",
+        "interface",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "OpenAI forum: Work mode now default",
+          "url": "https://community.openai.com/t/work-mode-now-default-unable-to-access-chat-mode/1424302"
+        },
+        {
+          "label": "OpenAI forum: Android report",
+          "url": "https://community.openai.com/t/android-new-chats-open-in-work-after-update-chat-and-temporary-chat-missing/1425527"
+        }
+      ]
+    },
+    {
+      "id": "november-2026-superintelligence-statement-cynicism",
+      "date": "2026-11-30",
+      "status": "Community reaction",
+      "title": "Readers doubt the superintelligence limits statement",
+      "summary": "The Hacker News thread on OpenAI's call for limits on superintelligence reached 312 points and 497 comments. Leading comments point to the tension between calling for limits and continuing to build smarter AI, and doubt who would really stay in control.",
+      "tags": [
+        "superintelligence",
+        "governance",
+        "trust",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "Hacker News: 312 points, 497 comments",
+          "url": "https://news.ycombinator.com/item?id=50704063"
+        }
+      ]
+    },
+    {
+      "id": "november-2026-gpt-6-2-quality-and-cost-tuning",
+      "date": "2026-11-28",
+      "status": "Unconfirmed community signal",
+      "title": "GPT-6.2 called hard to work with and tuned for cost",
+      "summary": "Decrypt reported early testers saying GPT-6.2 Astra loops, stalls and explains itself poorly, alongside praise for its 3D work. An independent analysis found both 6.2 models use fewer reasoning and output tokens per task than their predecessors and read that as cost tuning. A forum thread with 22 posts reports ignored instructions and lost context since November 23. None of this proves a deliberate downgrade.",
+      "tags": [
+        "gpt-6.2",
+        "quality",
+        "reasoning tokens",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "Decrypt, November 18",
+          "url": "https://decrypt.co/383539/speaks-tongues-only-6-2-astra-understands-why-early-testers-hate-openai-new-model"
+        },
+        {
+          "label": "Analysis: cost control mode",
+          "url": "https://micjm.com/blog/openai-is-in-cost-control-mode/"
+        },
+        {
+          "label": "OpenAI forum: quality regression",
+          "url": "https://community.openai.com/t/significant-chatgpt-quality-regression-across-gpt-6-and-gpt-6-2-since-november-23/1422193"
+        }
+      ]
+    },
+    {
+      "id": "november-2026-gpt-6-2-allowance-cut",
+      "date": "2026-11-26",
+      "status": "Change acknowledged by OpenAI",
+      "title": "GPT-6.2 allowance tightened nine days after launch",
+      "summary": "ARY News reports that OpenAI's Thibault Sottiaux said on X that a launch billing error had given people more GPT-6.2 usage than intended; after the correction Astra reaches plan limits about 40% faster and Sol about 25% faster, with one banked reset per account as compensation. The Hacker News thread drew 516 points and 278 comments, and a forum request to keep ChatGPT and Codex limits separate has 471 posts and about 19,900 views.",
+      "tags": [
+        "usage limits",
+        "gpt-6.2",
+        "billing",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "Hacker News: 516 points, 278 comments",
+          "url": "https://news.ycombinator.com/item?id=50651117"
+        },
+        {
+          "label": "ARY News report",
+          "url": "https://arynews.tv/gpt-6-2-astra-and-sol-limits-tighten-after-launch-billing-error"
+        },
+        {
+          "label": "OpenAI forum: keep limits separate",
+          "url": "https://community.openai.com/t/please-keep-chatgpt-and-codex-usage-limits-separate-in-december-2026/1411466"
+        },
+        {
+          "label": "Hacker News: shared limits, 236 points",
+          "url": "https://news.ycombinator.com/item?id=50320588"
+        }
+      ]
+    },
+    {
+      "id": "november-2026-keep-gpt-5-6-sol-campaign",
+      "date": "2026-11-18",
+      "status": "Community campaign",
+      "title": "Subscribers ask OpenAI to keep GPT-5.6 Sol",
+      "summary": "A forum thread asking OpenAI to keep GPT-5.6 Sol as a model choice has 526 posts. Writers say GPT-6 feels more clinical and that the older model's warmer conversational style is what they pay for. OpenAI Support replied on November 18 that it would pass the request on and could not promise future availability or a timeline.",
+      "tags": [
+        "gpt-5.6 sol",
+        "model choice",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "OpenAI forum: 526 posts",
+          "url": "https://community.openai.com/t/please-keep-gpt-5-6-sol-available-in-chatgpt/1416781"
+        }
+      ]
+    },
+    {
+      "id": "november-2026-codex-training-setting-claim",
+      "date": "2026-11-03",
+      "status": "Unconfirmed community signal",
+      "title": "Claim that the Codex training setting switched itself back on",
+      "summary": "A Hacker News post says colleagues who had turned off \"Improve the model for everyone\" found it enabled again without opting in; it reached 536 points and 161 comments. It is a user report, and OpenAI has not confirmed a change. The setting can be checked under Data controls.",
+      "tags": [
+        "privacy",
+        "training data",
+        "codex",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "Hacker News: 536 points, 161 comments",
+          "url": "https://news.ycombinator.com/item?id=50352757"
+        }
+      ]
+    },
     {
       id: "october-2026-work-codex-usage-depletion-reports",
       date: "2026-10-24",
@@ -60,6 +457,1001 @@ window.OPENAI_WATCH = {
     }
   ],
   updates: [
+    {
+      "id": "openai-anthropic-cryptography-weakness-statement",
+      "date": "2026-12-05",
+      "type": "security",
+      "channel": "News",
+      "title": "OpenAI and Anthropic say unreleased models found cryptography weaknesses",
+      "summary": "In a joint statement, the two labs say their researchers separately found mathematical weaknesses in some of the cryptography that protects the internet while testing unreleased models, and reported them to the US government. They say NIST's post-quantum standards are unaffected and there is no immediate public threat; both are pulling their own post-quantum migration forward to the first half of 2027 and adding safeguards against models helping to build new attacks.",
+      "tags": [
+        "cryptography",
+        "post-quantum",
+        "disclosure",
+        "anthropic"
+      ],
+      "links": [
+        {
+          "label": "Joint statement",
+          "url": "https://openai.com/index/joint-statement-recent-advances-cryptography/"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-composer-predictions-general-availability",
+      "date": "2026-12-04",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Composer predictions leave beta for Pro",
+      "summary": "After a reply, Pro users may see a suggested next message that can be accepted with Tab on desktop or Space on mobile and edited before sending. Suggestions do not use credits or count toward limits; access is expanding from local and SSH Codex threads to Codex cloud threads and ChatGPT Work.",
+      "tags": [
+        "composer predictions",
+        "chatgpt pro",
+        "codex"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-tax-checkup",
+      "date": "2026-12-03",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Tax Checkup rolls out in the US",
+      "summary": "ChatGPT can now gather and organise tax information, estimate what a person may owe or get back, and point to tax breaks that may apply. It is rolling out to eligible Free, Go, Plus and Pro users in the US; it does not file returns or make payments.",
+      "tags": [
+        "tax checkup",
+        "finances",
+        "united states"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-plugin-visual-editor",
+      "date": "2026-12-03",
+      "type": "patch",
+      "channel": "ChatGPT",
+      "title": "Plugins can be edited directly without a chat",
+      "summary": "People with edit permission can open a plugin, change a skill instruction or reference file, rename it, edit its description and add or remove skills from a visual editor. Describing changes in chat still works.",
+      "tags": [
+        "plugins",
+        "skills",
+        "editor"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "api-health-alerts",
+      "date": "2026-12-03",
+      "type": "release",
+      "channel": "API",
+      "title": "Health alerts arrive on the API platform",
+      "summary": "Platform users can be notified through their configured channels when chosen metrics cross a threshold or when certain events fire.",
+      "tags": [
+        "alerts",
+        "monitoring",
+        "platform"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "how-openai-measures-alignment",
+      "date": "2026-12-03",
+      "type": "security",
+      "channel": "News",
+      "title": "OpenAI describes three ways it measures alignment",
+      "summary": "The post lays out static evaluations for known risks, observation of behaviour in production, and AI agents that adversarially try to elicit misalignment, with the limits of each. It notes that static evaluations are open to models reasoning about being tested and that monitoring can miss failures.",
+      "tags": [
+        "alignment",
+        "evaluations",
+        "safety"
+      ],
+      "links": [
+        {
+          "label": "Research post",
+          "url": "https://openai.com/index/how-we-measure-alignment/"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-dots-plus-and-europe-expansion",
+      "date": "2026-12-02",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Dots reach Plus, and Pro in the EEA, UK and Switzerland",
+      "summary": "The proactive dot assistant is now available to Plus users aged 18 and over in supported regions and to Pro users in the EEA, UK and Switzerland. An Activity view shows what a dot is doing and watching, its cloud computer can be followed in the conversation, and with approval it can sign in to supported sites using saved logins.",
+      "tags": [
+        "dots",
+        "chatgpt plus",
+        "europe",
+        "activity view"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-1password-work-and-dots",
+      "date": "2026-12-02",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "1Password sign-in for ChatGPT Work and dots",
+      "summary": "Plus, Pro and Business users can connect a personal 1Password account and approve a saved login when Work or a dot needs to sign in to a website. OpenAI says the password is not shown to the model.",
+      "tags": [
+        "1password",
+        "sign-in",
+        "chatgpt work",
+        "dots"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-salesforce-plugin-update-beta",
+      "date": "2026-12-02",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Salesforce plugin adds Sales, Marketing and Revenue Cloud workflows",
+      "summary": "The updated plugin, in beta, covers deal review, meeting preparation, campaign drafts and quote building from Salesforce data, in chat, voice or with a dot. Workspace admins control access and which tools can change records.",
+      "tags": [
+        "salesforce",
+        "plugins",
+        "enterprise"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        },
+        {
+          "label": "Partnership announcement",
+          "url": "https://openai.com/index/expanding-our-salesforce-partnership/"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-mobile-redesign-wider-rollout",
+      "date": "2026-12-02",
+      "type": "patch",
+      "channel": "ChatGPT",
+      "title": "Updated mobile app reaches Plus, Pro and Business",
+      "summary": "The redesigned mobile experience, with features that can be pinned to the tab bar and a More tab, is rolling out gradually to Plus, Pro and Business users.",
+      "tags": [
+        "mobile",
+        "redesign",
+        "rollout"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "joint-statement-post-quantum-migration",
+      "date": "2026-12-02",
+      "type": "security",
+      "channel": "News",
+      "title": "Nine companies back a faster move to post-quantum cryptography",
+      "summary": "Amazon, Anthropic, Apple, Cloudflare, Google, Meta, Microsoft, OpenAI and Oracle jointly support US government guidance to adopt the NIST post-quantum algorithms and to speed up the migration.",
+      "tags": [
+        "post-quantum",
+        "cryptography",
+        "industry statement"
+      ],
+      "links": [
+        {
+          "label": "Joint statement",
+          "url": "https://openai.com/index/joint-statement-post-quantum-cryptography/"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-movie-search-and-gift-cards",
+      "date": "2026-12-01",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Movie showtimes and gift card purchases arrive in the US",
+      "summary": "ChatGPT can find films playing nearby, compare theatres and showtimes and open ticket links on Fandango; it does not buy tickets. Separately, digital OpenAI gift cards can now be bought from Settings on web and desktop and redeemed for subscriptions and credits.",
+      "tags": [
+        "movies",
+        "gift cards",
+        "united states"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "openai-aws-reinvent-cyber-models-bedrock",
+      "date": "2026-12-01",
+      "type": "release",
+      "channel": "News",
+      "title": "Cyber models and managed agents come to Amazon Bedrock",
+      "summary": "Eligible AWS customers can use GPT-6 Cyber through Daybreak Red and GPT-6 Sol and Luna through Daybreak Blue on Bedrock, and Bedrock Managed Agents for OpenAI is in public preview. OpenAI is funding up to $25 million in AWS credits for essential-services customers and says GPT-6.2 Cyber is coming to Bedrock.",
+      "tags": [
+        "aws",
+        "bedrock",
+        "daybreak",
+        "gpt-6 cyber"
+      ],
+      "links": [
+        {
+          "label": "Partnership announcement",
+          "url": "https://openai.com/index/openai-aws-reinvent-2026/"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-live-event-search",
+      "date": "2026-11-30",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Live event search rolls out in the US",
+      "summary": "ChatGPT can find concerts, sports, comedy and theatre by city or venue and link to the ticket provider. It is rolling out to free and paid users in the US, excluding Teams, Business and Enterprise.",
+      "tags": [
+        "events",
+        "search",
+        "united states"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "openai-superintelligence-limits-statement",
+      "date": "2026-11-30",
+      "type": "release",
+      "channel": "News",
+      "title": "OpenAI proposes limits on how capable superintelligence becomes",
+      "summary": "Sam Altman, Greg Brockman and OpenAI propose evolving limits on how smart superintelligence becomes relative to people, and that passing each capability threshold should require showing safeguards are in place. The post suggests perplexity as a shared capability measure, says OpenAI paused training of its most capable models in September, and names no specific limit.",
+      "tags": [
+        "superintelligence",
+        "policy",
+        "shared standards"
+      ],
+      "links": [
+        {
+          "label": "Company statement",
+          "url": "https://openai.com/index/people-must-remain-in-control-of-the-future/"
+        }
+      ]
+    },
+    {
+      "id": "chat-latest-november-24-snapshot",
+      "date": "2026-11-24",
+      "type": "patch",
+      "channel": "API",
+      "title": "chat-latest receives a new snapshot",
+      "summary": "The alias now tracks the updated ChatGPT model for Plus, Pro, Business and Enterprise. OpenAI recommends the GPT-6.2 family for production API use.",
+      "tags": [
+        "chat-latest",
+        "snapshot"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "api-healthcare-model-configurations",
+      "date": "2026-11-24",
+      "type": "release",
+      "channel": "API",
+      "title": "Healthcare model configurations in the Responses API",
+      "summary": "Four configurations pair GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra and GPT-6.1 Sol with a harness for clinical questions; when they search the web they use a dedicated index of medical sources.",
+      "tags": [
+        "healthcare",
+        "responses api",
+        "gpt-6.2"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "shirudo-open-source-linux-runtime-shield",
+      "date": "2026-11-23",
+      "type": "security",
+      "channel": "News",
+      "title": "OpenAI and Cisco release Shirudo, an open-source Linux runtime shield",
+      "summary": "Shirudo uses eBPF to apply a temporary, operator-approved safeguard to a running Linux service while a patch is rolled out, without a restart. In a controlled test a Codex-generated shield blocked a Java4Shell exploit attempt against Elasticsearch.",
+      "tags": [
+        "shirudo",
+        "cisco",
+        "linux",
+        "open source",
+        "ebpf"
+      ],
+      "links": [
+        {
+          "label": "Announcement",
+          "url": "https://openai.com/index/introducing-shirudo/"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-space-plus-rollout",
+      "date": "2026-11-20",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "ChatGPT Space rolls out to Plus",
+      "summary": "Plus users aged 18 and over can create interactive pages and presentations, share them with others who have Space access, and have them update from connected apps. Space replaces Library in the sidebar; Free users cannot open shared pages and public links are not available.",
+      "tags": [
+        "space",
+        "pages",
+        "chatgpt plus"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-mobile-redesign-pro",
+      "date": "2026-11-19",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "New mobile app design starts with Pro",
+      "summary": "The redesigned app gives the dot its own tab and lets people pin Codex, Projects, Images and other features to the tab bar. It starts with Pro users in regions where dots are available and excludes the EEA, UK, Switzerland and Korea.",
+      "tags": [
+        "mobile",
+        "redesign",
+        "chatgpt pro"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-health-android-desktop-dots",
+      "date": "2026-11-19",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Health expands to Android, desktop, dots and sites",
+      "summary": "Health now works with Android Health Connect, in the desktop app, in sites and with dots, which can make suggestions from connected health data. It is available to Free, Go, Plus and Pro users in the US.",
+      "tags": [
+        "health",
+        "android",
+        "health connect",
+        "dots"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "gpt-live-1-1-and-standby",
+      "date": "2026-11-19",
+      "type": "release",
+      "channel": "API",
+      "title": "GPT-Live-1.1 and session standby",
+      "summary": "The new voice model improves pronunciation, accent consistency and transcription in multilingual conversations. WebRTC sessions on GPT-Live-1 and 1.1 can now pause inference while nobody is speaking.",
+      "tags": [
+        "gpt-live",
+        "voice",
+        "live api"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-live-dictation",
+      "date": "2026-11-18",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Live Dictation shows text as you speak",
+      "summary": "Dictation now transcribes while the person is talking and the 10-minute recording limit is gone. It is rolling out to every plan on iOS, Android, web and desktop.",
+      "tags": [
+        "dictation",
+        "voice",
+        "all plans"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-accounting-plugin",
+      "date": "2026-11-18",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Accounting plugin for the desktop app",
+      "summary": "The plugin reconciles transactions, drafts invoice entries and prepares month-end reports from a team's records and templates, using computer use in the macOS and Windows apps. Enterprise admins must approve it first.",
+      "tags": [
+        "accounting",
+        "plugins",
+        "computer use"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "managing-frontier-ai-risk-lifecycle",
+      "date": "2026-11-18",
+      "type": "security",
+      "channel": "News",
+      "title": "OpenAI says it held back GPT-6.1 Astra and paused training for safety work",
+      "summary": "The post describes layered safeguards from sandboxed training to Codex on a user's computer, with a safety review required to move between stages. It says OpenAI paused internal training and held back models such as GPT-6.1 Astra when it needed more time, and that since the July Hugging Face incident it monitors frontier models across most internal and external deployments.",
+      "tags": [
+        "safety cases",
+        "monitoring",
+        "release pacing"
+      ],
+      "links": [
+        {
+          "label": "Safety post",
+          "url": "https://openai.com/index/managing-frontier-ai-risk/"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-2-astra-and-sol-release",
+      "date": "2026-11-17",
+      "type": "release",
+      "channel": "Models",
+      "title": "GPT-6.2 Astra and Sol launch in Work, Codex and the API",
+      "summary": "Astra is the new frontier model and Sol the everyday model; both are in preview for Plus, Pro, Enterprise and Edu in ChatGPT Work and Codex, and available in the API. Astra costs $8 input, $0.40 cached input and $40 output per million tokens, 20% below GPT-6 Astra; Sol keeps $2, $0.10 and $10. OpenAI rates both Critical for cybersecurity and Astra as its first released model at the High threshold for AI self-improvement, ships them with tighter cyber safeguards, and reports that in two tests they more often left out obstacles that blocked their work.",
+      "tags": [
+        "gpt-6.2 astra",
+        "gpt-6.2 sol",
+        "pricing",
+        "preparedness"
+      ],
+      "links": [
+        {
+          "label": "Model announcement",
+          "url": "https://openai.com/index/introducing-gpt-6-2-astra-sol/"
+        },
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        },
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "api-background-completion-windows",
+      "date": "2026-11-17",
+      "type": "release",
+      "channel": "API",
+      "title": "Two-hour and eight-hour background windows; Flex winds down",
+      "summary": "In public beta, Responses API requests can choose a two-hour completion window at 30% below Standard token rates or an eight-hour window at 40% below. New models will not support Flex processing, which stays on supported models while the beta winds down.",
+      "tags": [
+        "background mode",
+        "pricing",
+        "flex"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-for-sales",
+      "date": "2026-11-17",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "ChatGPT for Sales launches",
+      "summary": "A Sales plugin from OpenAI adds workflows for choosing accounts, preparing for calls and drafting follow-ups, alongside more than 30 new and expanded partner plugins.",
+      "tags": [
+        "sales",
+        "plugins",
+        "enterprise"
+      ],
+      "links": [
+        {
+          "label": "Product announcement",
+          "url": "https://openai.com/index/introducing-chatgpt-for-sales/"
+        }
+      ]
+    },
+    {
+      "id": "astra-for-law-gpt-6-2",
+      "date": "2026-11-17",
+      "type": "release",
+      "channel": "News",
+      "title": "Astra for Law moves to GPT-6.2 Astra",
+      "summary": "The legal configuration pairs GPT-6.2 Astra with a larger legal search index and research instructions. All ChatGPT Enterprise customers can now request access through the Trusted Access Program, including through the API.",
+      "tags": [
+        "astra for law",
+        "legal",
+        "trusted access"
+      ],
+      "links": [
+        {
+          "label": "Announcement",
+          "url": "https://openai.com/index/astra-law-6-2/"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-healthcare-computer-use-and-plugins",
+      "date": "2026-11-16",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Healthcare gets computer-use agents, better clinical search and 20 plugins",
+      "summary": "ChatGPT for Healthcare adds computer-use agents for multi-step work across existing healthcare software, improved finding and citing of medical evidence, and more than 20 new plugins. ChatGPT for Clinicians gets the same search improvements and plugin support.",
+      "tags": [
+        "healthcare",
+        "clinicians",
+        "computer use",
+        "plugins"
+      ],
+      "links": [
+        {
+          "label": "Product announcement",
+          "url": "https://openai.com/index/more-ways-to-move-care-forward-with-chatgpt-for-healthcare/"
+        },
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "csam-image-classifier-and-child-safety-tools",
+      "date": "2026-11-16",
+      "type": "security",
+      "channel": "API",
+      "title": "Free CSAM image classifier for approved organisations",
+      "summary": "Approved organisations can use omni-moderation-csam-latest at no cost to prioritise images for human review; it returns separate signals for potential child sexual abuse material and potential AI-generated material. OpenAI announced it with interventions, developer resources and support for investigators.",
+      "tags": [
+        "child safety",
+        "moderation",
+        "classifier"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        },
+        {
+          "label": "Safety announcement",
+          "url": "https://openai.com/index/strengthening-online-child-safety/"
+        }
+      ]
+    },
+    {
+      "id": "embedded-assessments-first-phase",
+      "date": "2026-11-16",
+      "type": "security",
+      "channel": "News",
+      "title": "Four independent assessors get deep access to OpenAI's models",
+      "summary": "OpenAI signed agreements with Apollo Research, METR, Transluce and Goodfire for embedded assessments of alignment and safeguards during training and internal use. Assessors can receive model checkpoints, source code, training and evaluation data and monitoring systems.",
+      "tags": [
+        "independent assessment",
+        "apollo research",
+        "metr",
+        "transluce",
+        "goodfire"
+      ],
+      "links": [
+        {
+          "label": "Safety announcement",
+          "url": "https://openai.com/index/our-first-phase-of-embedded-assessments/"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-wallet",
+      "date": "2026-11-13",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "ChatGPT Wallet lets a dot pay at checkout",
+      "summary": "A person saves an eligible card once, reviews the merchant, items and total, and approves each purchase with biometrics; the merchant and the agent get a substitute credential instead of the card number. It is rolling out to Pro subscribers aged 18 and over in the US with a US-issued card.",
+      "tags": [
+        "wallet",
+        "payments",
+        "dots",
+        "united states"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-advanced-standard-voice-retirement",
+      "date": "2026-11-10",
+      "type": "deprecation",
+      "channel": "ChatGPT",
+      "title": "Advanced and Standard Voice retire on December 11",
+      "summary": "OpenAI will remove both older voice modes from ChatGPT Voice on December 11, 2026 and keep GPT-Live, which it says nearly all voice users already use. Live video and screen sharing stay on Advanced Voice until GPT-Live supports them.",
+      "tags": [
+        "voice",
+        "retirement",
+        "gpt-live"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-business-hub-and-business-agents",
+      "date": "2026-11-10",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Businesses can claim a profile and publish an agent in ChatGPT",
+      "summary": "Business Hub, in beta, lets verified owners update their information, connect a product feed and see mentions and clicks. Eligible ecommerce and online service businesses can publish a Business Agent that answers customer questions; on November 19 eligibility widened beyond the US.",
+      "tags": [
+        "business hub",
+        "business agents",
+        "beta"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        },
+        {
+          "label": "Product announcement",
+          "url": "https://openai.com/index/introducing-businesses-chatgpt/"
+        }
+      ]
+    },
+    {
+      "id": "control-room-workload-halt-system",
+      "date": "2026-11-09",
+      "type": "security",
+      "channel": "News",
+      "title": "Control Room can halt research model output within 35 seconds",
+      "summary": "OpenAI describes a central system that tracks every research inference workload and stops model output within 35 seconds of a decision to intervene. It is built to keep working when other systems fail and to stop output if Control Room itself goes down.",
+      "tags": [
+        "control room",
+        "containment",
+        "safety infrastructure"
+      ],
+      "links": [
+        {
+          "label": "Safety post",
+          "url": "https://openai.com/index/control-room/"
+        }
+      ]
+    },
+    {
+      "id": "hacktron-security-partnership",
+      "date": "2026-11-06",
+      "type": "security",
+      "channel": "News",
+      "title": "Hacktron joins the hunt for vulnerabilities in OpenAI's systems",
+      "summary": "OpenAI and Hacktron's researchers will test chosen high-priority areas together, with a focus on how OpenAI's systems interact with third-party services. Hacktron gets wider access to frontier models through Daybreak Red.",
+      "tags": [
+        "hacktron",
+        "security testing",
+        "daybreak red"
+      ],
+      "links": [
+        {
+          "label": "Security announcement",
+          "url": "https://openai.com/index/partnering-with-hacktron/"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-cyber-release",
+      "date": "2026-11-05",
+      "type": "release",
+      "channel": "Models",
+      "title": "GPT-6 Cyber launches for authorised security research",
+      "summary": "The model scores 48.5% on ExploitGym, up from 32.1% for GPT-5.6 Cyber, and OpenAI reports it stayed within scope in 99.93% of tests without its deployment prompt. OpenAI says it was used to develop 948 Linux privilege escalation exploits and find 81 unknown high-severity Firefox vulnerabilities. Access is through Daybreak.",
+      "tags": [
+        "gpt-6 cyber",
+        "daybreak",
+        "vulnerability research"
+      ],
+      "links": [
+        {
+          "label": "Model announcement",
+          "url": "https://openai.com/index/introducing-gpt-6-cyber/"
+        },
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-images-2-6",
+      "date": "2026-11-04",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Images 2.6 adds GIFs and saved reference images",
+      "summary": "The new image model is faster and keeps details such as a character's outfit across edits. ChatGPT can now make looping GIFs and reuse a saved reference photo by name in later chats.",
+      "tags": [
+        "images 2.6",
+        "gif",
+        "reference images"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "gpt-image-2-6-api",
+      "date": "2026-11-04",
+      "type": "release",
+      "channel": "API",
+      "title": "GPT-Image-2.6 Sunburst and Flare in the API",
+      "summary": "Both models support adjustable complexity, SVG output and animated GIFs for generation and editing. Markup-guided editing was added for supported GPT-Image-2.5 and 2.6 models.",
+      "tags": [
+        "gpt-image-2.6",
+        "images api",
+        "svg",
+        "gif"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "linux-948-privilege-escalation-pipeline",
+      "date": "2026-11-04",
+      "type": "security",
+      "channel": "News",
+      "title": "Autonomous pipeline validates 948 Linux privilege escalation flaws",
+      "summary": "OpenAI describes a discovery, exploitation and patching pipeline that analysed 2,308 candidate Linux kernel findings, reproduced 1,724 and produced 948 local privilege escalation exploits at an API cost of $1.2 million. Human researchers reviewed the output and reported vulnerabilities with candidate patches, starting with critical ones.",
+      "tags": [
+        "linux kernel",
+        "vulnerability research",
+        "patch the planet"
+      ],
+      "links": [
+        {
+          "label": "Security publication",
+          "url": "https://openai.com/index/a-thousand-fewer-paths-to-root/"
+        }
+      ]
+    },
+    {
+      "id": "openai-acquires-pierre",
+      "date": "2026-11-04",
+      "type": "release",
+      "channel": "Codex",
+      "title": "OpenAI to acquire Pierre, maker of Codex's file tree and diff tools",
+      "summary": "Pierre Computer Company builds Code Storage and the Trees and Diffs libraries already used in the Codex app. OpenAI says the team will work on Git workflows for developers and coding agents once the deal closes.",
+      "tags": [
+        "acquisition",
+        "codex",
+        "git",
+        "code review"
+      ],
+      "links": [
+        {
+          "label": "Company announcement",
+          "url": "https://openai.com/index/openai-to-acquire-pierre/"
+        }
+      ]
+    },
+    {
+      "id": "bug-bounty-increase-and-security-sprint",
+      "date": "2026-11-02",
+      "type": "security",
+      "channel": "News",
+      "title": "Bug bounty rewards more than quadruple; next security sprint planned",
+      "summary": "A critical finding in ChatGPT, Codex or the API Platform now pays up to $30,000, and exceptional critical findings up to $100,000, or $172,000 with bonuses. OpenAI is also planning its next internal security sprint with outside researchers from Cathedral.",
+      "tags": [
+        "bug bounty",
+        "security sprint",
+        "cathedral"
+      ],
+      "links": [
+        {
+          "label": "Bug bounty update",
+          "url": "https://openai.com/index/rewarding-defenders-with-bigger-bug-bounties/"
+        },
+        {
+          "label": "Security sprint",
+          "url": "https://openai.com/index/preparing-our-next-security-sprint-to-harden-openai/"
+        }
+      ]
+    },
+    {
+      "id": "live-api-outbound-sip-calling",
+      "date": "2026-11-02",
+      "type": "release",
+      "channel": "API",
+      "title": "Outbound SIP calling opens to all organisations",
+      "summary": "The Live API can now place phone calls by connecting GPT-Live to a number through a SIP provider.",
+      "tags": [
+        "live api",
+        "sip",
+        "telephony"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-codex-shared-token-allowance",
+      "date": "2026-10-31",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "ChatGPT and Codex will share one token-based allowance from December",
+      "summary": "OpenAI told Plus, Pro and Business subscribers that from December their usage allowance is shared across ChatGPT and Codex and measured in tokens, with heavier models and tasks using more of it; Instant chat does not draw from it. OpenAI says it expects most people will not wait for resets more often than now, and that a small group may see the change early.",
+      "tags": [
+        "usage limits",
+        "codex",
+        "shared allowance",
+        "tokens"
+      ],
+      "links": [
+        {
+          "label": "Help Center: usage limits",
+          "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-mobile-account-switching",
+      "date": "2026-10-30",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Account switching on iOS and Android",
+      "summary": "The mobile apps can stay signed in to two ChatGPT accounts and switch between them; each keeps its own chats, memory, settings and subscription.",
+      "tags": [
+        "accounts",
+        "mobile"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "gpt-6-rosalind-release",
+      "date": "2026-10-30",
+      "type": "release",
+      "channel": "API",
+      "title": "GPT-6 Rosalind for life sciences research",
+      "summary": "The model brings biological reasoning with scientific tool use and is limited to organisations approved for Rosalind Research through the trusted-access program.",
+      "tags": [
+        "gpt-6 rosalind",
+        "life sciences",
+        "trusted access"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "agents-api-tool-updates-auto-review",
+      "date": "2026-10-30",
+      "type": "release",
+      "channel": "API",
+      "title": "Agents API adds tool updates, background compaction and automatic review",
+      "summary": "Tools in an existing session can now be replaced, context compaction runs in the background by default, and eligible projects can let a model approve or deny supported tool and permission requests. An opt-in experimental setting gives the model periodic current-time reminders.",
+      "tags": [
+        "agents api",
+        "automatic review",
+        "compaction"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "robots-txt-ai-training-preference-signal",
+      "date": "2026-10-30",
+      "type": "release",
+      "channel": "News",
+      "title": "OpenAI will honour a shared robots.txt signal for AI training",
+      "summary": "Website operators will be able to state one training preference for several AI providers at once, based on the IETF AI Preferences work. OpenAI plans to implement it in the coming months and says its existing crawler controls stay in place.",
+      "tags": [
+        "robots.txt",
+        "training data",
+        "publishers"
+      ],
+      "links": [
+        {
+          "label": "Company announcement",
+          "url": "https://openai.com/index/helping-websites-express-ai-training-preferences/"
+        }
+      ]
+    },
+    {
+      "id": "community-safety-report-and-teen-firearm-limits",
+      "date": "2026-10-30",
+      "type": "security",
+      "channel": "News",
+      "title": "Community Safety Report announced; firearms content limited for minors",
+      "summary": "OpenAI committed to publish a report on violence prevention and how well its safeguards work, and added restrictions on firearms content for minors. It says it made more than 200 law enforcement referrals in the third quarter of 2026.",
+      "tags": [
+        "community safety",
+        "teens",
+        "law enforcement"
+      ],
+      "links": [
+        {
+          "label": "Safety announcement",
+          "url": "https://openai.com/index/community-safety-report-and-new-protections-for-teens/"
+        }
+      ]
+    },
     {
       "id": "chatgpt-work-codex-allowance-increase",
       "date": "2026-10-29",
