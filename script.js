@@ -24,17 +24,21 @@ const mqFine = window.matchMedia('(hover: hover) and (pointer: fine)');
 // capped at WARM_CAP_MS, so the wipe reveals the finished theme.
 // ══════════════════════════════════════════════════════════════════════════════
 const themeWarm = (function () {
-  const RETRO_CSS = ['archive/styles-retro.css?v=2026-12-04b', 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'];
+  // Site files resolve against this script's own folder (the site root), not the page: on a sub-page such as
+  // /reads/ the bare 'assets/…' paths 404'd and retro's sheet never loaded (2026-12-05).
+  const SITE = new URL('.', (document.currentScript && document.currentScript.src) || location.href);
+  const at = p => new URL(p, SITE).href;
+  const RETRO_CSS = [at('archive/styles-retro.css?v=2026-12-04b'), 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'];
   const SERIF = ['500 1em Cinzel', '600 1em Cinzel', '700 1em Cinzel', '500 1em "Cormorant Garamond"', '600 1em "Cormorant Garamond"'];
   const FILES = {
-    basalt: { img: ['assets/hero-ankh-beige.webp', 'assets/glyph-ink-basalt.webp'], font: SERIF },
-    parchment: { img: ['assets/hero-ankh-ink.webp', 'assets/glyph-ink-parchment.webp'], font: SERIF },
+    basalt: { img: [at('assets/hero-ankh-beige.webp'), at('assets/glyph-ink-basalt.webp')], font: SERIF },
+    parchment: { img: [at('assets/hero-ankh-ink.webp'), at('assets/glyph-ink-parchment.webp')], font: SERIF },
     retro: { css: RETRO_CSS, font: ['1em "Press Start 2P"'] },
   };
   const done = {};
 
   function loadCss(href) {
-    const have = [...document.querySelectorAll('link[rel="stylesheet"]')].find(l => l.getAttribute('href') === href);
+    const have = [...document.querySelectorAll('link[rel="stylesheet"]')].find(l => l.href === href);
     if (have && have.sheet) return Promise.resolve();
     const link = have || Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
     const p = new Promise(res => { link.addEventListener('load', res, { once: true }); link.addEventListener('error', res, { once: true }); });

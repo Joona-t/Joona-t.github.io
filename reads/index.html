@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>(()=>{const c=document.documentElement.classList;let t;try{t=localStorage.getItem('lovespark-theme');}catch(_){}if(t==='basalt'||t==='parchment'||t==='retro')c.add('theme-'+t);else c.add('theme-kr','theme-'+(/^kr-(seoul|gingham|neon)$/.test(t)?t:'kr-holo'));})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Joona's reading shelf — Sparky Reads — LoveSpark</title>
+  <meta name="description" content="What Joona is reading, has read and wants to read, kept in Sparky Reads, LoveSpark's private reading tracker.">
+  <meta property="og:title" content="Joona's reading shelf">
+  <meta property="og:description" content="Currently reading, finished, and next up, from Sparky Reads.">
+  <meta property="og:image" content="../og.png">
+  <link rel="icon" href="../images/sparky-avatar.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Pacifico&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="../styles.css?v=2026-12-04-themes2">
+  <script>if(document.documentElement.classList.contains('theme-retro'))document.write('<link rel="stylesheet" href="../archive/styles-retro.css?v=2026-12-04b"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">');</script>
+  <style>
+    /* Page-local layout only; colours come from the site theme through the card and ink tokens. */
+    .shelf { max-width: 1060px; margin: 0 auto; padding: 0 16px 48px; display: grid; gap: 24px; }
+    .shelf-lede { text-align: center; max-width: 640px; margin: 0 auto; color: var(--ink); }
+    .shelf-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .shelf-tabs button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid currentColor; background: transparent; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+    /* Pressed keeps the ink text (its contrast is the theme's own) and adds a tint, a thicker ring and a mark. */
+    .shelf-tabs button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 16%, transparent); box-shadow: inset 0 0 0 2px currentColor; }
+    .shelf-tabs button[aria-pressed="true"]::before { content: "✓ "; }
+    .shelf-tabs button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .shelf-group { display: grid; gap: 12px; }
+    .shelf-group[hidden] { display: none; }
+    .shelf-group h2 { margin: 0; text-align: center; font-size: 1.25rem; color: var(--ink); }
+    .shelf-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+    .book.win98-card { max-width: none; margin: 0; display: flex; flex-direction: column; min-width: 0; }
+    .book .card-body { padding: 10px; display: grid; gap: 6px; align-content: start; }
+    .book-cover { aspect-ratio: 2 / 3; width: 100%; border-radius: 6px; overflow: hidden; display: grid; place-items: center; background: rgba(127,127,127,.18); }
+    .book-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .book-cover .ph { padding: 10px; text-align: center; font-weight: 700; font-size: .9rem; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+    .book-title { margin: 0; font-size: .95rem; line-height: 1.3; font-weight: 700; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .book-meta { margin: 0; font-size: .82rem; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+    .book-bar { height: 8px; border-radius: 4px; background: rgba(127,127,127,.25); overflow: hidden; }
+    .book-bar span { display: block; height: 100%; background: currentColor; }
+    .shelf-note { text-align: center; font-size: .85rem; color: var(--ink); max-width: 640px; margin: 0 auto; }
+    .section-header .section-title { min-width: 0; text-align: center; }
+    /* The scroll: a Glyph Grid Studio render (glyph-art-pieces/scroll-parchment) of pale ink on a 0.87-luminance ground.
+       Each filter keeps alpha = 6 x (0.865 - luminance) x source alpha (the home page's maths, gated by alpha and clipped to
+       the element: without that the filter's 10% margin of transparent black came out as a solid frame), so the ground goes
+       transparent and the ink takes one colour per theme. */
+    .reads-hero { display: grid; justify-items: center; gap: 4px; padding: 8px 16px 0; }
+    .reads-mark { display: block; width: min(280px, 62vw); height: auto; aspect-ratio: 640 / 602; filter: url(#reads-mark-teal); opacity: .82; }
+    html.theme-kr.theme-kr-gingham .reads-mark { filter: url(#reads-mark-berry); opacity: .92; }
+    html.theme-kr.theme-kr-neon .reads-mark { filter: url(#reads-mark-neon); opacity: .9; }
+    html.theme-basalt .reads-mark { filter: url(#reads-mark-beige); opacity: .9; }
+    html.theme-parchment .reads-mark { filter: url(#reads-mark-ink); opacity: .85; }
+    /* The title is set in the ankh's serif in every theme, never the cursive display face (Joona, 2026-12-05). */
+    .reads-title.section-title { font-family: "Cinzel", Georgia, "Times New Roman", serif; font-style: normal; font-weight: 600; letter-spacing: .06em; margin: 0; text-align: center; }
+    @media (prefers-reduced-motion: reduce) { .reads-mark { animation: none; } }
+    @media (max-width: 420px) {
+      .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .section-header { gap: 8px; padding: 0 12px; }
+      .section-header .section-title { font-size: clamp(1.5rem, 8.5vw, 2.2rem); }
+    }
+  </style>
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="site-bar-sentinel" aria-hidden="true"></div>
+
+  <header class="site-bar">
+    <div class="site-bar-inner">
+      <a class="site-brand" href="../">
+        <img class="site-brand-mark" src="../images/sparky-avatar.png" width="32" height="32" alt="">
+        <span class="site-brand-name">LoveSpark</span>
+      </a>
+      <nav class="site-nav" aria-label="Sections">
+        <ul class="site-nav-list">
+          <li><a class="site-nav-link" href="../#tools">Suite</a></li>
+          <li><a class="site-nav-link" href="../#mission">Mission</a></li>
+        </ul>
+      </nav>
+      <div class="theme-switcher">
+        <button class="theme-pill theme-quick" type="button" data-theme="basalt" aria-pressed="false">basalt</button>
+        <span class="theme-quick-sep" aria-hidden="true">/</span>
+        <button class="theme-pill theme-quick" type="button" data-theme="parchment" aria-pressed="false">cream</button>
+        <button class="theme-pill is-active theme-toggle" id="theme-toggle" type="button"
+                aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu" aria-label="Site theme: Holo Mochi">
+          <span class="theme-swatch theme-swatch--kr-holo" aria-hidden="true"></span>
+          <span class="theme-toggle-name">holo mochi</span>
+          <span class="theme-toggle-short" aria-hidden="true">holo</span>
+          <span class="theme-toggle-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="theme-menu" id="theme-menu" role="menu" aria-label="Site theme" hidden>
+          <p class="theme-menu-label" role="presentation">Korean <span lang="ko">한국</span></p>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="kr-seoul"><span class="theme-swatch theme-swatch--kr-seoul" aria-hidden="true"></span>seoul y2k<span class="ko" lang="ko">서울</span></button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="kr-gingham"><span class="theme-swatch theme-swatch--kr-gingham" aria-hidden="true"></span>gingham sticker<span class="ko" lang="ko">깅엄</span></button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="true" data-theme="kr-holo"><span class="theme-swatch theme-swatch--kr-holo" aria-hidden="true"></span>holo mochi<span class="ko" lang="ko">모찌</span></button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="kr-neon"><span class="theme-swatch theme-swatch--kr-neon" aria-hidden="true"></span>neon usagi<span class="ko" lang="ko">네온</span></button>
+          <hr class="theme-menu-sep" role="presentation">
+          <p class="theme-menu-label" role="presentation">Classic</p>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="basalt"><span class="theme-swatch theme-swatch--basalt" aria-hidden="true"></span>basalt</button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="parchment"><span class="theme-swatch theme-swatch--parchment" aria-hidden="true"></span>cream</button>
+          <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme="retro"><span class="theme-swatch theme-swatch--retro" aria-hidden="true"></span>retro<span class="ko">archive</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <canvas id="glyphField" aria-hidden="true"></canvas>
+  <svg class="mark-filters" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="reads-mark-teal" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.059  0 0 0 0 0.710  0 0 0 0 0.647  -1.2756 -4.2912 -0.4332 5.1900 0"/></filter><filter id="reads-mark-berry" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.639  0 0 0 0 0.063  0 0 0 0 0.290  -1.2756 -4.2912 -0.4332 5.1900 0"/></filter><filter id="reads-mark-neon" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.243  0 0 0 0 0.941  0 0 0 0 0.863  -1.2756 -4.2912 -0.4332 5.1900 0"/></filter><filter id="reads-mark-beige" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.902  0 0 0 0 0.839  0 0 0 0 0.678  -1.2756 -4.2912 -0.4332 5.1900 0"/></filter><filter id="reads-mark-ink" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.137  0 0 0 0 0.133  0 0 0 0 0.125  -1.2756 -4.2912 -0.4332 5.1900 0"/></filter></defs></svg>
+
+  <main id="main">
+  <section class="tools-section" aria-labelledby="page-title">
+    <div class="reads-hero">
+      <video class="reads-mark" src="reads-scroll.mp4" poster="reads-scroll.webp" width="640" height="602"
+             autoplay loop muted playsinline preload="metadata" aria-hidden="true"></video>
+      <div class="section-header">
+        <span class="section-deco" aria-hidden="true">✦</span>
+        <h1 class="section-title reads-title" id="page-title">Sparky Reads</h1>
+        <span class="section-deco" aria-hidden="true">✦</span>
+      </div>
+    </div>
+
+    <div class="shelf">
+      <p class="card-desc shelf-lede">My reading shelf: what I'm reading now, what I've finished and what's next. I keep it in <strong>Sparky Reads</strong>, the private reading tracker in the LoveSpark suite. This page is a read-only copy; my notes and quotes stay on my own machine.</p>
+
+      <div class="shelf-tabs" role="group" aria-label="Show shelf">
+        <button type="button" data-show="all" aria-pressed="true">All <span data-count="all"></span></button>
+        <button type="button" data-show="reading" aria-pressed="false">Reading <span data-count="reading"></span></button>
+        <button type="button" data-show="want" aria-pressed="false">Up next <span data-count="want"></span></button>
+        <button type="button" data-show="finished" aria-pressed="false">Finished <span data-count="finished"></span></button>
+      </div>
+
+      <section class="shelf-group" data-group="reading" aria-labelledby="h-reading"><h2 id="h-reading">Currently reading</h2><ul class="shelf-grid"></ul></section>
+      <section class="shelf-group" data-group="want" aria-labelledby="h-want"><h2 id="h-want">Up next</h2><ul class="shelf-grid"></ul></section>
+      <section class="shelf-group" data-group="finished" aria-labelledby="h-finished"><h2 id="h-finished">Finished</h2><ul class="shelf-grid"></ul></section>
+      <section class="shelf-group" data-group="dnf" aria-labelledby="h-dnf"><h2 id="h-dnf">Set aside</h2><ul class="shelf-grid"></ul></section>
+
+      <p class="shelf-note" id="shelf-status" role="status">Loading the shelf…</p>
+    </div>
+  </section>
+  </main>
+
+  <footer class="site-footer">
+    <img class="footer-sparky" src="../images/sparky-avatar.png" width="48" height="48"
+         alt="Sparky, the LoveSpark mascot, giving a thumbs up">
+    <nav class="hero-socials footer-socials" aria-label="Elsewhere">
+      <a href="../" class="hero-social-link">Back to LoveSpark</a>
+      <span class="footer-sep" aria-hidden="true">✦</span>
+      <a href="https://github.com/Joona-t" target="_blank" rel="noopener" class="hero-social-link">GitHub</a>
+    </nav>
+    <p class="footer-copy">© LoveSpark. Built with intent.</p>
+  </footer>
+
+  <script src="../script.js?v=2026-12-05-reads"></script>
+  <script src="../assets/glyph-field.js" defer></script>
+  <script src="shelf.js?v=2026-12-05"></script>
+</body>
+</html>
