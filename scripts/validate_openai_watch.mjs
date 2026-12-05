@@ -1,15 +1,20 @@
 // Validates the OpenAI Watch tracker (openai-watch/). Run from the repo root:
-//   node scripts/validate_openai_watch.mjs [path-to-openai-watch]
-// Fails on: schema or ordering errors, unapproved source hosts, missing local assets,
+//   node scripts/validate_openai_watch.mjs [path-to-openai-watch] [--stamp]
+// --stamp writes each script and stylesheet's cache key (?v=) into index.html, then validates.
+// Fails on: schema or ordering errors, unapproved source hosts, missing local assets, a cache key
+// that does not match its file,
 // a missing page element, and any cadence claim ("daily", "08:00", ...) in the page,
 // because the page must show the date of the last check and nothing it cannot back.
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(process.argv[2] || path.join(scriptDir, "..", "openai-watch"));
+const stamp = process.argv.includes("--stamp");
+const rootArgument = process.argv.slice(2).find((argument) => !argument.startsWith("--"));
+const root = path.resolve(rootArgument || path.join(scriptDir, "..", "openai-watch"));
 const updatesPath = path.join(root, "src", "updates.js");
 const htmlPath = path.join(root, "index.html");
 const errors = [];
@@ -26,7 +31,8 @@ const officialHosts = new Set([
   "help.openai.com",
   "developers.openai.com",
   "status.openai.com",
-  "chatgpt.com"
+  "chatgpt.com",
+  "learn.chatgpt.com"
 ]);
 // Community reports may cite public discussion and press. Add a host here only
 // after reading the page it points to.
@@ -144,7 +150,7 @@ for (const [index, row] of (comparison?.rows || []).entries()) {
 // A comparison compiled by one of the two sides must show the rows it loses.
 assert(leads.has("anthropic") && leads.has("openai"), "comparison must include rows led by each company");
 
-const html = fs.readFileSync(htmlPath, "utf8");
+let html = fs.readFileSync(htmlPath, "utf8");
 const localReferences = [...html.matchAll(/(?:href|src)="([^"#][^"]*)"/g)]
   .map((match) => match[1])
   .filter((reference) => !reference.startsWith("https://") && !reference.startsWith("/"));
@@ -153,6 +159,27 @@ for (const reference of localReferences) {
   const cleanReference = reference.split("?")[0];
   assert(fs.existsSync(path.join(root, cleanReference)), `Missing local asset: ${cleanReference}`);
 }
+
+// The CDN keeps scripts and stylesheets for 4 hours per URL (cache-control: max-age=14400, read
+// 2026-12-06), so a changed file behind an unchanged ?v= key stays invisible to visitors. On
+// 2026-12-06 a second publish in one day kept the date key and its new entry did not show.
+// The key is therefore the file's content hash.
+const cacheKey = (file) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex").slice(0, 10);
+let stamped = 0;
+for (const reference of localReferences) {
+  const [cleanReference, query = ""] = reference.split("?");
+  const file = path.join(root, cleanReference);
+  if (!/\.(js|css)$/.test(cleanReference) || !fs.existsSync(file)) continue;
+  const wanted = `v=${cacheKey(file)}`;
+  if (query === wanted) continue;
+  if (stamp) {
+    html = html.replace(`"${reference}"`, `"${cleanReference}?${wanted}"`);
+    stamped += 1;
+  } else {
+    assert(false, `${cleanReference} has cache key "?${query}" but its content needs "?${wanted}": run with --stamp`);
+  }
+}
+if (stamped > 0) fs.writeFileSync(htmlPath, html);
 
 for (const requiredId of [
   "heroTitle",
