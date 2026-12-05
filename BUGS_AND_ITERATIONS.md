@@ -1,5 +1,39 @@
 # Bugs & Iterations
 
+## 2026-12-06: BUG: OpenAI Watch missed five official pages, and a second publish in one day did not reach visitors
+Found while checking the Mac mini's first run of the daily job (Joona: "Set it up so the Mac Mini does the drop. I
+always had it at around 9 a.m. Helsinki time").
+- **Missed sources.** The run found a retirement notice (GPT-5.6 Sol and Terra, 23 December) on OpenAI's model
+  release notes, a page the source list did not have. Root cause: the takeover kept Codex's four sources without
+  asking which other OpenAI pages carry dated updates. A sweep found four more: API deprecations, the ChatGPT and
+  Codex changelog, and the Enterprise and Edu and Business release notes. The tracker had no entry for 9 of the 10
+  notice dates on the deprecations page (only 26 August was carried, from the API changelog), including the GPT-5
+  family and o3 shutdown on 11 December.
+  Fix: 13 entries added (252 total): 9 API retirements dated by their notice date, Codex removing GPT-5.6 Sol and
+  Terra from its picker, and 3 admin changes (sign-in frequency, SSO exemptions, email changes). All 27 table rows
+  used were checked by script against the fetched page (24 matched the pattern, 3 read in the printed row);
+  12 quotations from the other pages matched. The procedure now lists nine pages and says to add any new one.
+  Not covered: routine Codex CLI and app version notes are left out on purpose; entries before 2026-10-30 from the
+  Enterprise and Business notes were not back-filled.
+- **Stale data behind an unchanged key.** The mini's commit 3251072 changed `updates.js` on a day whose date was
+  already the `?v=` key. The CDN keeps scripts for 4 hours per URL (`cache-control: max-age=14400`, `cf-cache-status:
+  HIT`, read 2026-12-06), so the page kept serving the old file while a fetch with any other query string showed
+  the new one. The run reported "the change is live" from such a fetch.
+  Fix, at the source: the key is now the file's content hash. `node scripts/validate_openai_watch.mjs --stamp`
+  writes it, and the validator fails when key and file differ. Proven on a replay of the defect (data edited, key
+  left): `src/updates.js has cache key "?v=e006a382a8" but its content needs "?v=765f5b69ed"`. The procedure's
+  confirm step now reads the key from the served page and fetches that URL.
+- **The daily order read as unfinished work.** The order quoted Joona's request to set up the schedule, so the first
+  run ended by asking whether to set it up. The order on the mini now states that the schedule exists and that a run
+  ends with its report and changes no schedule; the procedure says the same.
+- **A run that starts and dies was silent.** The launcher only logged a thread that failed to start. The mini now
+  has a second job at 09:40 that reads `verifiedAt` from the site and writes FAILED to the supervisor's events log
+  when it is not today's date (both branches tested there).
+- Checks: validator `252 signals, 12 community reports, 11 comparison rows, 5 local assets`; layout and site
+  verification results are in the pull request.
+- RSI: one missed-source sweep and one cache defect, about 40 minutes -> top loss was trusting an inherited source
+  list and a date-based key -> fixed with a nine-page list and a hash key the validator enforces.
+
 ## 2026-12-06: ITER: OpenAI Watch taken over from Codex, with community criticism and a Claude comparison
 Joona: "take over this job ... I want openai updates and the negative sentiment from the community", then "we should
 also note that Claude and anthropic have better models & usage". The tracker had not been checked since 2026-10-30
