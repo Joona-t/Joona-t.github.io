@@ -1058,3 +1058,6 @@ RSI: about 30 min, of which about 20 were the two full layout runs -> top loss: 
   (two rules) and removed its preload. The request was about the font; the tagline was a separate, intentional choice.
 - Fix: both tagline rules and the preload restored exactly as before (d5d2274). Checked: tagline computes OpenDyslexic.
 - Prevention: a style change touches only the selectors the request names; everything else goes to Joona as a question.
+- Follow-up (same day): the restore did not bump the stylesheet version tag, so browsers (max-age 14400) kept
+  serving the Atkinson tagline; Joona still saw the wrong look. Tag bumped (four link lines, nothing else).
+  Checked: tagline pixel-identical to d5d2274 in all six themes.
