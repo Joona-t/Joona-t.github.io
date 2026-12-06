@@ -1,6 +1,6 @@
 // Validates the OpenAI Watch tracker (openai-watch/). Run from the repo root:
 //   node scripts/validate_openai_watch.mjs [path-to-openai-watch] [--stamp]
-// --stamp writes each script and stylesheet's cache key (?v=) into index.html, then validates.
+// --stamp writes each script, stylesheet and SVG's cache key (?v=) into index.html, then validates.
 // Fails on: schema or ordering errors, unapproved source hosts, missing local assets, a cache key
 // that does not match its file,
 // a missing page element, and any cadence claim ("daily", "08:00", ...) in the page,
@@ -151,7 +151,7 @@ for (const [index, row] of (comparison?.rows || []).entries()) {
 assert(leads.has("anthropic") && leads.has("openai"), "comparison must include rows led by each company");
 
 let html = fs.readFileSync(htmlPath, "utf8");
-const localReferences = [...html.matchAll(/(?:href|src)="([^"#][^"]*)"/g)]
+const localReferences = [...html.matchAll(/(?:href|src|srcset)="([^"#][^"]*)"/g)]
   .map((match) => match[1])
   .filter((reference) => !reference.startsWith("https://") && !reference.startsWith("/"));
 
@@ -169,11 +169,11 @@ let stamped = 0;
 for (const reference of localReferences) {
   const [cleanReference, query = ""] = reference.split("?");
   const file = path.join(root, cleanReference);
-  if (!/\.(js|css)$/.test(cleanReference) || !fs.existsSync(file)) continue;
+  if (!/\.(js|css|svg)$/.test(cleanReference) || !fs.existsSync(file)) continue;
   const wanted = `v=${cacheKey(file)}`;
   if (query === wanted) continue;
   if (stamp) {
-    html = html.replace(`"${reference}"`, `"${cleanReference}?${wanted}"`);
+    html = html.replaceAll(`"${reference}"`, `"${cleanReference}?${wanted}"`);
     stamped += 1;
   } else {
     assert(false, `${cleanReference} has cache key "?${query}" but its content needs "?${wanted}": run with --stamp`);
