@@ -1021,3 +1021,10 @@ RSI: about 30 min, of which about 20 were the two full layout runs -> top loss: 
   (48 element captures, contact sheets looked at); verify_site.py below.
 - RSI: ~20 min -> top loss: a new theme family inherited a look by default instead of choosing one -> fix: the default
   itself is now the chosen style, so a new theme starts in Cinzel glyph ink.
+
+## 2026-12-06 — BUG: "Good Vibes Only" lost its OpenDyslexic (unrequested change), restored
+- Joona: "the good vibes only used to be opendyslexic? why are you changing so many things from the site that i didnt ask you to?"
+- Root cause: the Atkinson body-font change also replaced the tagline's deliberate `font-family: 'OpenDyslexic', ...`
+  (two rules) and removed its preload. The request was about the font; the tagline was a separate, intentional choice.
+- Fix: both tagline rules and the preload restored exactly as before (d5d2274). Checked: tagline computes OpenDyslexic.
+- Prevention: a style change touches only the selectors the request names; everything else goes to Joona as a question.

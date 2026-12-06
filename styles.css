@@ -370,7 +370,7 @@ html:not(.theme-retro) #cursor-sparks { display: none; }
 .hero-mark--basalt, .hero-mark--parchment { display: none; }
 
 .tagline {
-  font-family: var(--font-body);
+  font-family: 'OpenDyslexic', var(--font-body);
   font-size: var(--fs-lg);
   font-weight: 500;
   color: var(--ink);
@@ -1746,7 +1746,7 @@ html.theme-basalt .logo-text {
 /* ── TAGLINES ──────────────────────────────────────────────────────────────── */
 html.theme-basalt .tagline {
   color: var(--bs-text);
-  font-family: var(--font-body);
+  font-family: 'OpenDyslexic', var(--font-body);
 }
 html.theme-basalt .sub-tagline {
   color: var(--bs-ember);
