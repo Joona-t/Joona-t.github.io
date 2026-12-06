@@ -1,5 +1,23 @@
 # Bugs & Iterations
 
+## 2026-12-06: ITER: OpenAI Watch eye blinks at the end of each cycle
+Joona: "At the end of the current animation, I want it to be able to blend. blink not blend".
+- The eye blinks once at the end of its 20 second cycle, after the iris has come back to the middle: it closes in
+  0.16 s and opens in 0.34 s, then the cycle repeats. The upper lid, its lashes and the clip of the opening morph
+  onto the lower lid and back (SMIL `<animate>` in `scripts/make_openai_watch_eye.py`; CSS cannot morph a path in
+  every browser). The open and shut lashes come from the same random draws, so each lash folds into its own place.
+- First render: the shut eye showed a bare red almond, which read as a hole. Six engraved lid-skin lines now fan
+  down with the lid. They are drawn only during the blink, because at the corners the lid's ink is a hairline and
+  the folded lines peeked out (82 pixels changed in the resting eye; after the fix, 0 over 40/255).
+- Reduced motion: `eye-still.svg` has every `<animate>` and `<set>` stripped, so it never blinks.
+- Check: `scripts/check_openai_watch_hero.py` now watches the pupil in real time from 18.5 to 21 s after load and
+  fails if it never closes. On the eye from main: lowest pupil ink 1.00, FAIL. On this eye: 0.00, pass. Run time
+  about 45 s.
+- Other checks: hero check 14 combinations plus motion, 0 problems; layout check 14 combinations, 0 problems;
+  validator passed. Not tested in Safari or Firefox.
+- RSI: two render rounds -> top loss was the empty shut eye, caught by looking at frames before shipping -> no new
+  fix needed: frame strips at fixed times are now part of how the eye is checked.
+
 ## 2026-12-06: ITER: Seoul Y2K is the default theme for first-time visitors
 Joona: "Have Sol Y2K be the default theme for someone that's never opened up lovespark.love". The first-paint boot
 script (home and /reads/), script.js `DEFAULT` and the switcher's initial markup now start on Seoul Y2K instead of
