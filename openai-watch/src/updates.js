@@ -7,7 +7,7 @@ window.OPENAI_WATCH = {
     status: "https://status.openai.com/"
   },
   statusSnapshot: {
-    "label": "Two incidents being monitored",
+    "label": "One incident being monitored",
     "source": "https://status.openai.com/",
     "window": "As of the last check",
     "uptime": [
@@ -17,7 +17,7 @@ window.OPENAI_WATCH = {
       },
       {
         "name": "ChatGPT",
-        "value": "Monitoring: conversation errors"
+        "value": "Operational"
       },
       {
         "name": "Codex",
@@ -219,8 +219,8 @@ window.OPENAI_WATCH = {
       "id": "december-2026-status-incident-count",
       "date": "2026-12-06",
       "status": "Official status data",
-      "title": "30 incidents on the status page in five weeks",
-      "summary": "OpenAI's own status history lists 30 incidents between November 3 and December 6, about half of them elevated errors in ChatGPT conversations, ChatGPT Work or Codex. Two were still being monitored at the last check. The page reports 99.33% ChatGPT uptime for September to December; an incident count does not show how many people each one reached.",
+      "title": "31 incidents on the status page in five weeks",
+      "summary": "OpenAI's own status history lists 31 incidents between November 3 and December 6, about half of them elevated errors in ChatGPT conversations, ChatGPT Work or Codex. One, on Codex Cloud tasks, was still being monitored at the last check. The page reports 99.33% ChatGPT uptime for September to December; an incident count does not show how many people each one reached.",
       "tags": [
         "reliability",
         "incidents",
@@ -261,7 +261,7 @@ window.OPENAI_WATCH = {
       "date": "2026-12-04",
       "status": "Press reports and community reaction",
       "title": "Doubt about OpenAI's finances and funding round",
-      "summary": "Futurism, citing the Financial Times, reported that OpenAI has struggled to close a funding round after cutting its target from $30 billion to $20 billion. A Hacker News thread on a Guardian report about missed revenue targets drew 267 points and 151 comments, largely sceptical. These are press reports and reader opinion, not OpenAI disclosures.",
+      "summary": "Futurism, citing the Financial Times, reported that OpenAI has struggled to close a funding round after cutting its target from $30 billion to $20 billion. A Hacker News thread on a Guardian report about missed revenue targets drew 268 points and 151 comments, largely sceptical, and a second thread on the Futurism piece reached 371 points and 346 comments. Some commenters there argued the opposite, that OpenAI is ahead of Claude on value for the cost at enterprise scale, and others called the bubble talk recycled. These are press reports and reader opinion, not OpenAI disclosures.",
       "tags": [
         "funding",
         "revenue",
@@ -274,8 +274,12 @@ window.OPENAI_WATCH = {
           "url": "https://futurism.com/artificial-intelligence/openai-financial-trouble"
         },
         {
-          "label": "Hacker News: 267 points, 151 comments",
+          "label": "Hacker News: 268 points, 151 comments",
           "url": "https://news.ycombinator.com/item?id=50760716"
+        },
+        {
+          "label": "Hacker News on the Futurism report: 371 points, 346 comments",
+          "url": "https://news.ycombinator.com/item?id=50756365"
         }
       ]
     },
