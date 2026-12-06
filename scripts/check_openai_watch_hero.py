@@ -9,16 +9,19 @@ it gone. At 7 widths in both themes it fails when:
   - the title has a picture clipped into its letters;
   - the page scrolls sideways.
 It also checks the motion: the eye moves for visitors who allow motion and is perfectly still for
-visitors who ask for reduced motion.
+visitors who ask for reduced motion, and the eye blinks at the end of its 20 second cycle (Joona,
+2026-12-06: "At the end of the current animation, I want it to be able to ... blink"). The blink
+test watches the pupil in real time from 18.5 s to 21 s after load, so a full run takes ~45 s.
 
     python3 scripts/check_openai_watch_hero.py             # checks this checkout
     python3 scripts/check_openai_watch_hero.py --selftest  # must FAIL: pulls the eye over the title
 
 Needs Playwright with Chromium. Serves the checkout on a free local port for the length of the run.
 """
-import functools, hashlib, http.server, socketserver, sys, threading
+import functools, hashlib, http.server, io, socketserver, sys, threading, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SELFTEST = "--selftest" in sys.argv
@@ -56,6 +59,16 @@ MEASURE = r"""
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+def pupil_ink(page):
+    """Share of ink-dark pixels in a small patch at the pupil's resting centre (1.0 open, low shut)."""
+    box = page.locator(".hero-art img").bounding_box()
+    cx, cy = box["x"] + box["width"] * 0.503, box["y"] + box["height"] * 0.5
+    r = max(3, box["width"] * 0.008)
+    shot = Image.open(io.BytesIO(page.screenshot(clip={"x": cx - r, "y": cy - r, "width": 2 * r, "height": 2 * r}))).convert("L")
+    px = list(shot.get_flattened_data()) if hasattr(shot, "get_flattened_data") else list(shot.getdata())
+    return sum(1 for v in px if v < 60) / len(px)
 
 
 def art_frame(page):
@@ -111,6 +124,19 @@ with sync_playwright() as p:
             problems += 1
             print("FAIL [motion] the eye did not move in 6 seconds")
         ctx.close()
+        ctx, page = open_page(1280, "paper")
+        start = time.monotonic()
+        open_ink = pupil_ink(page)
+        while time.monotonic() - start < 18.5:
+            page.wait_for_timeout(250)
+        lowest = 1.0
+        while time.monotonic() - start < 21.0:
+            lowest = min(lowest, pupil_ink(page))
+        ctx.close()
+        print(f"blink: pupil ink {open_ink:.2f} open, lowest {lowest:.2f} between 18.5 and 21 s")
+        if open_ink < 0.8 or lowest > 0.4:
+            problems += 1
+            print("FAIL [blink] the eye did not close at the end of its cycle")
     browser.close()
 server.shutdown()
 print(f"{checked} combinations checked (2 themes x {len(WIDTHS)} widths)" + ("" if SELFTEST else ", plus motion on and off") + f": {problems} problems")
