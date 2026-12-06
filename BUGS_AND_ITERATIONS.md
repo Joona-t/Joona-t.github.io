@@ -1,5 +1,11 @@
 # Bugs & Iterations
 
+## 2026-12-06: ITER: Seoul Y2K is the default theme for first-time visitors
+Joona: "Have Sol Y2K be the default theme for someone that's never opened up lovespark.love". The first-paint boot
+script (home and /reads/), script.js `DEFAULT` and the switcher's initial markup now start on Seoul Y2K instead of
+Holo Mochi. A saved choice is kept (tested: none -> Seoul, kr-holo -> Holo, basalt -> basalt; a retired bubblegum
+save opens the default, now Seoul). RSI: one pass -> none.
+
 ## 2026-12-06: ITER: the mission statement sits in a card on the Korean themes
 Joona: "there should be some sort of card. Because the contrast of the background makes the text a little bit hard
 to read". Basalt and cream already framed `.mission-inner`; the Korean themes left the text on the open background.
