@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 """Draws the engraved eye for the OpenAI Watch hero (openai-watch/assets/eye.svg).
 
-Original artwork, generated: ink lines and halftone dots on a transparent ground, so the same
-file prints over the red field and through the white title letters. Deterministic (fixed seed).
+Original artwork, generated: ink lines and halftone dots on a transparent ground, printed on the
+red field beside the title. The picture has a margin on every side so no stroke is cut by its
+edge. The iris drifts slowly from side to side and the pupil widens and narrows (CSS inside the
+file, so it runs when the file is shown with <img>). A picture cannot be relied on to see the
+visitor's reduced-motion setting, so a second file without the motion is written beside it and
+the page picks between them with <picture media>. Deterministic (fixed seed).
 
-    python3 scripts/make_openai_watch_eye.py            # writes openai-watch/assets/eye.svg
+    python3 scripts/make_openai_watch_eye.py            # writes openai-watch/assets/eye.svg and eye-still.svg
 """
 import math, random, sys
 from pathlib import Path
@@ -45,13 +49,23 @@ def dash(i, n):
     a = 70 * (1 - k) + 10
     return " ".join(f(v) for v in (a * rnd.uniform(.7, 1.3), 5 + 16*k, a * rnd.uniform(.3, .8), 4 + 20*k))
 
-out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" fill="none" stroke="{INK}" stroke-linecap="round">']
+MX, MY = 60, 40                                         # margin: brow strokes and outer lines run past 0..W
+out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-MX} {-MY} {W + 2*MX} {H + 2*MY}" fill="none" stroke="{INK}" stroke-linecap="round">']
 opening = cubic(*UP) + f"C{f(LO[2][0])} {f(LO[2][1])} {f(LO[1][0])} {f(LO[1][1])} {f(INNER[0])} {f(INNER[1])}Z"
-hl = f"M{IRIS[0]-104} {IRIS[1]-108}l58 -14l12 50l-56 18Z"      # window highlight, knocked out of the ink
 out.append(f'<defs><clipPath id="o"><path d="{opening}"/></clipPath>'
-           f'<mask id="s"><rect width="{W}" height="{H}" fill="#fff"/><circle cx="{IRIS[0]}" cy="{IRIS[1]}" r="{R+6}" fill="#000"/></mask>'
-           f'<mask id="h"><rect width="{W}" height="{H}" fill="#fff"/><path d="{hl}" fill="#000"/>'
-           f'<circle cx="{IRIS[0]+70}" cy="{IRIS[1]+62}" r="13" fill="#000"/></mask></defs>')
+           f'<mask id="s"><rect x="{-MX}" y="{-MY}" width="{W + 2*MX}" height="{H + 2*MY}" fill="#fff"/>'
+           f'<circle class="gaze" cx="{IRIS[0]}" cy="{IRIS[1]}" r="{R+6}" fill="#000"/></mask></defs>')
+# Motion: one 20 second look to each side with rests between, and a slow pupil. The hole in the
+# shading mask carries the same class, so the shadow lines never cross the moving iris.
+STYLE_AT = len(out)
+out.append("<style>"
+           ".gaze{animation:gaze 20s ease-in-out infinite}"
+           ".pupil{transform-box:fill-box;transform-origin:center;animation:pupil 10s ease-in-out infinite alternate}"
+           "@keyframes gaze{0%,10%{transform:translate(0,0)}28%,42%{transform:translate(-54px,5px)}"
+           "62%,76%{transform:translate(46px,-3px)}94%,100%{transform:translate(0,0)}}"
+           "@keyframes pupil{from{transform:scale(1)}to{transform:scale(1.16)}}"
+           "@media (prefers-reduced-motion:reduce){.gaze,.pupil{animation:none}}"
+           "</style>")
 
 # 1. skin above the eye: flowing engraving lines up to the brow
 N = 13
@@ -95,7 +109,7 @@ for j in range(14):
 out.append("</g>")
 
 # 5. iris and pupil, cut by the lids
-out.append('<g clip-path="url(#o)" mask="url(#h)">')
+out.append('<g clip-path="url(#o)"><g class="gaze">')
 out.append(f'<circle cx="{IRIS[0]}" cy="{IRIS[1]}" r="{R}" stroke-width="11"/>')
 spokes = []
 for k in range(132):
@@ -108,8 +122,8 @@ for r, da in ((R - 22, "3 9"), (R - 50, "14 7 4 7"), (PUPIL + 34, "2 7")):
     out.append(f'<circle cx="{IRIS[0]}" cy="{IRIS[1]}" r="{r}" stroke-width="4" stroke-dasharray="{da}"/>')
 # the lid's shadow across the top of the iris
 out.append(f'<path d="M{IRIS[0]-R} {IRIS[1]-40}A{R} {R} 0 0 1 {IRIS[0]+R} {IRIS[1]-40}" stroke-width="46" stroke-dasharray="5 4" stroke-linecap="butt" opacity="1"/>')
-out.append(f'<circle cx="{IRIS[0]}" cy="{IRIS[1]}" r="{PUPIL}" fill="{INK}" stroke="none"/>')
-out.append("</g>")
+out.append(f'<circle class="pupil" cx="{IRIS[0]}" cy="{IRIS[1]}" r="{PUPIL}" fill="{INK}" stroke="none"/>')
+out.append("</g></g>")
 
 # 6. lids: a heavy tapered upper lid, a fine lower one, the tear duct
 def lid(curve, thick, s):
@@ -157,7 +171,8 @@ for row in range(-10, 90):
         edge = (y - (600 - abs(x - 820) * 0.5)) / 190      # the skin above the eye stays line work
         if edge <= 0: continue
         tone = max(0.0, 1 - (d - 1.0) / 0.78) ** 1.2 * min(1.0, edge)
-        tone *= min(1.0, x / 300, (W - x) / 220, (H - y) / 170)   # no hard cut at the drawing's edges
+        # The dots die away along an oval inside the picture, so the halftone has no straight edge.
+        tone *= max(0.0, min(1.0, (1 - math.hypot((x - 820) / 800, (y - 575) / 440)) / 0.3))
         if tone < 0.08: continue
         q = round(tone * 10 * 2) / 2
         levels.setdefault(q, []).append(f"M{f(x)} {f(y)}h0")
@@ -167,4 +182,6 @@ for q, pts in sorted(levels.items()):
 out.append("</svg>")
 target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "openai-watch" / "assets" / "eye.svg"
 target.write_text("\n".join(out) + "\n")
-print(target.name, len("\n".join(out)), "bytes")
+still = target.with_name(target.stem + "-still.svg")
+still.write_text("\n".join(out[:STYLE_AT] + out[STYLE_AT + 1:]) + "\n")
+print(target.name, len("\n".join(out)), "bytes;", still.name, "written without the motion")
