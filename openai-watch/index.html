@@ -3,84 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090a08">
+  <meta name="theme-color" content="#c8251b">
   <title>OpenAI Watch - Release Intelligence</title>
   <meta name="description" content="A source-linked record of OpenAI releases, patches, retirements and security notes, with community criticism and a comparison with Claude.">
-  <link rel="preload" href="assets/signal-globe.png" as="image" type="image/png">
+  <link rel="preload" href="assets/fonts/anton-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="assets/eye.svg" as="image" type="image/svg+xml">
   <script>
-    try { if (localStorage.getItem("openai-watch-theme") === "beige") document.documentElement.dataset.theme = "beige"; } catch (e) {}
+    (function () {
+      var theme = "paper";
+      try {
+        var saved = localStorage.getItem("openai-watch-theme");
+        if (saved === "beige") saved = "paper";
+        if (saved === "dark") saved = "night";
+        if (saved === "paper" || saved === "night") theme = saved;
+        else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "night";
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=07c71faa1c">
+  <link rel="stylesheet" href="styles.css?v=18f0db9588">
   <script defer src="src/updates.js?v=7ef65d8d15"></script>
-  <script defer src="src/app.js?v=220efa6974"></script>
+  <script defer src="src/app.js?v=2c23fcf628"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
-  <a class="skip-link" href="#releaseFeed">Skip to release feed</a>
+  <a class="skip-link" href="#releaseFeed">Skip to the ledger</a>
 
   <header class="masthead">
     <a class="wordmark" href="#top" aria-label="OpenAI Watch home">
-      <span>OA</span><span>/</span><span>WATCH</span>
+      <svg class="eye-mark" viewBox="0 0 48 28" aria-hidden="true" focusable="false"><path d="M2 14C10 3 38 3 46 14C38 25 10 25 2 14Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="24" cy="14" r="7.5" fill="currentColor"/></svg>
+      <span>OpenAI Watch</span>
     </a>
-    <p class="edition">Independent release intelligence</p>
-    <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false">Beige theme</button>
     <div class="sync-chip" id="syncChip" aria-label="Date of the last check">
-      <span class="pulse" aria-hidden="true"></span>
       <span id="syncLabel">Last check</span>
       <strong id="syncValue">--</strong>
     </div>
+    <label class="theme-picker" for="theme">
+      <span>Change theme</span>
+      <select id="theme">
+        <option value="paper">Paper</option>
+        <option value="night">Night</option>
+      </select>
+    </label>
   </header>
 
   <main id="top">
     <section class="hero" aria-labelledby="heroTitle">
-      <img class="hero-art" src="assets/signal-globe.png" alt="Abstract signal globe rendered like a technical screenprint">
-      <div class="hero-shade" aria-hidden="true"></div>
-      <div class="hero-content">
-        <p class="eyebrow">Release monitor / OpenAI ecosystem</p>
-        <h1 id="heroTitle">OpenAI<br><span>Watch</span></h1>
-        <p class="hero-deck">Every meaningful release, patch, retirement, and security signal, checked against primary sources. With what users are complaining about, and how OpenAI compares with Claude.</p>
-        <div class="hero-meta" aria-label="Tracker metadata">
-          <div>
-            <span>Last verified</span>
-            <strong id="verifiedDate">--</strong>
-          </div>
-          <div>
-            <span>Signals indexed</span>
-            <strong id="trackedCount">0</strong>
-          </div>
-          <div>
-            <span>System state</span>
-            <strong id="heroStatus">--</strong>
-          </div>
-        </div>
+      <div class="hero-rays" aria-hidden="true"></div>
+      <div class="hero-poster">
+        <div class="hero-art" aria-hidden="true"></div>
+        <h1 id="heroTitle"><span>OpenAI</span> <span>Watch</span></h1>
+        <p class="hero-stamp">Not affiliated with OpenAI</p>
       </div>
-      <p class="hero-stamp">Not affiliated with OpenAI</p>
+      <p class="hero-deck">Every meaningful release, patch, retirement, and security signal, checked against primary sources. With what users are complaining about, and how OpenAI compares with Claude.</p>
+      <dl class="hero-meta">
+        <div>
+          <dt>Last check</dt>
+          <dd id="verifiedDate">--</dd>
+        </div>
+        <div>
+          <dt>Entries on record</dt>
+          <dd id="trackedCount">0</dd>
+        </div>
+        <div>
+          <dt>OpenAI status at last check</dt>
+          <dd id="heroStatus">--</dd>
+        </div>
+      </dl>
     </section>
 
-    <section class="ticker" aria-label="Latest signals">
-      <p class="ticker-label"><span class="pulse" aria-hidden="true"></span> Latest</p>
+    <section class="ticker" aria-label="Latest entries">
+      <p class="ticker-label">Latest</p>
       <div class="ticker-window">
         <div class="ticker-track" id="tickerTrack"></div>
       </div>
     </section>
 
-    <section class="source-bar" aria-label="Official OpenAI source links">
-      <p>Primary sources</p>
-      <a href="https://help.openai.com/en/articles/6825453-chatgpt-release-notes" target="_blank" rel="noreferrer">ChatGPT notes <span>01</span></a>
-      <a href="https://developers.openai.com/api/docs/changelog" target="_blank" rel="noreferrer">API changelog <span>02</span></a>
-      <a href="https://openai.com/news/" target="_blank" rel="noreferrer">OpenAI news <span>03</span></a>
-      <a href="https://status.openai.com/" target="_blank" rel="noreferrer">System status <span>04</span></a>
-    </section>
+    <nav class="source-bar" aria-label="Official OpenAI source pages">
+      <p>Read at the source</p>
+      <ul>
+        <li><a href="https://help.openai.com/en/articles/6825453-chatgpt-release-notes" target="_blank" rel="noreferrer">ChatGPT notes</a></li>
+        <li><a href="https://help.openai.com/en/articles/9624314-model-release-notes" target="_blank" rel="noreferrer">Model notes</a></li>
+        <li><a href="https://developers.openai.com/api/docs/changelog" target="_blank" rel="noreferrer">API changelog</a></li>
+        <li><a href="https://developers.openai.com/api/docs/deprecations" target="_blank" rel="noreferrer">API retirements</a></li>
+        <li><a href="https://learn.chatgpt.com/docs/changelog" target="_blank" rel="noreferrer">Codex changelog</a></li>
+        <li><a href="https://openai.com/news/" target="_blank" rel="noreferrer">OpenAI news</a></li>
+        <li><a href="https://status.openai.com/" target="_blank" rel="noreferrer">System status</a></li>
+      </ul>
+    </nav>
 
     <section class="community" aria-labelledby="communityTitle">
-      <div class="community-heading">
-        <div>
-          <p class="section-number">/ Community reports</p>
-          <h2 id="communityTitle">Signals from users</h2>
-        </div>
+      <div class="section-heading">
+        <h2 id="communityTitle">What users are saying</h2>
         <p>Criticism and public observations from users and the press, kept apart from confirmed OpenAI releases. Reports may be incomplete, mistaken, or have different causes. Point and comment counts are as read on the last check.</p>
       </div>
       <div class="community-reports" id="communityReports"></div>
@@ -88,11 +105,8 @@
     </section>
 
     <section class="compare" aria-labelledby="compareTitle">
-      <div class="community-heading compare-heading">
-        <div>
-          <p class="section-number">/ Against Claude</p>
-          <h2 id="compareTitle">OpenAI vs<br>Anthropic</h2>
-        </div>
+      <div class="section-heading">
+        <h2 id="compareTitle">OpenAI vs Anthropic</h2>
         <p id="compareSummary"></p>
       </div>
       <table class="compare-table">
@@ -112,52 +126,57 @@
 
     <section class="ledger" id="releaseFeed" aria-labelledby="ledgerTitle">
       <aside class="ledger-aside">
-        <div class="section-number">/ 001</div>
-        <h2 id="ledgerTitle">Signal<br>ledger</h2>
-        <p class="aside-copy">A reverse-chronological record. Product launches and quiet infrastructure changes carry equal weight here.</p>
+        <h2 id="ledgerTitle">The ledger</h2>
+        <p class="aside-copy">Every release, patch, retirement and security note, newest first. Quiet infrastructure changes get the same weight as launches.</p>
 
         <div class="status-readout">
-          <div class="readout-head">
-            <span>Platform status at last check</span>
-            <span class="pulse" aria-hidden="true"></span>
-          </div>
+          <p class="readout-head">OpenAI status at last check</p>
           <strong id="statusLabel">--</strong>
           <dl id="uptimeList"></dl>
-          <a href="https://status.openai.com/" target="_blank" rel="noreferrer">Open status page +</a>
+          <a href="https://status.openai.com/" target="_blank" rel="noreferrer">Open the status page</a>
         </div>
       </aside>
 
       <div class="ledger-main">
         <div class="controls">
           <div class="control-topline">
-            <p>Filter the archive</p>
+            <p>Filter the ledger</p>
             <p id="resultCount" aria-live="polite">0 entries</p>
           </div>
           <div class="filter-group" id="filters" aria-label="Update filters"></div>
           <div class="search-row">
-            <label for="searchInput">Search archive</label>
+            <label for="searchInput">Search the ledger</label>
             <input id="searchInput" type="search" placeholder="Try: model, Codex, API" autocomplete="off">
             <button type="button" id="sortButton">Newest first</button>
           </div>
         </div>
 
         <div class="feed-heading">
-          <p id="activeFilter">All signals</p>
-          <p>Verified source links on every entry</p>
+          <p id="activeFilter">All entries</p>
+          <p>Every entry links to its source</p>
         </div>
         <ol class="update-feed" id="updateFeed"></ol>
-        <p class="empty-state" id="emptyState" hidden>No matching signals. Try a broader search.</p>
+        <p class="empty-state" id="emptyState" hidden>No matching entries. Try a broader search.</p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div>
-      <a class="footer-mark" href="#top">OA/WATCH</a>
+    <div class="footer-brand">
+      <a class="wordmark" href="#top">
+        <svg class="eye-mark" viewBox="0 0 48 28" aria-hidden="true" focusable="false"><path d="M2 14C10 3 38 3 46 14C38 25 10 25 2 14Z" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><circle cx="24" cy="14" r="7.5" fill="currentColor"/></svg>
+        <span>OpenAI Watch</span>
+      </a>
       <p>Independent, source-linked, and maintained by Claude. The date at the top is the last check.</p>
     </div>
     <p class="footer-note">OpenAI names and trademarks belong to OpenAI. This tracker is not affiliated with or endorsed by OpenAI.</p>
-    <a href="https://openai.com/policies/terms-of-use/" target="_blank" rel="noreferrer">Terms +</a>
+    <div class="footer-links">
+      <a class="footer-home" href="/">
+        <img src="/images/sparky-avatar.png" width="40" height="40" alt="Sparky, the LoveSpark mascot">
+        <span>A LoveSpark page</span>
+      </a>
+      <a href="https://openai.com/policies/terms-of-use/" target="_blank" rel="noreferrer">OpenAI terms of use</a>
+    </div>
   </footer>
 </body>
 </html>
