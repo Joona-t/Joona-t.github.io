@@ -4,13 +4,15 @@
 Original artwork, generated: ink lines and halftone dots on a transparent ground, printed on the
 red field beside the title. The picture has a margin on every side so no stroke is cut by its
 edge. The iris drifts slowly from side to side and the pupil widens and narrows (CSS inside the
-file, so it runs when the file is shown with <img>). A picture cannot be relied on to see the
+file, so it runs when the file is shown with <img>), and each 20 second cycle ends with a blink:
+the upper lid, its lashes and the opening's clip morph down onto the lower lid and back (SMIL,
+because CSS cannot morph a path in every browser). A picture cannot be relied on to see the
 visitor's reduced-motion setting, so a second file without the motion is written beside it and
 the page picks between them with <picture media>. Deterministic (fixed seed).
 
     python3 scripts/make_openai_watch_eye.py            # writes openai-watch/assets/eye.svg and eye-still.svg
 """
-import math, random, sys
+import math, random, re, sys
 from pathlib import Path
 
 W, H = 1600, 1000
@@ -51,8 +53,18 @@ def dash(i, n):
 
 MX, MY = 60, 40                                         # margin: brow strokes and outer lines run past 0..W
 out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-MX} {-MY} {W + 2*MX} {H + 2*MY}" fill="none" stroke="{INK}" stroke-linecap="round">']
-opening = cubic(*UP) + f"C{f(LO[2][0])} {f(LO[2][1])} {f(LO[1][0])} {f(LO[1][1])} {f(INNER[0])} {f(INNER[1])}Z"
-out.append(f'<defs><clipPath id="o"><path d="{opening}"/></clipPath>'
+back = f"C{f(LO[2][0])} {f(LO[2][1])} {f(LO[1][0])} {f(LO[1][1])} {f(INNER[0])} {f(INNER[1])}Z"
+opening, shut = cubic(*UP) + back, cubic(*LO) + back      # shut: the upper edge lies on the lower lid
+
+# The blink. It starts once the iris is back in the middle (the gaze rests from 94% of its 20 s),
+# closes in 0.16 s and opens in 0.34 s. Each morph goes between two paths with the same commands.
+BLINK_AT, BLINK_DUR = 19.2, 0.5
+def blink(open_d, shut_d, first=False):
+    begin = f'id="b" begin="{BLINK_AT}s;b.begin+20s"' if first else 'begin="b.begin"'
+    return (f'<animate attributeName="d" {begin} dur="{BLINK_DUR}s" calcMode="spline" keyTimes="0;0.32;1" '
+            f'keySplines="0.4 0 1 1;0.6 0 0.4 1" values="{open_d};{shut_d};{open_d}"/>')
+
+out.append(f'<defs><clipPath id="o"><path d="{opening}">{blink(opening, shut, first=True)}</path></clipPath>'
            f'<mask id="s"><rect x="{-MX}" y="{-MY}" width="{W + 2*MX}" height="{H + 2*MY}" fill="#fff"/>'
            f'<circle class="gaze" cx="{IRIS[0]}" cy="{IRIS[1]}" r="{R+6}" fill="#000"/></mask></defs>')
 # Motion: one 20 second look to each side with rests between, and a slow pupil. The hole in the
@@ -125,6 +137,23 @@ out.append(f'<path d="M{IRIS[0]-R} {IRIS[1]-40}A{R} {R} 0 0 1 {IRIS[0]+R} {IRIS[
 out.append(f'<circle class="pupil" cx="{IRIS[0]}" cy="{IRIS[1]}" r="{PUPIL}" fill="{INK}" stroke="none"/>')
 out.append("</g></g>")
 
+# 5b. lid skin for the blink: engraved lines folded up under the heavy lid while the eye is open,
+#     which fan down across the eye as it shuts, so a closed eye shows lid skin, not an empty almond.
+def between(k, lift=0):
+    """The curve a fraction k of the way from the upper lid to the lower lid (shared corners)."""
+    (p0, a1, a2, p3), (_, b1, b2, _) = UP, LO
+    return (p0, (a1[0] + (b1[0]-a1[0])*k, a1[1] + (b1[1]-a1[1])*k - lift),
+            (a2[0] + (b2[0]-a2[0])*k, a2[1] + (b2[1]-a2[1])*k - lift), p3)
+# The lines exist only during a blink: at the corners the lid's ink is a hairline and would not
+# cover them, so while the eye is open they are not drawn at all.
+folded = cubic(*between(0, lift=10))
+out.append(f'<g visibility="hidden"><set attributeName="visibility" to="visible" begin="b.begin" dur="{BLINK_DUR}s"/>')
+for i, k in enumerate((0.14, 0.3, 0.46, 0.61, 0.75, 0.87)):
+    w = 2.2 + 0.32 * i                                   # heavier toward the lash line
+    dash = "" if i >= 3 else f' stroke-dasharray="{f(70 + 30*i)} {f(14 - 3*i)} {f(30 + 10*i)} {f(12 - 3*i)}"'
+    out.append(f'<path d="{folded}" stroke-width="{f(w)}"{dash}>{blink(folded, cubic(*between(k)))}</path>')
+out.append("</g>")
+
 # 6. lids: a heavy tapered upper lid, a fine lower one, the tear duct
 def lid(curve, thick, s):
     pts_a = [bez(*curve, t/40) for t in range(41)]
@@ -134,22 +163,28 @@ def lid(curve, thick, s):
         k = thick * math.sin(math.pi * t/40) ** 0.8 + 2
         pts_b.append((x + s*(-dy/L)*k * -1, y + s*(dx/L)*k * -1))
     return "M" + "L".join(f"{f(x)} {f(y)}" for x, y in pts_a + pts_b) + "Z"
-out.append(f'<path d="{lid(UP, 21, 1)}" fill="{INK}" stroke="none"/>')
+out.append(f'<path d="{lid(UP, 21, 1)}" fill="{INK}" stroke="none">{blink(lid(UP, 21, 1), lid(LO, 12, 1))}</path>')
 out.append(f'<path d="{lid(LO, 6, -1)}" fill="{INK}" stroke="none"/>')
 out.append(f'<path d="M{INNER[0]+4} {INNER[1]}q-44 6 -70 34q40 -4 66 -18" fill="{INK}" stroke="none"/>')
 
-# 7. lashes
+# 7. lashes. The upper row is drawn twice from the same random draws: open on the upper lid, and
+#    shut on the lower lid pointing down, so the blink can morph one into the other.
+draws = [(rnd.uniform(-.006, .006), rnd.uniform(46, 78)) for k in range(58)]
+def upper_lashes(curve, shut=False):
+    parts = []
+    for k, (jitter, length) in enumerate(draws):
+        t = 0.07 + 0.9 * k/57 + jitter
+        x, y = bez(*curve, t); dx, dy = bez_d(*curve, t); L = math.hypot(dx, dy); dx, dy = dx/L, dy/L
+        nx, ny = (-dy, dx) if shut else (dy, -dx)          # away from the eye: down when shut, up when open
+        lean = (t - 0.42) * 1.5
+        ax, ay = nx + dx*lean, ny + dy*lean; m = math.hypot(ax, ay); ax, ay = ax/m, ay/m
+        ln = length * (0.55 + 0.8*math.sin(math.pi * min(1, t*1.08)) ** .7) * (0.62 if shut else 1)
+        cx_, cy_ = x + ax*ln*.5 + dx*10*lean, y + ay*ln*.5 + 4
+        ex, ey = x + ax*ln + dx*26*lean, y + ay*ln
+        parts.append(f"M{f(x - dx*4.2)} {f(y - dy*4.2)}Q{f(cx_)} {f(cy_)} {f(ex)} {f(ey)}Q{f(cx_ + dx*5)} {f(cy_ + dy*5)} {f(x + dx*4.2)} {f(y + dy*4.2)}Z")
+    return "".join(parts)
+out.append(f'<path d="{upper_lashes(UP)}" fill="{INK}" stroke="none">{blink(upper_lashes(UP), upper_lashes(LO, shut=True))}</path>')
 lash = []
-for k in range(58):
-    t = 0.07 + 0.9 * k/57 + rnd.uniform(-.006, .006)
-    x, y = bez(*UP, t); dx, dy = bez_d(*UP, t); L = math.hypot(dx, dy); dx, dy = dx/L, dy/L
-    nx, ny = dy, -dx                                       # outward (up)
-    lean = (t - 0.42) * 1.5
-    ax, ay = nx + dx*lean, ny + dy*lean; m = math.hypot(ax, ay); ax, ay = ax/m, ay/m
-    ln = rnd.uniform(46, 78) * (0.55 + 0.8*math.sin(math.pi * min(1, t*1.08)) ** .7)
-    cx_, cy_ = x + ax*ln*.5 + dx*10*lean, y + ay*ln*.5 + 4
-    ex, ey = x + ax*ln + dx*26*lean, y + ay*ln
-    lash.append(f"M{f(x - dx*4.2)} {f(y - dy*4.2)}Q{f(cx_)} {f(cy_)} {f(ex)} {f(ey)}Q{f(cx_ + dx*5)} {f(cy_ + dy*5)} {f(x + dx*4.2)} {f(y + dy*4.2)}Z")
 for k in range(26):
     t = 0.2 + 0.72 * k/25
     x, y = bez(*LO, t); dx, dy = bez_d(*LO, t); L = math.hypot(dx, dy); dx, dy = dx/L, dy/L
@@ -183,5 +218,5 @@ out.append("</svg>")
 target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "openai-watch" / "assets" / "eye.svg"
 target.write_text("\n".join(out) + "\n")
 still = target.with_name(target.stem + "-still.svg")
-still.write_text("\n".join(out[:STYLE_AT] + out[STYLE_AT + 1:]) + "\n")
+still.write_text(re.sub(r"<(?:animate|set)\b[^>]*/>", "", "\n".join(out[:STYLE_AT] + out[STYLE_AT + 1:])) + "\n")
 print(target.name, len("\n".join(out)), "bytes;", still.name, "written without the motion")
