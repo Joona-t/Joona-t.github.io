@@ -34,6 +34,11 @@ const themeWarm = (function () {
     basalt: { img: [at('assets/hero-ankh-beige.webp'), at('assets/glyph-ink-basalt.webp')], font: SERIF },
     parchment: { img: [at('assets/hero-ankh-ink.webp'), at('assets/glyph-ink-parchment.webp')], font: SERIF },
     retro: { css: RETRO_CSS, font: ['1em "Press Start 2P"'] },
+    // Korean themes letter their titles in their own glyph ink (2026-12-06), ~50 KB each
+    'kr-seoul': { img: [at('assets/glyph-ink-kr-seoul.webp')], font: SERIF },
+    'kr-gingham': { img: [at('assets/glyph-ink-kr-gingham.webp')], font: SERIF },
+    'kr-holo': { img: [at('assets/glyph-ink-kr-holo.webp')], font: SERIF },
+    'kr-neon': { img: [at('assets/glyph-ink-kr-neon.webp')], font: SERIF },
   };
   const done = {};
 
@@ -58,11 +63,11 @@ const themeWarm = (function () {
       .then(() => {}));
   }
 
-  // Idle prefetch of basalt + cream (≈ 205 KB of WebP): skipped on Save-Data or 2G.
+  // Idle prefetch of the theme art (basalt + cream ≈ 205 KB, Korean ink tiles ≈ 200 KB of WebP): skipped on Save-Data or 2G.
   const c = navigator.connection;
   if (!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')))) {
     const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1200));
-    const go = () => idle(() => { warm('basalt'); warm('parchment'); }, { timeout: 1500 });
+    const go = () => idle(() => { ['basalt', 'parchment', 'kr-seoul', 'kr-gingham', 'kr-holo', 'kr-neon'].forEach(warm); }, { timeout: 1500 });
     if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
   }
   return warm;

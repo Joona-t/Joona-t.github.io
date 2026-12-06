@@ -14,7 +14,9 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 OUT = Path(__file__).resolve().parent.parent / "assets"
-INKS = {"basalt": "#e6d6ad", "parchment": "#2b2219"}
+INKS = {"basalt": "#e6d6ad", "parchment": "#2b2219",
+        # Korean themes (2026-12-06, Joona: "i want the glyph grid lettering style on all fonts"): each theme's deep ink
+        "kr-seoul": "#8f1046", "kr-gingham": "#8a0f40", "kr-holo": "#4f22a6", "kr-neon": "#ff8ae6"}
 HTML = """<!doctype html><canvas id=c width=320 height=320></canvas><script>
 function draw(ink){
   const c=document.getElementById('c'), x=c.getContext('2d'); x.clearRect(0,0,320,320);

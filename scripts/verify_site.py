@@ -65,7 +65,8 @@ MAX_APPLY = opt("--max-apply", 250.0)
 # "quick:<theme>" clicks the basalt / cream pill beside the dropdown instead of the menu.
 ORDER = ["basalt", "kr-seoul", "parchment", "kr-gingham", "retro", "kr-neon", "quick:basalt", "quick:parchment", "kr-holo", "basalt"]
 EXPECT = {"basalt": (True, True), "parchment": (True, True), "retro": (False, False),
-          "kr-seoul": (True, False), "kr-gingham": (True, False), "kr-holo": (True, False), "kr-neon": (True, False)}
+          # every theme but retro letters its titles in glyph ink (2026-12-06)
+          "kr-seoul": (True, True), "kr-gingham": (True, True), "kr-holo": (True, True), "kr-neon": (True, True)}
 CLASS = {"basalt": "theme-basalt", "parchment": "theme-parchment", "retro": "theme-retro",
          "kr-seoul": "theme-kr-seoul", "kr-gingham": "theme-kr-gingham", "kr-holo": "theme-kr-holo", "kr-neon": "theme-kr-neon"}
 

@@ -43,7 +43,10 @@
   --shadow-hot:  rgba(255, 79, 179, 0.35);
   --shadow-soft: rgba(196, 84, 138, 0.18);
 
-  --font-display: 'Pacifico', 'Brush Script MT', cursive;
+  /* Display: Cinzel, lettered in glyph ink on every theme (2026-12-06, Joona: "i want the glyph grid lettering style
+     on all fonts like we have on basalt and cream. the incursive feels cheap and cheesy"; "make the cinzel glyph ink
+     the default"). Pacifico is gone from the site. */
+  --font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
   --font-pixel:   'Press Start 2P', monospace;
   --font-mono:    'DM Mono', 'Courier New', monospace;
   /* Body: Atkinson Hyperlegible (2026-12-06, Joona: "the font of this site is bad"). OpenDyslexic's wide,
@@ -2993,6 +2996,31 @@ html:is(.theme-basalt, .theme-parchment) .section-title {
 html.theme-parchment .section-title {
   background-image: url("assets/glyph-ink-parchment.webp"), linear-gradient(rgba(43, 34, 25, .45), rgba(43, 34, 25, .45));
   filter: none;
+}
+
+/* ── Glyph-ink titles for the Korean themes (2026-12-06) ─────────────────────
+   The default heading style everywhere: Cinzel filled with a glyph-ink tile in the theme's own deep ink
+   (scripts/make_glyph_ink_tiles.py), over a 65% wash of that ink so large titles stay >= 3:1 on the lightest
+   ground stop before the strokes add density. Replaces the bubblegum gradient script. */
+html.theme-kr .section-title {
+  background: url("assets/glyph-ink-kr-holo.webp") 0 0 / 160px repeat, linear-gradient(rgba(79, 34, 166, .65), rgba(79, 34, 166, .65));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  text-shadow: none;
+  font-weight: 700;
+  filter: none;
+}
+html.theme-kr.theme-kr-seoul .section-title {
+  background-image: url("assets/glyph-ink-kr-seoul.webp"), linear-gradient(rgba(143, 16, 70, .65), rgba(143, 16, 70, .65));
+}
+html.theme-kr.theme-kr-gingham .section-title {
+  background-image: url("assets/glyph-ink-kr-gingham.webp"), linear-gradient(rgba(138, 15, 64, .65), rgba(138, 15, 64, .65));
+}
+html.theme-kr.theme-kr-neon .section-title {
+  background-image: url("assets/glyph-ink-kr-neon.webp"), linear-gradient(rgba(255, 138, 230, .65), rgba(255, 138, 230, .65));
+  filter: drop-shadow(0 0 12px rgba(255, 70, 214, .25));
 }
 
 /* ── Music panel: links to the Bvby Ash page (2026-11-22) ── */
