@@ -232,66 +232,38 @@ select {
 
 /* ---------- Hero: the poster ---------- */
 
-/* Every length in the poster hangs off --u, the poster's height, so the title and the eye keep
-   their proportions at any width. The eye is anchored to the right edge and bleeds off it.
+/* The title and the eye each get their own column, so the drawing never crosses a letter.
    (cq units resolve against .hero, so they are only used on its descendants.) */
 .hero {
-  --u: min(50cqw, 46rem);
-  --eye-w: max(calc(var(--u) * 1.72), 58cqw);
-  --eye-x: calc(100cqw - var(--eye-w) * 0.814);
-  --eye-cy: calc(var(--u) * 0.47);
-  --title: calc(var(--u) * 0.43);
-  --eye-pos: var(--eye-x) calc(var(--eye-cy) - var(--eye-w) * 0.3125);
-  --eye-size: var(--eye-w) auto;
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   background: var(--red);
   color: var(--bone);
   container-type: inline-size;
 }
 
-/* Sunburst from the pupil, a shade under the field, running on behind the text below the poster. */
-.hero-rays {
-  position: absolute;
-  inset: 0;
-  background: repeating-conic-gradient(
-    from -2.5deg at calc(var(--eye-x) + var(--eye-w) * 0.503) var(--eye-cy),
-    var(--red-deep) 0 5deg,
-    transparent 5deg 10deg
-  );
-}
-
-/* The eye and the title share one box, so the same drawing can be laid behind the letters and
-   clipped into them: the ink runs across the red field and through the white type. */
 .hero-poster {
-  position: relative;
   display: grid;
-  width: 100%;
-  height: var(--u);
-  overflow: hidden;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "stamp ."
+    "title art";
+  gap: clamp(1rem, 2.4cqw, 2.25rem) clamp(1.5rem, 5cqw, 5rem);
+  align-items: center;
+  padding: clamp(2rem, 5cqw, 4.5rem) var(--gutter) clamp(0.5rem, 2cqw, 2rem);
 }
 
-.hero-art,
-.hero h1 {
-  grid-area: 1 / 1;
-  background-origin: border-box;
-  background-repeat: no-repeat;
-}
-
-.hero-art {
-  background-image: url("assets/eye.svg");
-  background-position: var(--eye-pos);
-  background-size: var(--eye-size);
+/* The stamp and the title are placed by the poster's grid, so the eye lines up with the title. */
+.hero-copy {
+  display: contents;
 }
 
 .hero h1 {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 0 var(--gutter) calc(var(--u) * 0.03);
+  grid-area: title;
   color: var(--bone);
   font-family: var(--display);
-  font-size: var(--title);
+  font-size: min(15.5cqw, 20rem);
   font-weight: 400;
   line-height: 0.93;
   text-transform: uppercase;
@@ -301,33 +273,65 @@ select {
   display: block;
 }
 
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .hero h1 {
-    background-image: url("assets/eye.svg"), linear-gradient(var(--bone), var(--bone));
-    background-position: var(--eye-pos), 0 0;
-    background-size: var(--eye-size), 100% 100%;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-  }
-}
-
 .hero-stamp {
-  position: absolute;
-  top: clamp(0.9rem, calc(var(--u) * 0.04), 2.2rem);
-  left: var(--gutter);
+  grid-area: stamp;
+  justify-self: start;
   padding: 0.3rem 0.7rem 0.25rem;
   border: 3px solid var(--bone);
-  background: var(--red);
   color: var(--bone);
   font-family: var(--display);
-  font-size: clamp(0.8rem, 1.7cqw, 1.25rem);
+  font-size: clamp(0.8rem, 1.5cqw, 1.2rem);
   letter-spacing: 0.06em;
   line-height: 1.2;
   text-transform: uppercase;
-  transform: rotate(-4deg);
-  transform-origin: left top;
+  transform: rotate(-3deg);
+  transform-origin: left center;
+}
+
+/* The whole eye, never cropped. The picture's box is the drawing's own shape (1720 x 1080). */
+.hero-art {
+  grid-area: art;
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: 64rem;
+  aspect-ratio: 1720 / 1080;
+}
+
+.hero-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The rays repeat every 10 degrees, so turning them by 10 loops without a seam. */
+@property --ray-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes ray-turn {
+  to {
+    --ray-turn: 10deg;
+  }
+}
+
+/* Sunburst from the pupil, a shade under the field: a halo that fades to nothing inside the eye's
+   own column, so no ray runs under the title, the stamp or the text below. */
+.hero-art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50.3%;
+  width: 110%;
+  aspect-ratio: 1.4;
+  background: repeating-conic-gradient(from calc(-2.5deg + var(--ray-turn)), var(--red-deep) 0 5deg, transparent 5deg 10deg);
+  animation: ray-turn 30s linear infinite;
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
+  transform: translate(-50%, -50%);
 }
 
 .hero-deck {
@@ -1040,12 +1044,27 @@ tr[data-lead="unknown"] .lead-pill {
 }
 
 @media (max-width: 47.5rem) {
-  .hero {
-    --u: 120cqw;
-    --eye-w: 150cqw;
-    --eye-x: -34cqw;
-    --eye-cy: calc(var(--u) * 0.37);
-    --title: 29cqw;
+  /* Phones: the eye on top, the title under it at full width. */
+  .hero-poster {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "art"
+      "stamp"
+      "title";
+    gap: 1.25rem;
+    padding-top: 1.5rem;
+  }
+
+  .hero-art {
+    max-width: 30rem;
+  }
+
+  .hero-art::before {
+    width: 90%;
+  }
+
+  .hero h1 {
+    font-size: 33cqw;
   }
 
   .masthead {
@@ -1156,7 +1175,8 @@ tr[data-lead="unknown"] .lead-pill {
     scroll-behavior: auto;
   }
 
-  .ticker-track {
+  .ticker-track,
+  .hero-art::before {
     animation: none;
   }
 }
