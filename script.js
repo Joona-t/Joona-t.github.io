@@ -97,7 +97,7 @@ const themeWarm = (function () {
       basalt: ['theme-basalt'], parchment: ['theme-parchment'], retro: ['theme-retro'],
     };
     const ALL = [...new Set(Object.values(CLASSES).flat())];
-    const DEFAULT = 'kr-holo';
+    const DEFAULT = 'kr-seoul';
 
     function label(theme) {
       const o = options.find(x => x.dataset.theme === theme);
