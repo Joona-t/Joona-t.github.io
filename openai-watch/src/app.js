@@ -8,16 +8,12 @@
     allReports: false
   };
 
-  var themeToggle = document.getElementById("themeToggle");
-  function applyTheme(theme) {
+  // Two print stocks: "paper" (cream) and "night" (ink). The head script picks the first one.
+  var themePicker = document.getElementById("theme");
+  themePicker.value = document.documentElement.dataset.theme === "night" ? "night" : "paper";
+  themePicker.addEventListener("change", function () {
+    var theme = themePicker.value === "night" ? "night" : "paper";
     document.documentElement.dataset.theme = theme;
-    themeToggle.setAttribute("aria-pressed", theme === "beige" ? "true" : "false");
-    document.querySelector('meta[name="theme-color"]').content = theme === "beige" ? "#f2ead9" : "#090a08";
-  }
-  applyTheme(document.documentElement.dataset.theme === "beige" ? "beige" : "dark");
-  themeToggle.addEventListener("click", function () {
-    var theme = document.documentElement.dataset.theme === "beige" ? "dark" : "beige";
-    applyTheme(theme);
     try { localStorage.setItem("openai-watch-theme", theme); } catch (e) {}
   });
 
@@ -119,7 +115,7 @@
 
   function renderStatus() {
     document.getElementById("verifiedDate").textContent = formatDate(data.verifiedAt);
-    document.getElementById("trackedCount").textContent = String(data.updates.length).padStart(2, "0");
+    document.getElementById("trackedCount").textContent = String(data.updates.length);
     document.getElementById("statusLabel").textContent = data.statusSnapshot.label;
     document.getElementById("heroStatus").textContent = data.statusSnapshot.label;
 
@@ -162,7 +158,7 @@
           escapeHtml(link.url),
           '" target="_blank" rel="noreferrer">',
           escapeHtml(link.label),
-          " +</a>"
+          "</a>"
         ].join("");
       }).join("");
 
@@ -214,7 +210,7 @@
           escapeHtml(link.url),
           '" target="_blank" rel="noreferrer">',
           escapeHtml(link.label),
-          " +</a>"
+          "</a>"
         ].join("");
       }).join("");
 
@@ -250,7 +246,7 @@
     });
 
     resultCount.textContent = updates.length + (updates.length === 1 ? " entry" : " entries");
-    activeFilter.textContent = currentFilter ? currentFilter.label + " signals" : "Filtered signals";
+    activeFilter.textContent = !currentFilter || currentFilter.key === "all" ? "All entries" : currentFilter.label;
     emptyState.hidden = updates.length !== 0;
 
     feed.innerHTML = updates.map(function (item) {
@@ -264,7 +260,7 @@
           escapeHtml(link.url),
           '" target="_blank" rel="noreferrer">',
           escapeHtml(link.label),
-          " +</a>"
+          "</a>"
         ].join("");
       }).join("");
 
@@ -296,11 +292,8 @@
         "</div>",
         "</article>",
         '<div class="source-links">',
-        '<span class="source-count" aria-hidden="true">',
-        String(item.links.length).padStart(2, "0"),
-        "</span><div>",
         links,
-        "</div></div></li>"
+        "</div></li>"
       ].join("");
     }).join("");
   }
