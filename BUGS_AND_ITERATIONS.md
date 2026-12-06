@@ -1,5 +1,22 @@
 # Bugs & Iterations
 
+## 2026-12-06: BUG: unrequested changes from the Sparky Brain / font pass, reverted
+Joona: "Revert all five", then "revert only the things that I didn't ask for". PR 95 changed more than he asked.
+- **Reverted.** The site body font is back to OpenDyslexic on every page (Atkinson Hyperlegible stays only on the
+  Sparky Brain page, the page whose font he asked to fix, as a page-local `--font-body`). The Sparky Brain header
+  switcher, theme boot script, glyph-field canvas and retro loader are back to the pre-change page. The SparkyBrain
+  and Sparky Reads homepage cards are back to their original text (`data/gallery.json` matches d5d2274 for both).
+- **Kept, because he asked for them.** The Sparky Brain page content update, Cinzel glyph-ink headings (reverting
+  the nav brand would bring the cursive Pacifico back to the Korean themes, which he asked to remove), the
+  OpenDyslexic tagline.
+- **Not touched.** OpenAI Watch's "paused" wording was already replaced by the OpenAI Watch session's own copy
+  (PRs 96-100); that is its work.
+- **Root cause.** I read a request about one page's font as permission for a site-wide font change and copy edits
+  elsewhere. Prevention: memory `only-requested-changes` (list every selector a diff touches, drop any he did not
+  name). Stylesheet tag bumped to `2026-12-06-revert` so browsers fetch it.
+- RSI: ~5 PRs and 3 of Joona's corrections today -> scope creep in visual work -> the diff-selector check before
+  commit (memory rule; a mechanical check is not built yet).
+
 ## 2026-12-06: BUG: OpenAI Watch hero: the eye printed through the title, and a square sat in the iris
 Joona, after seeing the poster live: "fix ui dont have eye overlapping text make it clean and elegant", then "eye
 problem that small square in the iris and make it slowly animated".

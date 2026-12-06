@@ -49,9 +49,7 @@
   --font-display: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
   --font-pixel:   'Press Start 2P', monospace;
   --font-mono:    'DM Mono', 'Courier New', monospace;
-  /* Body: Atkinson Hyperlegible (2026-12-06, Joona: "the font of this site is bad"). OpenDyslexic's wide,
-     weighted letters made every page read as one heavy block; it stays vendored above for opt-in elements. */
-  --font-body:    'Atkinson Hyperlegible', system-ui, -apple-system, 'SF Pro Rounded', 'Segoe UI', Roboto, sans-serif;
+  --font-body:    'OpenDyslexic', 'Atkinson Hyperlegible', system-ui, -apple-system, 'SF Pro Rounded', 'Segoe UI', Roboto, sans-serif;
 
   /* Symmetric layout rhythm — every gap in the hero is a multiple of these */
   --gap-xs: 8px;
