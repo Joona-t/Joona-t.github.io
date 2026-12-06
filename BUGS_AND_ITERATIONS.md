@@ -1,5 +1,35 @@
 # Bugs & Iterations
 
+## 2026-12-06: BUG: OpenAI Watch hero: the eye printed through the title, and a square sat in the iris
+Joona, after seeing the poster live: "fix ui dont have eye overlapping text make it clean and elegant", then "eye
+problem that small square in the iris and make it slowly animated".
+- **Root cause.** I copied the overprint from the reference covers (ink lines running through the letters) and
+  cropped the eye off the right edge. On a page that people read it made the title busy and hard to read, and on
+  phones the halftone ran straight through "OPENAI". The square was a "window highlight" I knocked out of the iris;
+  at this size it read as a rendering fault. Why it was missed: I judged the hero as a poster, not as a heading.
+- **Fix, in the layout.** The title and the eye now sit in separate grid cells: eye beside the title on wide
+  screens, above it on phones, always whole. The picture clipped into the letters is gone. The sunburst is a halo
+  behind the eye that fades out inside the eye's own column. The stamp sits above the title, in the text column.
+- **Fix, in the drawing** (`scripts/make_openai_watch_eye.py`): the highlight square and dot are removed; the
+  picture has a margin so no brow stroke is cut; the halftone ends in an oval, not at the picture's straight edge.
+- **Slow motion.** The iris drifts to each side and back over 20 seconds with rests between, the pupil widens and
+  narrows over 10 seconds, and the rays turn one ray-width every 30 seconds. Visitors who ask for reduced motion
+  get `eye-still.svg` through `<picture media>` and still rays: a picture did not see the reduced-motion setting in
+  the test (the iris kept moving), so the page chooses the file. Measured in headless Chromium at 1440 px: 120
+  frames a second, 0 long tasks in 4 seconds. Not tested in Safari or Firefox; if a browser does not run motion
+  inside a picture, the eye is simply still.
+- **Cache.** `eye.svg` changed, and the CDN keeps it like a script, so the validator's `--stamp` now gives SVG
+  references a content key too (and reads `srcset`).
+- **Check that makes the class fail:** `scripts/check_openai_watch_hero.py` (eye box and ray halo against every
+  line of hero text, a picture clipped into the title, sideways scroll, motion on and off; 2 themes x 7 widths).
+  On the design it replaces: 43 failures. On this one: 0. Its `--selftest` pulls the eye over the title and must
+  fail (16 failures).
+- Other checks: layout check 14 combinations, 0 problems; contrast 2,813 text elements per theme at 3 widths, 0
+  below AA; validator passed (252 signals).
+- RSI: one rework round of a design shipped the same morning -> top loss was shipping a taste call (overprint)
+  without showing Joona a still first -> the hero check now blocks art over text; a look this different from the
+  reference's clean parts gets a screenshot to Joona before it merges.
+
 ## 2026-12-06: ITER: OpenAI Watch redrawn as a three-ink poster
 Joona, with four "1984" book covers as reference: "update the theme and visuals to this style, becuase codex made
 openai slop". The old page was the generic dark dashboard: glowing globe image, pulse dots, `/ 001` section numbers,
