@@ -1,5 +1,33 @@
 # Bugs & Iterations
 
+## 2026-12-06: ITER: OpenAI Watch redrawn as a three-ink poster
+Joona, with four "1984" book covers as reference: "update the theme and visuals to this style, becuase codex made
+openai slop". The old page was the generic dark dashboard: glowing globe image, pulse dots, `/ 001` section numbers,
+eyebrow labels, a cycling theme button.
+- **Look.** Three inks (poster red `#c8251b`, ink `#120d0b`, bone `#fff6e4`) on a cream page, blue `#1d5a86` only for
+  Anthropic in the comparison. Display type is Anton, body is Atkinson Hyperlegible (both SIL OFL 1.1, self-hosted,
+  licence texts in `openai-watch/assets/fonts/`). The hero is the poster: the title set colossal in bone on red, an
+  engraved eye beside it, sunburst rays behind, a rubber-stamp "Not affiliated with OpenAI".
+- **The eye is ours.** `scripts/make_openai_watch_eye.py` draws it (contour lines, lashes, iris spokes, halftone dots;
+  fixed seed, 42 KB SVG). No cover artwork was copied. The same image is laid on the title with `background-clip:
+  text`, so the ink lines print through the letters the way the reference covers overprint, while the title stays
+  real text for screen readers and search.
+- **Two themes, a dropdown.** "Paper" (cream) and "Night" (ink), picked from a `Change theme` menu instead of the
+  cycling button; the default follows the system setting and old saved values ("beige", "dark") still work.
+- **Removed.** `signal-globe.png` (3.4 MB), pulse dots, section numbers, the "+" on link text, zero-padded counts.
+  The page now loads 76 KB of art and fonts in place of the 3.4 MB image. The footer gained the Sparky mascot link.
+- **Found by the checks.** Layout check, first run: 2 problems (the "OpenAI vs Anthropic" heading ran into its
+  paragraph at 768 px in both themes, its column too narrow for one word); section headings now stack below 68rem;
+  re-run: 14 combinations (2 themes x 7 widths), 0 problems. From my own screenshots: the phone search hint was cut
+  off (the sort button now sits under the box), the comparison's first column was squeezed (fixed column widths),
+  the halftone ended in a straight line (edge fade in the generator), very wide screens left a gap beside the eye.
+- **Contrast.** 2,811 text elements measured against their painted background in each theme at 1440, 768 and 390 px
+  with transitions off: 0 below WCAG AA; lowest 5.15:1 (red dates on the cream panel). Not measured by script: hover
+  states, and the title where ink lines cross the letters (decorative; the letter fill is bone on red, 5.23:1).
+- Data, entries and the daily procedure are unchanged; the daily run still edits only `updates.js` and the cache key.
+- RSI: six render rounds (time not measured) -> top loss was tuning the hero by eye at one width, then finding other
+  widths broken -> every hero length now derives from one variable (`--u`), and the layout check ran before commit.
+
 ## 2026-12-06: BUG: OpenAI Watch missed five official pages, and a second publish in one day did not reach visitors
 Found while checking the Mac mini's first run of the daily job (Joona: "Set it up so the Mac Mini does the drop. I
 always had it at around 9 a.m. Helsinki time").
