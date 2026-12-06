@@ -1505,7 +1505,18 @@ html:is(.theme-bubblegum,.theme-kr) .notice-link {
 }
 html:is(.theme-bubblegum,.theme-kr) .notice-link:hover { color: var(--ls-text-strong); border-color: var(--ls-pink-deep); }
 
-/* ── MISSION ────────────────────────────────────────────────────────────────*/
+/* ── MISSION ────────────────────────────────────────────────────────────────
+   The statement sits in a glass card like the support card (2026-12-06, Joona: "there should be some sort of card.
+   Because the contrast of the background makes the text a little bit hard to read"). */
+html:is(.theme-bubblegum,.theme-kr) .mission-inner {
+  background: var(--ls-glass);
+  border-radius: var(--ls-radius);
+  box-shadow: var(--ls-glow);
+  padding: 32px 36px 24px;
+}
+@media (max-width: 560px) {
+  html:is(.theme-bubblegum,.theme-kr) .mission-inner { padding: 24px 20px 18px; }
+}
 html:is(.theme-bubblegum,.theme-kr) .mission-text { color: var(--ls-text); }
 html:is(.theme-bubblegum,.theme-kr) .mission-sparkles {
   color: var(--ls-pink-accent);

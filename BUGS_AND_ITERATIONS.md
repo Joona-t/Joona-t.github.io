@@ -1,5 +1,12 @@
 # Bugs & Iterations
 
+## 2026-12-06: ITER: the mission statement sits in a card on the Korean themes
+Joona: "there should be some sort of card. Because the contrast of the background makes the text a little bit hard
+to read". Basalt and cream already framed `.mission-inner`; the Korean themes left the text on the open background.
+They now give it the theme's own glass card (`--ls-glass`, `--ls-radius`, `--ls-glow`, as the support card), with
+padding (24/20 px on phones). Text, font (OpenDyslexic) and size unchanged. Screenshots: Holo, Seoul, Gingham, Neon
+at 1280 and 390 px. RSI: one pass, no re-work -> none.
+
 ## 2026-12-06: BUG: unrequested changes from the Sparky Brain / font pass, reverted
 Joona: "Revert all five", then "revert only the things that I didn't ask for". PR 95 changed more than he asked.
 - **Reverted.** The site body font is back to OpenDyslexic on every page (Atkinson Hyperlegible stays only on the
