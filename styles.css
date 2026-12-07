@@ -107,6 +107,12 @@
 /* ══════════════════════════════════ RESET ═══════════════════════════════════ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
+/* Desktop renders at 75%, the size Joona reads it at (2026-12-07: "lovespark.love is too zoomed in when I have
+   100% in chrome zoom, I use 75%"). CSS zoom scales px layouts the way browser zoom does; media queries still see
+   the real window, so phones and tablets (< 1024px) are untouched. --page-zoom lets scripts and 100vh undo it. */
+@media (min-width: 1024px) {
+  html { --page-zoom: 0.75; zoom: 0.75; }
+}
 
 body {
   font-family: var(--font-body);
@@ -116,7 +122,7 @@ body {
   /* Flat pastel pink "paper" + subtle grain. Matches the hero MP4 bg
      exactly (#FFE0EC) so the video dissolves into the page. */
   background-color: var(--paper-pink);
-  min-height: 100vh;
+  min-height: calc(100vh / var(--page-zoom, 1));
   overflow-x: hidden;
   cursor: default;
 }
