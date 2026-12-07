@@ -74,8 +74,11 @@
   }
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = document.documentElement.clientWidth || window.innerWidth; H = window.innerHeight;   // clientWidth: excludes a classic scrollbar
+    // Desktop pages render under CSS zoom (styles.css): the window is 1/z layout px wide, and each layout px covers
+    // z screen px, so the canvas is sized in layout px and its backing store in screen px.
+    var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    dpr = Math.min(window.devicePixelRatio || 1, 2) * z;
+    W = (document.documentElement.clientWidth || window.innerWidth) / z; H = window.innerHeight / z;   // clientWidth: excludes a classic scrollbar
     var cw0 = Math.ceil(W * dpr), ch0 = Math.ceil(H * dpr);
     // Reallocating a full-screen canvas is the expensive part: only do it when the size really changed.
     if (canvas.width !== cw0 || canvas.height !== ch0) { canvas.width = cw0; canvas.height = ch0; }

@@ -1,5 +1,25 @@
 # Bugs & Iterations
 
+## 2026-12-07: ITER: desktop renders at 75%, the size Joona reads it at
+Joona: "lovespark.love is too zoomed in when I have 100% in chrome zoom, I use 75% ... I want it to be more zoomed
+out". `styles.css` (shared by /, /reads/, /sparky-brain/) sets `html { zoom: 0.75 }` from 1024px up; phones and
+tablets are untouched (media queries see the real window; at 375px zoom stays 1). 787 px values against 24 rem made a
+root font-size change useless, so CSS zoom is the only way to scale it like browser zoom.
+- CSS zoom splits units: pointer coordinates, getBoundingClientRect and innerWidth are screen px; offsets, CSS lengths
+  and viewport units are layout px drawn at 0.75. Measured in Chrome at 1600x1000 and fixed where code mixed them:
+  - the glyph-field canvas covered 1200x750 of the window: now sized in layout px, backing store unchanged (3200x2000);
+  - the theme-wipe circle landed at 0.75x its point (300,225 for 400,300): converted to layout px, now exact;
+  - card glow `--mx/--my`, retro cursor sparks and the hero orbit's width budget: converted the same way
+    (glow measured 134,54 = expected); `body { min-height }` divides 100vh by `--page-zoom`.
+- Version tags bumped on styles.css, script.js and glyph-field.js (the last had none), so visitors get the new files.
+- New check: `check_page_layout.py` fails when a fixed full-screen canvas does not cover the window. On the old
+  glyph-field.js: FAIL (1080x675 of 1440x900, every theme); on this one: 0. Full gate with it: / and /reads/
+  49 combinations each, 0 problems. /sparky-brain/ fails only at 360 and 390px (theme pills and nav on the title),
+  the same on main (4, 14 and 11 problems in three main runs): pre-existing, not touched by this change.
+- Screenshots: home in holo mochi, /reads/ in basalt and cream, /sparky-brain/ in cream, phone at 375px.
+- RSI: one pass, about 50 min -> top loss: the unit split under CSS zoom, found by measuring each site, not by
+  reading -> fix: the canvas-coverage check above, and `pageZoom()` in script.js for any new pointer code.
+
 ## 2026-12-07: ITER: AI Snake Oil finished; the shelf's "All" filter moves to the end
 Joona: "finished snake oil as well" and "have all place last". AI Snake Oil marked finished through the Sparky Reads
 CLI (full title: the short "Snake Oil" tied with In Praise of Idleness in its fuzzy search; library backed up first)
