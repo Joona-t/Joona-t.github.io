@@ -2,22 +2,6 @@
  "schema": 1,
  "books": [
   {
-   "title": "AI Snake Oil: What Artificial Intelligence Can Do, What It Can't, and How to Tell the Difference",
-   "author": "Arvind Narayanan",
-   "status": "reading",
-   "cover": "https://books.google.com/books/content?id=cdX9EAAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
-   "series": null,
-   "seriesPosition": null,
-   "year": 2024,
-   "pages": 384,
-   "page": 196,
-   "percent": 51,
-   "rating": null,
-   "favorite": true,
-   "started": null,
-   "finished": null
-  },
-  {
    "title": "12 Rules for Life: An Antidote to Chaos",
    "author": "Jordan B. Peterson",
    "status": "reading",
@@ -544,6 +528,22 @@
    "favorite": false,
    "started": null,
    "finished": null
+  },
+  {
+   "title": "AI Snake Oil: What Artificial Intelligence Can Do, What It Can't, and How to Tell the Difference",
+   "author": "Arvind Narayanan",
+   "status": "finished",
+   "cover": "https://books.google.com/books/content?id=cdX9EAAAQBAJ&printsec=frontcover&img=1&zoom=1&source=gbs_api",
+   "series": null,
+   "seriesPosition": null,
+   "year": 2024,
+   "pages": 384,
+   "page": null,
+   "percent": null,
+   "rating": null,
+   "favorite": true,
+   "started": null,
+   "finished": "2026-12-07"
   },
   {
    "title": "Meditations",
