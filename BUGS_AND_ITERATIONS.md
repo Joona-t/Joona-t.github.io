@@ -1,5 +1,12 @@
 # Bugs & Iterations
 
+## 2026-12-07: ITER: the homepage links the public Sparky Reads shelf
+Joona: "Yes, link it". The read-only shelf at /reads/ has been live since 2026-12-05 (7b20d01) but nothing on the
+homepage pointed to it. A live card "Joona's Reading Shelf" ("See the shelf", lovespark.love/reads/) now sits beside
+the two Sparky Reads cards in Mac & iOS, added in `data/gallery.json` and generated with `build-gallery.py`
+(`--check` in sync, 38 cards). Layout check: 49 combinations (7 themes x 7 widths), 0 problems; looked at the card in
+Seoul Y2K and basalt. RSI: one pass -> none.
+
 ## 2026-12-06: ITER: OpenAI Watch eye blinks at the end of each cycle
 Joona: "At the end of the current animation, I want it to be able to blend. blink not blend".
 - The eye blinks once at the end of its 20 second cycle, after the iris has come back to the middle: it closes in
