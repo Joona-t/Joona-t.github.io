@@ -1,5 +1,13 @@
 # Bugs & Iterations
 
+## 2026-12-07: ITER: Meditations moved to Finished on the public shelf
+Joona: "meditations is read". Marked finished in the Sparky Reads library through its own CLI
+(`reads status "Meditations" finished`, event 157, agent claude-code; library backed up first), then
+`scripts/publish_reads_shelf.py` regenerated `reads/shelf.json` (`--check` up to date): 22 reading, 12 up next,
+23 finished, Meditations first under Finished, dated 2026-12-07. Looked at /reads/ with the Finished filter.
+Noted, not changed: the library's doctor reports projection drift that was there before this change (48 books store
+empty lists for unused fields that a replay leaves out; no values differ). RSI: one pass -> none.
+
 ## 2026-12-07: ITER: the homepage links the public Sparky Reads shelf
 Joona: "Yes, link it". The read-only shelf at /reads/ has been live since 2026-12-05 (7b20d01) but nothing on the
 homepage pointed to it. A live card "Joona's Reading Shelf" ("See the shelf", lovespark.love/reads/) now sits beside
