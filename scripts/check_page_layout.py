@@ -56,6 +56,15 @@ JS = r"""() => {
   scrollTo(9999, scrollY); const sx = scrollX; scrollTo(0, scrollY);   // can the page actually be moved sideways?
   const sw = document.documentElement.scrollWidth;
   if (sw > vw + 1 || sx > 0) out.push(`sideways scroll: page is ${sw}px wide in a ${vw}px window`);
+  // a fixed full-screen canvas (the glyph field) must cover the whole window: under the desktop CSS zoom it was sized
+  // from innerWidth in layout px and covered only 75% of it (2026-12-07)
+  for (const c of document.querySelectorAll("canvas")) {
+    if (getComputedStyle(c).position !== "fixed" || (c.checkVisibility && !c.checkVisibility())) continue;
+    const r = c.getBoundingClientRect(), vh = innerHeight;
+    if (r.width < vw * 0.5 && r.height < vh * 0.5) continue;   // a small fixed canvas is not a backdrop
+    if (r.left > 1 || r.top > 1 || r.right < vw - 1 || r.bottom < vh - 1)
+      out.push(`full-screen canvas #${c.id} covers ${Math.round(r.width)}x${Math.round(r.height)} of a ${vw}x${vh} window`);
+  }
   // checkVisibility() is also false inside a closed <details> (its content is content-visibility: hidden, so computed
   // display/visibility still read as shown): the home page's collapsed panels were 2,400+ false text-on-text flags.
   const visible = (el) => { const s = getComputedStyle(el); return s.visibility !== "hidden" && s.display !== "none" && +s.opacity > 0.05
