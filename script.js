@@ -6,6 +6,9 @@
 // paused on their poster.
 const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mqFine = window.matchMedia('(hover: hover) and (pointer: fine)');
+// Desktop pages render under CSS zoom (styles.css, html { zoom }): pointer coordinates, getBoundingClientRect and
+// innerWidth are screen px, while offsets and CSS lengths are layout px. Divide screen px by this to get layout px.
+const pageZoom = () => parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
 
 // ══════════════════════════════════════════════════════════════════════════════
 // THEME SWITCHER (Joona, 2026-12-04) — basalt / cream as one-click pills, then a
@@ -140,10 +143,12 @@ const themeWarm = (function () {
         apply(theme);
         return;
       }
+      // The clip circle is drawn in layout px (the root's zoom applies to it); rects and innerWidth are screen px.
+      const z = pageZoom();
       const r = from.getBoundingClientRect();
-      const x = r.left + r.width / 2;
-      const y = r.top + r.height / 2;
-      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const x = (r.left + r.width / 2) / z;
+      const y = (r.top + r.height / 2) / z;
+      const radius = Math.hypot(Math.max(x, innerWidth / z - x), Math.max(y, innerHeight / z - y));
       root.classList.add('is-theme-wipe');
       let vt;
       try {
@@ -373,7 +378,7 @@ const isMotionTheme = () => {
     const cy = docTop(host) + host.offsetHeight / 2 + (HEART_CY - 0.5) * size;
     const bar = document.querySelector('.site-bar'), mark = document.querySelector('.hero-mark');
     const up = cy - (bar ? bar.offsetHeight : 0), down = mark && mark.offsetHeight ? docTop(mark) - cy : up;
-    const hMax = Math.min(up, down) - 14, wMax = innerWidth / 2 - 14;
+    const hMax = Math.min(up, down) - 14, wMax = innerWidth / pageZoom() / 2 - 14;   // layout px, like the offsets
     const sx = Math.min(1, wMax / FULL_R);
     scale = Math.max(0.6, sx);
     // Fit one orbit: radius a, tilt lowered until it fits the room, half-height b at least the silhouette's and at
@@ -732,8 +737,9 @@ const isMotionTheme = () => {
     const ny = (e.clientY - box.top) / box.height;
     card.style.setProperty('--rx', ((nx - 0.5) * 2).toFixed(3));
     card.style.setProperty('--ry', ((ny - 0.5) * 2).toFixed(3));
-    card.style.setProperty('--mx', (e.clientX - bb.left).toFixed(0) + 'px');
-    card.style.setProperty('--my', (e.clientY - bb.top).toFixed(0) + 'px');
+    const z = pageZoom();   // pointer and rects are screen px; --mx/--my are read as layout px
+    card.style.setProperty('--mx', ((e.clientX - bb.left) / z).toFixed(0) + 'px');
+    card.style.setProperty('--my', ((e.clientY - bb.top) / z).toFixed(0) + 'px');
   }
 
   document.addEventListener('pointermove', (e) => {
@@ -912,7 +918,8 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
   function onMove(e) {
     if (e.timeStamp - lastTime < 60) return;
     lastTime = e.timeStamp;
-    spark(e.clientX, e.clientY);
+    const z = pageZoom();
+    spark(e.clientX / z, e.clientY / z);
   }
 
   function sync() {
