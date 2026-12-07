@@ -1,5 +1,13 @@
 # Bugs & Iterations
 
+## 2026-12-07: ITER: AI Snake Oil finished; the shelf's "All" filter moves to the end
+Joona: "finished snake oil as well" and "have all place last". AI Snake Oil marked finished through the Sparky Reads
+CLI (full title: the short "Snake Oil" tied with In Praise of Idleness in its fuzzy search; library backed up first)
+and `reads/shelf.json` republished: 21 reading, 12 up next, 24 finished, AI Snake Oil first. On /reads/ the filter
+row now reads Reading, Up next, Finished, All; All stays the default. Layout check on /reads/: 49 combinations,
+0 problems; looked at it in basalt and cream. RSI: one pass -> fuzzy title match tie caught before writing -> none
+beyond passing full titles.
+
 ## 2026-12-07: ITER: Meditations moved to Finished on the public shelf
 Joona: "meditations is read". Marked finished in the Sparky Reads library through its own CLI
 (`reads status "Meditations" finished`, event 157, agent claude-code; library backed up first), then
