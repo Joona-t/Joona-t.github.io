@@ -47,6 +47,13 @@
           "title": "Sparky Reads · Web 🌐",
           "badge": "Web App",
           "desc": "Sparky Reads in the browser — same modern Goodreads alternative, same optional AI recommendations &amp; summaries, no install required."
+        },
+        {
+          "title": "Joona's Reading Shelf 📚",
+          "badge": "Live · Read-only",
+          "desc": "What I'm reading right now, what I've finished and what's next, published straight from Sparky Reads. A public peek at the shelf, no account needed.",
+          "url": "https://lovespark.love/reads/",
+          "link_label": "See the shelf ✦"
         }
       ]
     },
