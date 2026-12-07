@@ -98,22 +98,6 @@
    "finished": null
   },
   {
-   "title": "Meditations",
-   "author": "Marcus Aurelius",
-   "status": "reading",
-   "cover": "https://covers.openlibrary.org/b/id/211529-L.jpg",
-   "series": null,
-   "seriesPosition": null,
-   "year": 1626,
-   "pages": 203,
-   "page": null,
-   "percent": 0,
-   "rating": null,
-   "favorite": false,
-   "started": null,
-   "finished": null
-  },
-  {
    "title": "Memories, Dreams, Reflections",
    "author": "Carl Gustav Jung",
    "status": "reading",
@@ -560,6 +544,22 @@
    "favorite": false,
    "started": null,
    "finished": null
+  },
+  {
+   "title": "Meditations",
+   "author": "Marcus Aurelius",
+   "status": "finished",
+   "cover": "https://covers.openlibrary.org/b/id/211529-L.jpg",
+   "series": null,
+   "seriesPosition": null,
+   "year": 1626,
+   "pages": 203,
+   "page": null,
+   "percent": null,
+   "rating": null,
+   "favorite": false,
+   "started": null,
+   "finished": "2026-12-07"
   },
   {
    "title": "Children of Dune (Dune #3)",
