@@ -1,5 +1,5 @@
 window.OPENAI_WATCH = {
-  verifiedAt: "2026-12-07",
+  verifiedAt: "2026-12-08",
   sources: {
     chatgpt: "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
     api: "https://developers.openai.com/api/docs/changelog",
@@ -7,7 +7,7 @@ window.OPENAI_WATCH = {
     status: "https://status.openai.com/"
   },
   statusSnapshot: {
-    "label": "Two incidents being monitored",
+    "label": "One incident being worked on",
     "source": "https://status.openai.com/",
     "window": "As of the last check",
     "uptime": [
@@ -17,11 +17,11 @@ window.OPENAI_WATCH = {
       },
       {
         "name": "ChatGPT",
-        "value": "Monitoring: Conversation errors"
+        "value": "Identified: Conversation errors"
       },
       {
         "name": "Codex",
-        "value": "Monitoring: Cloud task errors"
+        "value": "Operational"
       },
       {
         "name": "FedRAMP",
@@ -220,7 +220,7 @@ window.OPENAI_WATCH = {
       "date": "2026-12-06",
       "status": "Unconfirmed community signal",
       "title": "Readers question a \"$3B ad run rate\" said to come from one day",
-      "summary": "A Hacker News thread titled \"OpenAI's CFO reveals \"$3B ad run rate\" was annualized off one day\" reached 344 points and 195 comments. It links to a post on X, which could not be opened here, so the headline claim is not confirmed. Commenters who describe the clip say the CFO said herself that it was one day and would take time to settle into a steady rate, and several called that a reasonable disclosure. Others called annualizing a single day misleading, and one said it showed an attitude of managing the metric. No OpenAI statement on it was found.",
+      "summary": "A Hacker News thread titled \"OpenAI's CFO reveals \"$3B ad run rate\" was annualized off one day\" reached 359 points and 199 comments. It links to a post on X, which could not be opened here, so the headline claim is not confirmed. Commenters who describe the clip say the CFO said herself that it was one day and would take time to settle into a steady rate, and several called that a reasonable disclosure. Others called annualizing a single day misleading, and one said it showed an attitude of managing the metric. No OpenAI statement on it was found.",
       "tags": [
         "advertising",
         "revenue",
@@ -228,7 +228,7 @@ window.OPENAI_WATCH = {
       ],
       "links": [
         {
-          "label": "Hacker News: 344 points, 195 comments",
+          "label": "Hacker News: 359 points, 199 comments",
           "url": "https://news.ycombinator.com/item?id=50784182"
         }
       ]
@@ -406,7 +406,7 @@ window.OPENAI_WATCH = {
       "date": "2026-11-18",
       "status": "Community campaign",
       "title": "Subscribers ask OpenAI to keep GPT-5.6 Sol",
-      "summary": "A forum thread asking OpenAI to keep GPT-5.6 Sol as a model choice has 667 posts, 6,335 views and 3,499 likes. Writers say GPT-6 feels more clinical and that the older model's warmer conversational style is what they pay for. OpenAI Support replied on November 18 that it would pass the request on and could not promise future availability or a timeline. OpenAI later set December 23 as the target date to retire Sol in Chat. A second thread, opened December 1, was merged into it on December 6. A separate thread from December 3, on Sol vanishing from the Codex picker, has 65 posts; a forum staff reply there says Sol and Terra left the Codex picker on December 2, that existing threads keep working, and that they switch to newer models from December 23.",
+      "summary": "A forum thread asking OpenAI to keep GPT-5.6 Sol as a model choice has 731 posts, 6,972 views and 3,701 likes. Writers say GPT-6 feels more clinical and that the older model's warmer conversational style is what they pay for. OpenAI Support replied on November 18 that it would pass the request on and could not promise future availability or a timeline. OpenAI later set December 23 as the target date to retire Sol in Chat. A second thread, opened December 1, was merged into it on December 6. A separate thread from December 3, on Sol vanishing from the Codex picker, has 65 posts; a forum staff reply there says Sol and Terra left the Codex picker on December 2, that existing threads keep working, and that they switch to newer models from December 23.",
       "tags": [
         "gpt-5.6 sol",
         "model choice",
@@ -414,7 +414,7 @@ window.OPENAI_WATCH = {
       ],
       "links": [
         {
-          "label": "OpenAI forum: 667 posts",
+          "label": "OpenAI forum: 731 posts",
           "url": "https://community.openai.com/t/please-keep-gpt-5-6-sol-available-in-chatgpt/1416781"
         },
         {
