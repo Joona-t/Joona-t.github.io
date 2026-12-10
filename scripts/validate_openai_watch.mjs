@@ -47,7 +47,8 @@ const communityHosts = new Set([
   "micjm.com",
   "arynews.tv",
   "futurism.com",
-  "echo.ls"
+  "echo.ls",
+  "www.techradar.com"
 ]);
 // The comparison cites independent measurements and both vendors' own pages.
 const comparisonHosts = new Set([
