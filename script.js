@@ -44,6 +44,7 @@ const themeWarm = (function () {
     'kr-neon': { img: [at('assets/glyph-ink-kr-neon.webp')], font: SERIF },
   };
   const done = {};
+  const keep = []; // hold decoded Image refs so Blink MemoryCache retains warmed theme tiles
 
   function loadCss(href) {
     const have = [...document.querySelectorAll('link[rel="stylesheet"]')].find(l => l.href === href);
@@ -56,6 +57,7 @@ const themeWarm = (function () {
   function loadImg(src) {
     const img = new Image();
     img.src = src;
+    keep.push(img);
     return img.decode().catch(() => {});
   }
   function warm(theme) {
