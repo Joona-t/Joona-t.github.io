@@ -1,5 +1,5 @@
 window.OPENAI_WATCH = {
-  verifiedAt: "2026-12-08",
+  verifiedAt: "2026-12-10",
   sources: {
     chatgpt: "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
     api: "https://developers.openai.com/api/docs/changelog",
@@ -7,7 +7,7 @@ window.OPENAI_WATCH = {
     status: "https://status.openai.com/"
   },
   statusSnapshot: {
-    "label": "One incident being worked on",
+    "label": "All systems operational",
     "source": "https://status.openai.com/",
     "window": "As of the last check",
     "uptime": [
@@ -17,7 +17,7 @@ window.OPENAI_WATCH = {
       },
       {
         "name": "ChatGPT",
-        "value": "Identified: Conversation errors"
+        "value": "Operational"
       },
       {
         "name": "Codex",
@@ -216,6 +216,37 @@ window.OPENAI_WATCH = {
   },
   communityReports: [
     {
+      "id": "december-2026-shared-allowance-rollout-backlash",
+      "date": "2026-12-09",
+      "status": "Press reports and community reaction",
+      "title": "Subscribers say the shared allowance runs out far faster",
+      "summary": "After ChatGPT and Codex moved to one usage pool, TechRadar reported on December 1 that Plus users were using up five-hour allowances within minutes. On the OpenAI forum, a request to keep the limits separate has 939 posts, 28,121 views and 3,363 likes, and a December 7 thread on faster depletion has 12 posts and 1,036 views. Some Pro and Business subscribers report the same, and several people say they are cancelling or looking at Claude or Gemini. A staff reply on December 9 said feedback would be passed to the team. OpenAI has said it expects most users will not wait for resets more often than before, and not every account has been moved yet. The posts do not show how many people are affected.",
+      "tags": [
+        "usage limits",
+        "shared allowance",
+        "codex",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "TechRadar, December 1",
+          "url": "https://www.techradar.com/ai-platforms-assistants/im-already-down-25-percent-in-seven-minutes-chatgpt-plus-users-are-discovering-just-how-quickly-they-can-burn-through-their-new-usage-limits"
+        },
+        {
+          "label": "OpenAI forum: keep limits separate",
+          "url": "https://community.openai.com/t/please-keep-chatgpt-and-codex-usage-limits-separate-in-december-2026/1411466"
+        },
+        {
+          "label": "OpenAI forum: faster depletion",
+          "url": "https://community.openai.com/t/chatgpt-plus-significant-degradation-of-usage-limits-after-december-2026-rollout/1426961"
+        },
+        {
+          "label": "OpenAI: how the shared allowance works",
+          "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits"
+        }
+      ]
+    },
+    {
       "id": "december-2026-ad-run-rate-one-day",
       "date": "2026-12-06",
       "status": "Unconfirmed community signal",
@@ -375,7 +406,7 @@ window.OPENAI_WATCH = {
       "date": "2026-11-26",
       "status": "Change acknowledged by OpenAI",
       "title": "GPT-6.2 allowance tightened nine days after launch",
-      "summary": "ARY News reports that OpenAI's Thibault Sottiaux said on X that a launch billing error had given people more GPT-6.2 usage than intended; after the correction Astra reaches plan limits about 40% faster and Sol about 25% faster, with one banked reset per account as compensation. The Hacker News thread drew 516 points and 278 comments, and a forum request to keep ChatGPT and Codex limits separate has 471 posts and about 19,900 views.",
+      "summary": "ARY News reports that OpenAI's Thibault Sottiaux said on X that a launch billing error had given people more GPT-6.2 usage than intended; after the correction Astra reaches plan limits about 40% faster and Sol about 25% faster, with one banked reset per account as compensation. The Hacker News thread drew 516 points and 278 comments, and a forum request to keep ChatGPT and Codex limits separate had 939 posts and 28,121 views on December 10.",
       "tags": [
         "usage limits",
         "gpt-6.2",
@@ -484,6 +515,102 @@ window.OPENAI_WATCH = {
   ],
   updates: [
     {
+      "id": "chatgpt-health-lab-results-and-appointments",
+      "date": "2026-12-09",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Lab results and appointment search arrive in ChatGPT",
+      "summary": "People can connect Labcorp and Quest Diagnostics results to Health in ChatGPT to track changes or prepare questions for a doctor, and can look for doctor appointments through Zocdoc and lab appointments at the two labs, with booking on those sites. It is rolling out to Free, Go, Plus and Pro users in the U.S.",
+      "tags": [
+        "health",
+        "lab results",
+        "appointments"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-violence-interventions",
+      "date": "2026-12-09",
+      "type": "security",
+      "channel": "News",
+      "title": "ChatGPT can now warn, end a chat or pause an account over violence risk",
+      "summary": "ChatGPT is gradually adding warnings for people who appear fixated on violence, can end a concerning conversation, which then stays inaccessible, and can pause access for 24 hours when the behaviour continues. OpenAI says discussing violence is not by itself a reason, and that parents with linked accounts may be told when a teen's chat is closed or paused.",
+      "tags": [
+        "safety",
+        "violence prevention",
+        "account access",
+        "teens"
+      ],
+      "links": [
+        {
+          "label": "OpenAI announcement",
+          "url": "https://openai.com/index/violence-interventions-in-chatgpt/"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-dot-email",
+      "date": "2026-12-08",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "A dot can have its own email address",
+      "summary": "Users can give their dot an address, then forward threads or attachments to it or copy it into a conversation, without connecting their inbox; OpenAI says the dot only acts on its owner's instructions. It is rolling out to Pro and Business, and is off by default on Enterprise during the preview.",
+      "tags": [
+        "dots",
+        "email",
+        "agents"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-real-estate-agent-plugin",
+      "date": "2026-12-08",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "A Real Estate Agent plugin comes to ChatGPT",
+      "summary": "The plugin helps residential agents prepare listing and marketing material, compare properties, track deal deadlines and draft client follow-ups. It is available on web and desktop for Free, Go, Plus, Pro and Business Standard and Premium, with some workflows needing a separate app connection.",
+      "tags": [
+        "plugins",
+        "real estate"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "openai-vulnerability-response-dotnet-nemesiis",
+      "date": "2026-12-08",
+      "type": "security",
+      "channel": "News",
+      "title": "OpenAI describes helping trace a serious .NET flaw on Windows",
+      "summary": "OpenAI says Searchlight Cyber found the flaw using Codex and Daybreak models, and that OpenAI's own tests showed it allowed code to run without signing in on the Exchange server tested and with an editing account on SharePoint. Microsoft has released a security update that organisations are told to apply wherever affected .NET Framework versions are installed.",
+      "tags": [
+        "vulnerability disclosure",
+        "daybreak",
+        "codex",
+        ".net"
+      ],
+      "links": [
+        {
+          "label": "OpenAI announcement",
+          "url": "https://openai.com/index/vulnerability-response-with-ai/"
+        }
+      ]
+    },
+    {
       "id": "openai-anthropic-cryptography-weakness-statement",
       "date": "2026-12-05",
       "type": "security",
@@ -519,6 +646,25 @@ window.OPENAI_WATCH = {
         {
           "label": "ChatGPT release notes",
           "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "api-organization-admin-settings",
+      "date": "2026-12-04",
+      "type": "release",
+      "channel": "API",
+      "title": "Organisation settings and API key creation move into the Admin API",
+      "summary": "With an Admin API key, organisations can read and change their profile, choose which optional service tiers projects can use, and control whether new user-owned and service account API keys can be created.",
+      "tags": [
+        "admin api",
+        "api keys",
+        "service tiers"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
         }
       ]
     },
