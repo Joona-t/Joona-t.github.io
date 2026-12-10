@@ -5,7 +5,7 @@
 import * as THREE from '../../public/vendor/three.bundle.js';
 import { createCelMaterial, makeCelMesh } from '../render/celShader.js';
 import { createPcbTexture } from '../render/textures.js';
-import { RESISTOR_BANDS } from '../sim/circuit.js';
+import { RESISTOR_BANDS, BALLBEAM_WIRING_STEPS, ACT0_LED_STEPS } from '../sim/circuit.js';
 
 const BAND_COLORS = {
   black: 0x1e1d20,
@@ -279,6 +279,7 @@ export function buildWorkbenchHardware() {
       const ringCol =
         role === '5V' ? 0xe5484d :
         role === '3V3' ? 0xf29f24 :
+        role === 'sig5' ? 0xff6a1a : // a 5 V signal (HC-SR04 ECHO): only ever into the divider
         role === 'GND' ? 0x3b82f6 :
         role === 'pwm' ? 0xf582b4 :
         0xffd24c;
@@ -319,7 +320,9 @@ export function buildWorkbenchHardware() {
   railMinus.position.set(0, 18.8, 8.6);
   bbGroup.add(railMinus);
 
-  const colX = (k) => (k - 32) * 2.54;
+  // Joona's board: line numbers count UP toward the T-board (pi/ballbeam/wire_map.py, verified on
+  // the LCD build), so line 63 is at the T-board (left, Pi side) and line 1 at the free right end.
+  const colX = (k) => (32 - k) * 2.54;
   const rowY = { a: -13.97, b: -11.43, c: -8.89, d: -6.35, e: -3.81, f: 3.81, g: 6.35, h: 8.89, i: 11.43, j: 13.97 };
 
   // Instanced tie-point dark holes for clean authentic breadboard texture at 1 draw call!
@@ -329,15 +332,20 @@ export function buildWorkbenchHardware() {
   const inst = new THREE.InstancedMesh(holeGeo, holeMat, totalHoles);
   const dummy = new THREE.Object3D();
   let hIdx = 0;
-  const interactiveCols = new Set([20, 24, 26, 52, 55, 56, 57, 58, 59, 60]);
+  // Show a clickable ring on exactly the holes and rail spots the Act 0 / Act 3 steps name.
+  const stepPins = new Set();
+  for (const st of [...BALLBEAM_WIRING_STEPS, ...ACT0_LED_STEPS]) {
+    const ends = st.wire ? [st.wire.from, st.wire.to] : st.resistor ? st.resistor.between : [];
+    for (const [c, pin] of ends) if (c === 'bb') stepPins.add(pin);
+  }
+  for (const pin of ['c24', 'c26']) stepPins.add(pin); // Act 0 LED legs
   for (let k = 1; k <= 63; k++) {
     for (const r of Object.keys(rowY)) {
       const p = new THREE.Vector3(colX(k), rowY[r], 8.6);
       dummy.position.copy(p);
       dummy.updateMatrix();
       inst.setMatrixAt(hIdx++, dummy.matrix);
-      const show = interactiveCols.has(k) && (r === 'a' || r === 'f' || r === 'g' || r === 'j');
-      registerPin('bb', `${r}${k}`, bbGroup, p, `Breadboard ${r}${k}`, 'hole', show);
+      registerPin('bb', `${r}${k}`, bbGroup, p, `Breadboard ${r}${k} (line ${k})`, 'hole', stepPins.has(`${r}${k}`));
     }
     if (k >= 6 && k <= 55) {
       const pp = new THREE.Vector3(colX(k), 22.86, 8.6);
@@ -345,18 +353,18 @@ export function buildWorkbenchHardware() {
       dummy.position.copy(pp); dummy.updateMatrix(); inst.setMatrixAt(hIdx++, dummy.matrix);
       dummy.position.copy(pm); dummy.updateMatrix(); inst.setMatrixAt(hIdx++, dummy.matrix);
     }
-    registerPin('bb', `+T${k}`, bbGroup, new THREE.Vector3(colX(k), 22.86, 8.6), `+ Rail (5V) col ${k}`, '5V', k === 58 || k === 59 || k === 20);
-    registerPin('bb', `-T${k}`, bbGroup, new THREE.Vector3(colX(k), 20.32, 8.6), `− Rail (GND) col ${k}`, 'GND', k === 55 || k === 57 || k === 60 || k === 26);
+    registerPin('bb', `+T${k}`, bbGroup, new THREE.Vector3(colX(k), 22.86, 8.6), `Top + rail by line ${k}`, '5V', stepPins.has(`+T${k}`));
+    registerPin('bb', `-T${k}`, bbGroup, new THREE.Vector3(colX(k), 20.32, 8.6), `Top − rail by line ${k}`, 'GND', stepPins.has(`-T${k}`));
   }
   inst.instanceMatrix.needsUpdate = true;
   bbGroup.add(inst);
 
-  // ---- 2. Miuzei 40-Pin GPIO T-Board Seated at Left End of Breadboard ----
+  // ---- 2. Miuzei 40-Pin GPIO T-Board Seated at the high-numbered (left) end: lines ~43-63 ----
   const tbGroup = new THREE.Group();
-  tbGroup.position.set(colX(10), 0, 8.6);
+  tbGroup.position.set(colX(54), 0, 8.6);
   bbGroup.add(tbGroup);
-  const tbStem = makeCelMesh(new THREE.BoxGeometry(54, 18, 2.2), { color: 0x266c45 }, 0.5);
-  tbStem.position.set(0, 0, 2.6);
+  const tbStem = makeCelMesh(new THREE.BoxGeometry(56, 18, 2.2), { color: 0x266c45 }, 0.5);
+  tbStem.position.set(2, 0, 2.6);
   tbGroup.add(tbStem);
   const tbHead = makeCelMesh(new THREE.BoxGeometry(15, 50, 2.2), { color: 0x266c45 }, 0.5);
   tbHead.position.set(-28, 0, 2.6);
@@ -365,18 +373,23 @@ export function buildWorkbenchHardware() {
   ribbonSock.position.set(-28, 0, 7.5);
   tbGroup.add(ribbonSock);
 
-  // Register key Pi 5 T-Board GPIO & Power pins right on the T-board!
+  // T-board pins placed by their real 40-pin header number (Raspberry Pi pinout): pins n and n+1
+  // share a position along the T-board, odd pins on one row and even pins on the other, pins 1/2
+  // at the ribbon end. Which row is odd and that pin 1 is at the ribbon end are [unverified]
+  // against Joona's T-board silkscreen; the header numbers themselves are standard.
+  const TB_PITCH = 2.54;
+  const tbPinPos = (n) => new THREE.Vector3(-19 + Math.floor((n - 1) / 2) * TB_PITCH, n % 2 ? -6.2 : 6.2, 4.4);
   const tbPins = [
-    ['5V0', -18, 6.2, '5V', 'Pi 5V0'],
-    ['3V3', -12, 6.2, '3V3', 'Pi 3.3V'],
-    ['GND', -6, 6.2, 'GND', 'Pi GND'],
-    ['GPIO18', 2, 6.2, 'pwm', 'GPIO18 (PWM)'],
-    ['GPIO16', 10, 6.2, 'sig', 'GPIO16 (TRIG)'],
-    ['GPIO26', 18, 6.2, 'sig', 'GPIO26 (ECHO 3.3V)'],
-    ['GPIO25', 14, -6.2, 'warn', 'GPIO25 (Roommate RS)'],
+    ['3V3', 1, '3V3', 'T-board 3V3 (pin 1)'],
+    ['5V0', 2, '5V', 'T-board 5V0 (pin 2)'],
+    ['GND', 6, 'GND', 'T-board GND (pin 6)'],
+    ['GPIO18', 12, 'pwm', 'T-board GPIO18 (pin 12, servo PWM)'],
+    ['GPIO25', 22, 'warn', 'T-board GPIO25 (pin 22, Roommate LCD)'],
+    ['GPIO16', 36, 'sig', 'T-board GPIO16 (pin 36, TRIG)'],
+    ['GPIO26', 37, 'sig', 'T-board GPIO26 (pin 37, ECHO via divider)'],
   ];
-  for (const [name, px, py, role, lbl] of tbPins) {
-    registerPin('tb', name, tbGroup, new THREE.Vector3(px, py, 4.4), lbl, role, true);
+  for (const [name, pinNo, role, lbl] of tbPins) {
+    registerPin('tb', name, tbGroup, tbPinPos(pinNo), lbl, role, true);
   }
 
   // ---- 3. Raspberry Pi 5 Seated Left of Breadboard + Rainbow 40-Pin Ribbon Cable ----
@@ -389,26 +402,43 @@ export function buildWorkbenchHardware() {
   const piCpu = makeCelMesh(new THREE.BoxGeometry(17, 17, 2.2), { color: 0xcbd0d8 }, 0.45);
   piCpu.position.set(-4, 0, 4.1);
   piGroup.add(piCpu);
+  const piGpio = makeCelMesh(new THREE.BoxGeometry(51, 5.4, 8.2), { color: 0x1e2026 }, 0.45);
+  piGpio.position.set(-8, 22, 6.2);
+  piGroup.add(piGpio);
   for (const [ux, uy, uw, uh, uz] of [[34, -18, 16, 16, 13], [34, 4, 17, 13, 15], [34, 20, 17, 13, 15]]) {
     const port = makeCelMesh(new THREE.BoxGeometry(uw, uh, uz), { color: 0xcfd4da }, 0.5);
     port.position.set(ux, uy, 3 + uz / 2);
     piGroup.add(port);
   }
-  // Curved grey 40-pin ribbon cable bridging Pi 5 -> T-board!
-  const ribbonCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-156, -44, 10),
-    new THREE.Vector3(-118, -50, 26),
-    new THREE.Vector3(-74, -68, 18),
-  ]);
-  const ribbonGeo = new THREE.TubeGeometry(ribbonCurve, 24, 3.6, 8, false);
-  ribbonGeo.scale(1, 3.2, 0.32);
-  const ribbonMesh = makeCelMesh(ribbonGeo, { color: 0x7e8794, rimStrength: 0.14 }, 0.45);
-  group.add(ribbonMesh);
+  // Proper flat 40-pin grey ribbon cable with red Pin-1 stripe bridging Pi 5 GPIO -> T-board socket!
+  // (Never scale world-space TubeGeometry vertices — sweep parallel ribbon strands in true world coordinates!)
+  const piSocketWorld = new THREE.Vector3(-156, -44, 10.5);
+  const tbSocketWorld = new THREE.Vector3(22 + colX(54) - 28, -68, 16.0);
+  const ribbonStrands = 7;
+  for (let s = 0; s < ribbonStrands; s++) {
+    const frac = (s / (ribbonStrands - 1) - 0.5); // -0.5 .. +0.5 across ribbon width
+    const p0 = piSocketWorld.clone().add(new THREE.Vector3(frac * 36, 0, 0));
+    const p1 = new THREE.Vector3(-130 + frac * 18, -46 + frac * 10, 26);
+    const p2 = new THREE.Vector3(-92 + frac * 8, -60 + frac * 22, 24);
+    const p3 = tbSocketWorld.clone().add(new THREE.Vector3(0, frac * 34, 0));
+    const strandCurve = new THREE.CatmullRomCurve3([p0, p1, p2, p3]);
+    const strandGeo = new THREE.TubeGeometry(strandCurve, 22, 1.35, 6, false);
+    const strandCol = s === 0 ? 0xd94848 : 0x868f9c; // red Pin-1 edge stripe!
+    const strand = makeCelMesh(strandGeo, { color: strandCol, rimStrength: 0.14 }, s === 0 || s === ribbonStrands - 1 ? 0.35 : 0.0);
+    group.add(strand);
+  }
 
   // ---- 4. Act 0 Interactive LED on the Breadboard (cols 24 anode, 26 cathode) ----
   const ledGroup = new THREE.Group();
   ledGroup.position.set(colX(25), rowY.c, 8.6);
   bbGroup.add(ledGroup);
+  // Two metallic silver axial leads dropping straight into holes c24 (+2.54) and c26 (-2.54)!
+  for (const lx of [-2.54, 2.54]) {
+    const leg = makeCelMesh(new THREE.CylinderGeometry(0.38, 0.38, 6.2, 8), { color: 0xc8ccd2 }, 0.18);
+    leg.rotation.x = Math.PI / 2;
+    leg.position.set(lx, 0, 3.1);
+    ledGroup.add(leg);
+  }
   const ledDomeMat = createCelMaterial({
     color: 0xff5a8a,
     emissive: 0xff2b6d,
@@ -417,9 +447,13 @@ export function buildWorkbenchHardware() {
     opacity: 0.88,
     rimStrength: 0.35,
   });
-  const ledDome = makeCelMesh(new THREE.CapsuleGeometry(3.2, 4.5, 8, 14), ledDomeMat, 0.45);
+  const ledCollar = makeCelMesh(new THREE.CylinderGeometry(3.6, 3.6, 1.2, 16), ledDomeMat, 0.35);
+  ledCollar.rotation.x = Math.PI / 2;
+  ledCollar.position.z = 6.2;
+  ledGroup.add(ledCollar);
+  const ledDome = makeCelMesh(new THREE.CapsuleGeometry(3.1, 4.2, 8, 14), ledDomeMat, 0.45);
   ledDome.rotation.x = Math.PI / 2;
-  ledDome.position.z = 9;
+  ledDome.position.z = 10.2;
   ledGroup.add(ledDome);
   const ledGlowLight = new THREE.PointLight(0xff4f9a, 0, 110);
   ledGlowLight.position.set(0, 0, 16);
@@ -499,13 +533,14 @@ export function buildWorkbenchHardware() {
       }
       const body = makeCelMesh(new THREE.CylinderGeometry(1.75, 1.75, 7.2, 14), { color: 0x5ca4d6 }, 0.35);
       bodyGroup.add(body);
-      const bands = RESISTOR_BANDS[r.ohms] || ['brown', 'black', 'red', 'gold'];
+      const bands = RESISTOR_BANDS[r.ohms] || ['brown', 'black', 'black', 'brown', 'brown'];
       bands.forEach((bName, bIdx) => {
         const ring = new THREE.Mesh(
-          new THREE.CylinderGeometry(1.85, 1.85, 0.85, 14),
+          new THREE.CylinderGeometry(1.85, 1.85, 0.7, 14),
           new THREE.MeshBasicMaterial({ color: BAND_COLORS[bName] ?? 0x111111 })
         );
-        ring.position.y = -2.1 + bIdx * 1.4;
+        // 5 bands: four close together, the tolerance band set apart at the far end
+        ring.position.y = bIdx < 4 ? -2.7 + bIdx * 1.1 : 2.7;
         bodyGroup.add(ring);
       });
       resistorLayer.add(bodyGroup);
