@@ -1,5 +1,21 @@
 # Bugs & Iterations
 
+## 2026-12-11: ITER: Kotoba Village sneak peek reshot in the new open village
+Joona: "if the village is now updated in terms of graphics, let's update the pictures on the LoveSpark page". The six
+shots were from 2026-11-14 and showed the old ring-street village; the game now opens in 言の葉の里 (the open village).
+Reshot from the game's committed state, kotoba `kotoba/week-2` at 29c9ada (v0.1.93), served locally and captured on the
+Mac mini in Chrome on the GPU (ANGLE Metal, Apple M4) at 1600x1000, saved as JPEG quality 85 (153-264 KB). Same file
+names; only the six `alt` texts and captions in `#gal-kotoba-village` changed. 01 the Great gate at night, 02 the avenue
+and the Word Cliff by day, 03 Hana-sensei at the training hall (day), 04 Yuki at the bath house (dusk), 05 Taro at his
+dango shop (dusk), 06 the bath-house street at night. 43 candidate frames looked at; rejected: an aerial view (a villager stood
+on a roof), a dango-shop frame with a strolling villager in front of Taro, a blank wall at the shrine. Scenic shots hide
+the HUD; dialogue shots keep the dialogue box but hide its voice-source line (the builder's note), which the game still
+shows to players. Panel check (`scripts/check_gallery_panel.py`, run with the two theme pills main has, basalt and
+parchment): 0 problems over 6 theme x width combinations; scrolled screenshots of every figure looked at in both themes
+at 1440, 768 and 390.
+- RSI: one pass -> top loss: the panel check still lists bubblegum and pink pills that main no longer has, so it
+  crashed on its first run -> fix: not changed here (only requested changes); noted for its owner.
+
 ## 2026-12-07: ITER: desktop renders at 75%, the size Joona reads it at
 Joona: "lovespark.love is too zoomed in when I have 100% in chrome zoom, I use 75% ... I want it to be more zoomed
 out". `styles.css` (shared by /, /reads/, /sparky-brain/) sets `html { zoom: 0.75 }` from 1024px up; phones and
