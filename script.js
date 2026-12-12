@@ -31,7 +31,7 @@ const themeWarm = (function () {
   // /reads/ the bare 'assets/…' paths 404'd and retro's sheet never loaded (2026-12-05).
   const SITE = new URL('.', (document.currentScript && document.currentScript.src) || location.href);
   const at = p => new URL(p, SITE).href;
-  const RETRO_CSS = [at('archive/styles-retro.css?v=2026-12-04b'), 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'];
+  const RETRO_CSS = [at('archive/styles-retro.css?v=2026-12-12-perf')];
   const SERIF = ['500 1em Cinzel', '600 1em Cinzel', '700 1em Cinzel', '500 1em "Cormorant Garamond"', '600 1em "Cormorant Garamond"'];
   const FILES = {
     basalt: { img: [at('assets/hero-ankh-beige.webp'), at('assets/glyph-ink-basalt.webp'), at('assets/hero-basalt.webp')], font: SERIF },
@@ -182,7 +182,10 @@ const themeWarm = (function () {
           { duration: 560, easing, pseudoElement: '::view-transition-new(root)' }
         );
       }).catch(() => {});
-      vt.finished.finally(() => root.classList.remove('is-theme-wipe'));
+      vt.finished.finally(() => {
+        root.classList.remove('is-theme-wipe');
+        document.dispatchEvent(new CustomEvent('lovespark:wipe-end'));
+      });
     }
 
     // Quick pills: one click switches; hover / focus starts the warm-up early.
@@ -663,16 +666,23 @@ const isMotionTheme = () => {
 
   function frame(now) {
     raf = 0;
-    if (!wrap || !heroActivity.active() || mqReduce.matches) return;
-    if (now - last >= 1000 / FPS) { t += Math.min(now - last, 100) / 1000; last = now; draw(); }
+    if (!wrap || !isMotionTheme() || !heroActivity.active() || mqReduce.matches) return;
+    if (!document.documentElement.classList.contains('is-theme-wipe') && now - last >= 1000 / FPS) { t += Math.min(now - last, 100) / 1000; last = now; draw(); }
     raf = requestAnimationFrame(frame);
   }
 
+  let layoutDirty = false;
   function sync() {
     const want = isMotionTheme();
     if (want && !wrap) build();
-    if (!want && wrap) { cancelAnimationFrame(raf); raf = 0; wrap.remove(); wrap = null; return; }
     if (!wrap) return;
+    if (!want) {
+      cancelAnimationFrame(raf); raf = 0;
+      wrap.style.display = 'none';
+      return;
+    }
+    wrap.style.display = '';
+    if (layoutDirty) { layoutDirty = false; layout(); }
     colors = readColors();
     draw();                                                          // reduced motion: this still frame only
     if (!raf && heroActivity.active() && !mqReduce.matches) { last = performance.now(); raf = requestAnimationFrame(frame); }
@@ -683,7 +693,14 @@ const isMotionTheme = () => {
   if (mqReduce.addEventListener) mqReduce.addEventListener('change', sync);
   heroActivity.subscribe(sync);
   let rz = 0;
-  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (wrap) { layout(); draw(); } }, 150); });
+  addEventListener('resize', () => {
+    clearTimeout(rz);
+    rz = setTimeout(() => {
+      if (!wrap) return;
+      if (isMotionTheme()) { layout(); draw(); }
+      else { layoutDirty = true; }
+    }, 150);
+  });
 })();
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -967,22 +984,27 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     const retro = root.classList.contains('theme-retro');
     const motion = retro && !mqReduce.matches;
     const wantTrail = motion && mqFine.matches && !!Element.prototype.animate;
-    if (motion && !field) { buildField(); buildBurst(); }
     if (!motion && field) { field.remove(); field = null; if (burst) { burst.remove(); burst = null; } }
+    if (!wantTrail && trail) {
+      document.removeEventListener('pointermove', onMove);
+      trail.remove(); trail = null; pool = []; next = 0;
+    }
+    // Wait for the 560 ms View Transition wipe to finish before mounting 48 text-shadow
+    // sparkles and rotating starbursts so they don't re-rasterize the live wipe snapshot.
+    if (motion && root.classList.contains('is-theme-wipe')) return;
+    if (motion && !field) { buildField(); buildBurst(); }
     if (wantTrail && !trail) {
       trail = el('div', { id: 'cursor-sparks' });
       trail.setAttribute('aria-hidden', 'true');
       pool = Array.from({ length: 12 }, () => trail.appendChild(el('span')));
       document.body.prepend(trail);
       document.addEventListener('pointermove', onMove, { passive: true });
-    } else if (!wantTrail && trail) {
-      document.removeEventListener('pointermove', onMove);
-      trail.remove(); trail = null; pool = []; next = 0;
     }
   }
 
   sync();
   document.addEventListener('lovespark:theme', sync);
+  document.addEventListener('lovespark:wipe-end', sync);
   if (mqReduce.addEventListener) mqReduce.addEventListener('change', sync);
   if (mqFine.addEventListener) mqFine.addEventListener('change', sync);
 })();

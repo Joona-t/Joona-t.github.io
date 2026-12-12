@@ -32,7 +32,8 @@
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var dpr = 1, W = 0, H = 0, cols = 0, rows = 0;
-  var atlas = null, prev = null, colMask = null, colX = null;
+  var atlas = null, atlasCache = {}, prev = null, colMask = null, colX = null;
+  var currentInk = '#5e3a24', paintedInk = '', needsResize = false;
   var t0 = performance.now(), lastFrame = 0, raf = 0, scrollY = window.scrollY;
 
   // ---- value noise (hash lattice + smoothstep), two octaves ----------------
@@ -54,34 +55,49 @@
   }
   function smooth(e0, e1, x) { var k = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return k * k * (3 - 2 * k); }
 
-  // ---- atlas: one sprite per ramp glyph, in the theme ink ------------------
-  function buildAtlas() {
-    var cs = getComputedStyle(document.documentElement);
-    var ink = cs.getPropertyValue('--field-ink').trim() || '#5e3a24';
-    var alpha = parseFloat(cs.getPropertyValue('--field-alpha')) || 0.1;
+  // ---- atlas: one sprite per ramp glyph, cached per ink & cell size --------
+  // Strength (--field-alpha) is applied via CSS opacity on #glyphField.on, so
+  // switching themes only needs a single GPU source-in fillRect on the existing
+  // canvas instead of repainting ~19,000 cells synchronously during the wipe.
+  function buildAtlas(ink) {
+    currentInk = ink || (getComputedStyle(document.documentElement).getPropertyValue('--field-ink').trim() || '#5e3a24');
     var cw = Math.ceil(CELL_W * dpr), ch = Math.ceil(CELL_H * dpr);
-    atlas = document.createElement('canvas');
-    atlas.width = cw * RAMP.length; atlas.height = ch;
-    var a = atlas.getContext('2d');
+    var key = currentInk + '|' + cw + 'x' + ch;
+    if (atlasCache[key]) { atlas = atlasCache[key]; return; }
+    var c = document.createElement('canvas');
+    c.width = cw * RAMP.length; c.height = ch;
+    var a = c.getContext('2d');
     a.font = (FONT_PX * dpr) + 'px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
     a.textAlign = 'center'; a.textBaseline = 'middle';
-    a.fillStyle = ink;
+    a.fillStyle = currentInk;
     for (var i = 1; i < RAMP.length; i++) {
-      a.globalAlpha = alpha * (0.55 + 0.45 * i / (RAMP.length - 1));   // denser glyphs carry a touch more ink
+      a.globalAlpha = 0.55 + 0.45 * i / (RAMP.length - 1);   // denser glyphs carry a touch more ink
       a.fillText(RAMP[i], i * cw + cw / 2, ch / 2);
     }
-    prev = null;   // force a full repaint
+    atlas = atlasCache[key] = c;
+  }
+
+  function reTint(ink) {
+    if (!canvas.width || !canvas.height || paintedInk === ink) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillStyle = ink;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.restore();
+    paintedInk = ink;
   }
 
   function resize() {
+    needsResize = false;
     // Desktop pages render under CSS zoom (styles.css): the window is 1/z layout px wide, and each layout px covers
     // z screen px, so the canvas is sized in layout px and its backing store in screen px.
     var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
     dpr = Math.min(window.devicePixelRatio || 1, 2) * z;
     W = (document.documentElement.clientWidth || window.innerWidth) / z; H = window.innerHeight / z;   // clientWidth: excludes a classic scrollbar
     var cw0 = Math.ceil(W * dpr), ch0 = Math.ceil(H * dpr);
+    var resized = canvas.width !== cw0 || canvas.height !== ch0;
     // Reallocating a full-screen canvas is the expensive part: only do it when the size really changed.
-    if (canvas.width !== cw0 || canvas.height !== ch0) { canvas.width = cw0; canvas.height = ch0; }
+    if (resized) { canvas.width = cw0; canvas.height = ch0; prev = null; }
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     cols = Math.ceil(W / CELL_W) + 1; rows = Math.ceil(H / CELL_H) + 1;
     // Precompute column mask & pixel x once per resize instead of 80x per column every frame.
@@ -120,6 +136,7 @@
         if (g) ctx.drawImage(atlas, g * cw, 0, cw, ch, x, y, cw, ch);
       }
     }
+    paintedInk = currentInk;
   }
 
   var on = true;   // false while the theme hides the canvas: no drawing, no animation frames
@@ -130,37 +147,55 @@
   function readTheme() {
     var cs = getComputedStyle(document.documentElement);
     on = getComputedStyle(canvas).display !== 'none';
-    return on + '|' + cs.getPropertyValue('--field-ink').trim() + '|' + cs.getPropertyValue('--field-alpha').trim();
+    var ink = cs.getPropertyValue('--field-ink').trim() || '#5e3a24';
+    var alpha = cs.getPropertyValue('--field-alpha').trim();
+    return { key: on + '|' + ink + '|' + alpha, ink: ink };
   }
-  function refreshOn() { themeKey = readTheme(); }
+  function refreshOn() { themeKey = readTheme().key; }
 
   function loop(now) {
     raf = 0;
     if (!on || document.hidden || reduce.matches) return;
-    if (now - lastFrame >= 1000 / FPS) { lastFrame = now; draw(now); }
+    if (!document.documentElement.classList.contains('is-theme-wipe') && now - lastFrame >= 1000 / FPS) { lastFrame = now; draw(now); }
     raf = requestAnimationFrame(loop);
+  }
+  function scheduleLoop() {
+    if (!reduce.matches && !document.hidden && !raf) raf = requestAnimationFrame(loop);
   }
   function start() {
     if (!on) return;
+    if (needsResize || !colMask) resize();
     draw(performance.now());
-    if (!reduce.matches && !document.hidden && !raf) raf = requestAnimationFrame(loop);
+    scheduleLoop();
   }
 
   refreshOn();
-  requestAnimationFrame(function () { resize(); start(); canvas.classList.add('on'); });
+  requestAnimationFrame(function () { if (on) { resize(); start(); } canvas.classList.add('on'); });
 
   var rt = 0;
-  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { resize(); start(); }, 120); });
+  window.addEventListener('resize', function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      if (!on) { needsResize = true; return; }
+      resize(); start();
+    }, 120);
+  });
   window.addEventListener('scroll', function () { scrollY = window.scrollY; }, { passive: true });
   document.addEventListener('visibilitychange', start);
   if (reduce.addEventListener) reduce.addEventListener('change', start);
   new MutationObserver(function () {
-    var k = readTheme();
-    if (k === themeKey) return;            // a helper class, not a theme change: nothing to do
-    themeKey = k;
+    var t = readTheme();
+    if (t.key === themeKey) return;        // a helper class, not a theme change: nothing to do
+    themeKey = t.key;
     if (!on) return;                       // hidden in this theme: loop() stops by itself
-    buildAtlas();                          // re-tint: rebuild the small sprite atlas, repaint into the same canvas
-    start();
+    if (needsResize || !colMask || !prev || prev.length !== cols * rows) {
+      resize();
+      start();
+      return;
+    }
+    buildAtlas(t.ink);                     // cached 7-glyph sprite strip for future incremental ticks
+    reTint(t.ink);                         // re-tint existing canvas in 1 GPU compositing op
+    scheduleLoop();
   })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 })();
