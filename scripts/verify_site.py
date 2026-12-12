@@ -146,6 +146,11 @@ e = subprocess.run([sys.executable, str(ROOT / "scripts/check_embeds.py"), str(R
 report["embeds"] = e.stdout.strip() or e.stderr[-200:]
 if e.returncode: fails.append("bvby-ash embeds: " + report["embeds"])
 
+m = subprocess.run([sys.executable, str(ROOT / "scripts/build_min.py"), "--check"],
+                   capture_output=True, text=True)
+report["min_assets"] = m.stdout.strip() or m.stderr[-200:]
+if m.returncode: fails.append("min assets: " + report["min_assets"])
+
 by = {}
 for r in report["switches"]: by.setdefault(r["to"], []).append(r)
 for t, rs in by.items():
