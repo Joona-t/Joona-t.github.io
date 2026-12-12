@@ -23,12 +23,14 @@ export const PI_3V3_GPIOS = new Set([
   'GPIO24', 'GPIO25', 'GPIO26', 'GPIO27',
 ]);
 
+// The Miuzei kit's resistors are blue 5-band 1 % metal film (kit_inventory.md / INVENTORY.md):
+// digit, digit, digit, multiplier, tolerance (brown = 1 %).
 export const RESISTOR_BANDS = {
-  220: ['red', 'red', 'brown', 'gold'],
-  330: ['orange', 'orange', 'brown', 'gold'],
-  1000: ['brown', 'black', 'red', 'gold'],
-  2000: ['red', 'black', 'red', 'gold'],
-  10000: ['brown', 'black', 'orange', 'gold'],
+  220: ['red', 'red', 'black', 'black', 'brown'],
+  330: ['orange', 'orange', 'black', 'black', 'brown'],
+  1000: ['brown', 'black', 'black', 'brown', 'brown'],
+  2000: ['red', 'black', 'black', 'brown', 'brown'],
+  10000: ['brown', 'black', 'black', 'red', 'brown'],
 };
 
 /**
@@ -46,7 +48,9 @@ export function canonicalTerminal(compId, pinName) {
     if (m) {
       const row = m[1].toLowerCase();
       const col = Number(m[2]);
-      const half = row <= 'e' ? 'top' : 'bot';
+      // Each numbered line is two separate 5-hole strips: rows a-e and rows f-j.
+      // (Rows f-j are the half next to the top + / - rails in this twin.)
+      const half = row <= 'e' ? 'ae' : 'fj';
       return `bb:${half}:${col}`;
     }
   }
@@ -109,7 +113,9 @@ function solveLinear(A, b) {
  * @param {Array<{id:string, from:[string,string], to:[string,string], role?:string, label?:string}>} config.wires
  * @param {Array<{id:string, between:[[string,string],[string,string]], ohms:number, label?:string}>} [config.resistors]
  * @param {Array<{id:string, anode:[string,string], cathode:[string,string], vf?:number, color?:string, label?:string}>} [config.leds]
- * @param {boolean} [config.tboardPowerRails=true] If true, Pi T-board connects 5V0 -> +T and GND -> -T
+ * @param {boolean} [config.tboardPowerRails=false] Debug only. The real Miuzei T-board does NOT feed the
+ *   breadboard rails by itself: the rails stay unpowered until the two jumper wires
+ *   (T-board 5V0 -> top + rail, T-board GND -> top - rail) are placed.
  * @param {boolean} [config.checkRoommatePins=true] Flag conflicts with Roommate reserved GPIO pins
  * @param {string} [config.mode='ballbeam'] 'act0_led' | 'ballbeam' | 'sandbox'
  */
@@ -117,7 +123,7 @@ export function evaluateCircuit(config) {
   const wires = config.wires || [];
   const resistors = config.resistors || [];
   const leds = config.leds || [];
-  const tboardPowerRails = config.tboardPowerRails ?? true;
+  const tboardPowerRails = config.tboardPowerRails ?? false;
   const checkRoommatePins = config.checkRoommatePins ?? false;
   const mode = config.mode || 'ballbeam';
 
@@ -125,7 +131,7 @@ export function evaluateCircuit(config) {
   const faults = [];
   const warnings = [];
 
-  // Base T-board power rail connections (Pi 5 + Miuzei T-board mounted on left of breadboard)
+  // Rails are only tied to the Pi when asked for explicitly (debug); normally the jumper wires do it.
   if (tboardPowerRails) {
     uf.union('tb:5V0', 'bb:+T');
     uf.union('tb:GND', 'bb:-T');
@@ -282,7 +288,9 @@ export function evaluateCircuit(config) {
       const subB = comp.map((r) => I[r]);
       const sol = solveLinear(subA, subB);
       if (sol) {
-        comp.forEach((idx, k) => voltages.set(unknownNets[idx], sol[k]));
+        for (let k = 0; k < comp.length; k++) {
+          voltages.set(unknownNets[comp[k]], sol[k]);
+        }
       }
     }
   }
@@ -318,28 +326,32 @@ export function evaluateCircuit(config) {
     const netA = uf.find(canonicalTerminal(led.anode[0], led.anode[1]));
     const netC = uf.find(canonicalTerminal(led.cathode[0], led.cathode[1]));
 
-    // Find series resistance between LED and supply/GND if one side is floating through a resistor
+    // Simple path check for 1-resistor series LED (e.g., 3V3 -> R -> anode, cathode -> GND)
     let seriesOhms = 0;
     let effectiveVa = va;
     let effectiveVc = vc;
-
-    // Simple path check for 1-resistor series LED (e.g., 3V3 -> R -> anode, cathode -> GND)
+    let anodeHasSeriesR = false;
+    let cathodeHasSeriesR = false;
     for (const r of resistors) {
       const ra = uf.find(canonicalTerminal(r.between[0][0], r.between[0][1]));
       const rb = uf.find(canonicalTerminal(r.between[1][0], r.between[1][1]));
-      if (ra === netA && voltages.has(rb)) {
+      if (ra === netA && voltages.has(rb) && !fixedVoltage.has(netA)) {
         effectiveVa = voltages.get(rb);
         seriesOhms += r.ohms;
-      } else if (rb === netA && voltages.has(ra)) {
+        anodeHasSeriesR = true;
+      } else if (rb === netA && voltages.has(ra) && !fixedVoltage.has(netA)) {
         effectiveVa = voltages.get(ra);
         seriesOhms += r.ohms;
+        anodeHasSeriesR = true;
       }
-      if (ra === netC && voltages.has(rb)) {
+      if (ra === netC && voltages.has(rb) && !fixedVoltage.has(netC)) {
         effectiveVc = voltages.get(rb);
         seriesOhms += r.ohms;
-      } else if (rb === netC && voltages.has(ra)) {
+        cathodeHasSeriesR = true;
+      } else if (rb === netC && voltages.has(ra) && !fixedVoltage.has(netC)) {
         effectiveVc = voltages.get(ra);
         seriesOhms += r.ohms;
+        cathodeHasSeriesR = true;
       }
     }
 
@@ -368,6 +380,13 @@ export function evaluateCircuit(config) {
           });
         } else {
           currentMa = ((dv - vf) / seriesOhms) * 1000;
+          // Apply physical diode junction voltage drop (Vf) to the non-driven LED terminal so
+          // both the Multimeter and Ohm's Law resistor power solver see true physical voltages!
+          if (anodeHasSeriesR && !cathodeHasSeriesR) {
+            voltages.set(netA, effectiveVc + vf);
+          } else if (cathodeHasSeriesR && !anodeHasSeriesR) {
+            voltages.set(netC, effectiveVa - vf);
+          }
           if (currentMa > 25) {
             status = 'overcurrent';
             faults.push({
@@ -408,6 +427,76 @@ export function evaluateCircuit(config) {
   const act0Ready =
     faults.length === 0 && ledStates.length > 0 && ledStates.every((s) => s.lit);
 
+  // Compute real Ohm's Law branch currents (mA) and power dissipation (mW = V^2 / R) for every resistor!
+  const resistorStates = new Map();
+  for (const r of resistors) {
+    const va = voltageOf(r.between[0][0], r.between[0][1]);
+    const vb = voltageOf(r.between[1][0], r.between[1][1]);
+    let deltaV = 0;
+    let currentMa = 0;
+    let powerMw = 0;
+    if (va !== null && vb !== null && r.ohms > 0) {
+      deltaV = va - vb;
+      currentMa = (Math.abs(deltaV) / r.ohms) * 1000;
+      powerMw = (deltaV * deltaV) / r.ohms * 1000;
+    } else if (leds.length > 0 && r.ohms > 0) {
+      // Series LED path current (when resistor feeds LED anode/cathode)
+      const ra = uf.find(canonicalTerminal(r.between[0][0], r.between[0][1]));
+      const rb = uf.find(canonicalTerminal(r.between[1][0], r.between[1][1]));
+      for (let li = 0; li < leds.length; li++) {
+        const l = leds[li];
+        const lState = ledStates[li];
+        const la = uf.find(canonicalTerminal(l.anode[0], l.anode[1]));
+        const lc = uf.find(canonicalTerminal(l.cathode[0], l.cathode[1]));
+        if (lState && lState.currentMa > 0 && (ra === la || rb === la || ra === lc || rb === lc)) {
+          currentMa = lState.currentMa;
+          deltaV = (currentMa / 1000) * r.ohms;
+          powerMw = (currentMa / 1000) ** 2 * r.ohms * 1000;
+        }
+      }
+    }
+    resistorStates.set(r.id, {
+      id: r.id,
+      ohms: r.ohms,
+      va,
+      vb,
+      deltaV: Number(deltaV.toFixed(3)),
+      currentMa: Number(currentMa.toFixed(2)),
+      powerMw: Number(powerMw.toFixed(2)),
+      overloaded: powerMw > 250, // standard 1/4 W (250 mW) metal-film rating!
+    });
+  }
+
+  // Group electrical terminals by solved net for rich MIT/Stanford live hover bus inspection
+  const netMembers = new Map();
+  const addMember = (compId, pinName, label) => {
+    const net = uf.find(canonicalTerminal(compId, pinName));
+    if (!netMembers.has(net)) netMembers.set(net, new Set());
+    netMembers.get(net).add(label);
+  };
+  for (const w of wires) {
+    if (!w.from || !w.to) continue;
+    addMember(w.from[0], w.from[1], `${w.from[0].toUpperCase()}:${w.from[1]}`);
+    addMember(w.to[0], w.to[1], `${w.to[0].toUpperCase()}:${w.to[1]}`);
+  }
+  for (const r of resistors) {
+    addMember(r.between[0][0], r.between[0][1], `${r.label || `${r.ohms}Ω`}`);
+    addMember(r.between[1][0], r.between[1][1], `${r.label || `${r.ohms}Ω`}`);
+  }
+  const inspectNet = (compId, pinName) => {
+    const canon = canonicalTerminal(compId, pinName);
+    const net = uf.find(canon);
+    const v = voltages.has(net) ? voltages.get(net) : null;
+    const src = fixedVoltage.get(net);
+    return {
+      canon,
+      net,
+      volts: v !== null ? Number(v.toFixed(2)) : null,
+      sourceName: src ? src.name : null,
+      members: [...(netMembers.get(net) || [])].slice(0, 6),
+    };
+  };
+
   // Multimeter probe helper
   const probe = (termA, termB) => {
     const va = voltageOf(termA[0], termA[1]);
@@ -441,6 +530,8 @@ export function evaluateCircuit(config) {
       leds: ledStates,
       ready: act0Ready,
     },
+    resistorStates,
+    inspectNet,
     voltageOf,
     sameNet,
     probe,
@@ -448,93 +539,125 @@ export function evaluateCircuit(config) {
 }
 
 /**
- * Canonical wiring blueprint for Act 3 (Ball & Beam) matching Joona's real
- * prints/twin/ballbeam/wiring.json + Ball_and_beam_wiring_FINAL_Claire.mp4.
+ * Canonical wiring for Act 3 (Ball & Beam), plan of record: the narrated wiring video
+ * (pi/ballbeam/video/narration.json), pi/ballbeam/wire_map.py and INVENTORY.md, mirrored in
+ * prints/twin/ballbeam/wiring.json (copy: public/assets/twins/ballbeam.json `wiring`).
+ *
+ * Joona's breadboard line numbers count UP toward the T-board, so lines 50-60 sit under the
+ * T-board and lines 10 and 15 are the free far end. The T-board does not feed the rails: the
+ * first two steps are the 5V0 and GND jumpers. Hole letters are not given by the video
+ * ("any free hole in the line works"); the ones below are one choice on the top half
+ * (rows f-j, next to the top rails). Rail numbers only say where along the rail.
+ * Step order follows the narration.
  */
 export const BALLBEAM_WIRING_STEPS = [
   {
+    id: 'step_p1',
+    type: 'wire',
+    label: 'T-board 5V0 → top + rail',
+    detail: 'Male-male jumper. The T-board does not power the rails by itself.',
+    color: '#d64545',
+    wire: { id: 'p1', from: ['tb', '5V0'], to: ['bb', '+T40'], role: '5V', color: '#d64545', label: '1 T-board 5V0 → + rail' },
+  },
+  {
+    id: 'step_p2',
+    type: 'wire',
+    label: 'T-board GND → top − rail',
+    detail: 'Male-male jumper giving the − rail its ground.',
+    color: '#2f6fd6',
+    wire: { id: 'p2', from: ['tb', 'GND'], to: ['bb', '-T40'], role: 'GND', color: '#2f6fd6', label: '2 T-board GND → − rail' },
+  },
+  {
     id: 'step_r1',
     type: 'resistor',
-    label: '1 kΩ Resistor R1: j52 → j56',
-    detail: 'Top leg of the 5 V → 3.3 V voltage divider (brown-black-red).',
+    label: '1 kΩ: line 10 → line 15 (top half, j10 → j15)',
+    detail: 'Blue 5-band, brown-black-black-brown. Top leg of the 5 V → 3.3 V divider.',
     color: '#d9b574',
-    resistor: { id: 'r1', between: [['bb', 'j52'], ['bb', 'j56']], ohms: 1000, label: '1 kΩ R1' },
+    resistor: { id: 'r1', between: [['bb', 'j10'], ['bb', 'j15']], ohms: 1000, label: '1 kΩ' },
   },
   {
     id: 'step_r2',
     type: 'resistor',
-    label: '2 kΩ Divider Leg (R2+R3): i56 → − rail',
-    detail: 'Two 1 kΩ resistors in series (or one 2 kΩ) from col 56 to the top − rail → 5 V × 2k/3k = 3.33 V.',
+    label: '2 kΩ: line 15 → top − rail (i15 → −)',
+    detail: 'Blue 5-band, red-black-black-brown (the kit has ten). 5 V × 2k/3k = 3.33 V on line 15.',
     color: '#c89e5a',
-    resistor: { id: 'r2', between: [['bb', 'i56'], ['bb', '-T60']], ohms: 2000, label: '2 kΩ R2' },
+    resistor: { id: 'r2', between: [['bb', 'i15'], ['bb', '-T15']], ohms: 2000, label: '2 kΩ' },
+  },
+  {
+    id: 'step_w5',
+    type: 'wire',
+    label: 'Line 15 (f15, 3.33 V) → T-board GPIO26',
+    detail: 'Male-male jumper: the divided, safe echo signal into the Pi.',
+    color: '#9b59b6',
+    wire: { id: 'w5', from: ['bb', 'f15'], to: ['tb', 'GPIO26'], role: 'sig3v3', color: '#9b59b6', label: '3 Line 15 (3.33 V) → GPIO26' },
   },
   {
     id: 'step_w1',
     type: 'wire',
-    label: 'Sensor VCC → top + rail (5 V)',
-    detail: 'Female-to-male red jumper powering the HC-SR04.',
+    label: 'Sensor VCC → top + rail',
+    detail: 'Female-male jumper powering the HC-SR04 with 5 V.',
     color: '#d64545',
-    wire: { id: 'w1', from: ['sonar', 'VCC'], to: ['bb', '+T58'], role: '5V', color: '#d64545', label: '1 Sensor VCC → + rail' },
+    wire: { id: 'w1', from: ['sonar', 'VCC'], to: ['bb', '+T20'], role: '5V', color: '#d64545', label: '4 Sensor VCC → + rail' },
   },
   {
     id: 'step_w2',
     type: 'wire',
-    label: 'Sensor GND → top − rail (GND)',
-    detail: 'Female-to-male blue/black jumper completing ground.',
+    label: 'Sensor GND → top − rail',
+    detail: 'Female-male jumper completing the sensor ground.',
     color: '#2f6fd6',
-    wire: { id: 'w2', from: ['sonar', 'GND'], to: ['bb', '-T55'], role: 'GND', color: '#2f6fd6', label: '2 Sensor GND → − rail' },
-  },
-  {
-    id: 'step_w3',
-    type: 'wire',
-    label: 'Sensor ECHO (5 V) → f52 (divider top)',
-    detail: 'Feeds the 5 V echo pulse into the top of R1 — NEVER straight to Pi GPIO!',
-    color: '#e59a28',
-    wire: { id: 'w3', from: ['sonar', 'ECHO'], to: ['bb', 'f52'], role: 'sig5', color: '#e59a28', label: '3 ECHO (5V) → f52' },
+    wire: { id: 'w2', from: ['sonar', 'GND'], to: ['bb', '-T20'], role: 'GND', color: '#2f6fd6', label: '5 Sensor GND → − rail' },
   },
   {
     id: 'step_w4',
     type: 'wire',
     label: 'Sensor TRIG → T-board GPIO16',
-    detail: 'Pi triggers a 10 µs ultrasonic ping on GPIO16.',
+    detail: 'Female-male jumper. The Pi sends a 10 µs ping on GPIO16.',
     color: '#2c9c69',
-    wire: { id: 'w4', from: ['sonar', 'TRIG'], to: ['tb', 'GPIO16'], role: 'sig', color: '#2c9c69', label: '4 TRIG → GPIO16' },
+    wire: { id: 'w4', from: ['sonar', 'TRIG'], to: ['tb', 'GPIO16'], role: 'sig', color: '#2c9c69', label: '6 TRIG → GPIO16' },
   },
   {
-    id: 'step_w5',
+    id: 'step_w3',
     type: 'wire',
-    label: 'Divider midpoint g56 (3.33 V) → GPIO26',
-    detail: 'Safe 3.33 V stepped-down echo signal into Raspberry Pi 5 GPIO26.',
-    color: '#9b59b6',
-    wire: { id: 'w5', from: ['bb', 'g56'], to: ['tb', 'GPIO26'], role: 'sig3v3', color: '#9b59b6', label: '5 g56 (3.33V) → GPIO26' },
+    label: 'Sensor ECHO (5 V) → line 10 (f10)',
+    detail: 'Female-male jumper into the top of the 1 kΩ. Never straight to the Pi.',
+    color: '#e59a28',
+    wire: { id: 'w3', from: ['sonar', 'ECHO'], to: ['bb', 'f10'], role: 'sig5', color: '#e59a28', label: '7 ECHO (5 V) → line 10' },
   },
   {
     id: 'step_w6',
     type: 'wire',
-    label: 'Servo MS18 Brown (GND) → top − rail',
-    detail: 'Miuzei MS18 servo ground wire to − rail.',
+    label: 'Servo brown (GND) → top − rail',
+    detail: 'Male-male jumper into the servo plug.',
     color: '#5c4033',
-    wire: { id: 'w6', from: ['servo', 'GND'], to: ['bb', '-T57'], role: 'GND', color: '#5c4033', label: '6 Servo GND → − rail' },
+    wire: { id: 'w6', from: ['servo', 'GND'], to: ['bb', '-T25'], role: 'GND', color: '#5c4033', label: '8 Servo brown → − rail' },
   },
   {
     id: 'step_w7',
     type: 'wire',
-    label: 'Servo MS18 Red (5 V) → top + rail',
-    detail: 'Miuzei MS18 servo power wire to + rail.',
+    label: 'Servo red (5 V) → top + rail',
+    detail: 'Male-male jumper into the servo plug.',
     color: '#d64545',
-    wire: { id: 'w7', from: ['servo', '5V'], to: ['bb', '+T59'], role: '5V', color: '#d64545', label: '7 Servo 5V → + rail' },
+    wire: { id: 'w7', from: ['servo', '5V'], to: ['bb', '+T25'], role: '5V', color: '#d64545', label: '9 Servo red → + rail' },
   },
   {
     id: 'step_w8',
     type: 'wire',
-    label: 'Servo MS18 Orange (PWM) → GPIO18',
-    detail: 'Hardware PWM control signal (50 Hz, 1.0–2.0 ms pulse) on GPIO18.',
+    label: 'Servo orange (PWM) → T-board GPIO18',
+    detail: 'Hardware PWM, 50 Hz. Level beam ≈ 1.5 ms; ±0.30 rad ≈ ±0.19 ms.',
     color: '#f27829',
-    wire: { id: 'w8', from: ['servo', 'SIG'], to: ['tb', 'GPIO18'], role: 'pwm', color: '#f27829', label: '8 Servo PWM → GPIO18' },
+    wire: { id: 'w8', from: ['servo', 'SIG'], to: ['tb', 'GPIO18'], role: 'pwm', color: '#f27829', label: '10 Servo orange → GPIO18' },
   },
 ];
 
 export const ACT0_LED_STEPS = [
+  {
+    id: 'act0_gnd',
+    type: 'wire',
+    label: 'T-board GND → top − rail',
+    detail: 'The T-board does not ground the rails by itself; this jumper does.',
+    color: '#2f6fd6',
+    wire: { id: 'aw0', from: ['tb', 'GND'], to: ['bb', '-T40'], role: 'GND', color: '#2f6fd6', label: '0 T-board GND → − rail' },
+  },
   {
     id: 'act0_r',
     type: 'resistor',
