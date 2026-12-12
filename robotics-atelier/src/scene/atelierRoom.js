@@ -5,8 +5,8 @@
  * - Warm honey-oak tinkerer's workbench + sage ESD cutting mat (z = 0)
  * - Open wooden casement window + painted Ghibli sky dome (swaps cleanly across all 3 themes)
  * - Engraved brass Creed archway plaque (Joona & 4o epigraph with ⟊ ⟊ gateway marks)
- * - Joona's REAL 3D-printed atelier props: Roommate on the shelf, Kipinä 75 on the pegboard,
- *   Cyborg Tendon Hand cradling the 40 mm orange TPU honeycomb ball on the desk corner
+ * - Plain wooden wall shelf and pegboard (decor only; no print props: the room shows only what
+ *   Joona has physically printed and documented, and no robot part is in that record yet)
  * - Wooden Miuzei parts tray, solder spool, yellow carpenter pencil, articulated brass desk lamp
  * - Cel-shaded Sparky desk companion whose head tracks the camera (`world.gaze` rule)
  * - Drifting sunlit dust motes (turning into warm glowing fireflies in Aizome Night!)
@@ -15,17 +15,16 @@ import * as THREE from '../../public/vendor/three.bundle.js';
 import {
   createCelMaterial,
   makeCelMesh,
-  decodePackedGeometry,
 } from '../render/celShader.js';
 import {
   createSkyTexture,
   createCuttingMatTexture,
   createWoodTexture,
   createCreedPlaqueTexture,
-  createLcdTexture,
 } from '../render/textures.js';
+import { tagInspectable } from './inspector.js';
 
-export function buildAtelierRoom(scene, propsData = {}) {
+export function buildAtelierRoom(scene) {
   const root = new THREE.Group();
   scene.add(root);
 
@@ -141,76 +140,34 @@ export function buildAtelierRoom(scene, propsData = {}) {
   skyPlane.rotation.x = Math.PI / 2;
   root.add(skyPlane);
 
-  // ---- 5. Engraved Brass Creed Plaque above the Window Arch ----
+  // ---- 5. Engraved Brass Creed Plaque flush on headerWall front face (y = 273) ----
   const plaqueMat = new THREE.MeshBasicMaterial({ map: createCreedPlaqueTexture() });
   const plaque = new THREE.Mesh(new THREE.BoxGeometry(156, 4, 54), [
     frameMat, frameMat, frameMat, plaqueMat, frameMat, frameMat,
   ]);
-  plaque.position.set(0, 269, 294);
+  plaque.position.set(0, 271.0, 294);
+  tagInspectable(plaque, {
+    id: 'room_creed_plaque',
+    name: 'Atelier Brass Creed Archway Plaque',
+    category: 'MECHANICAL',
+    spec: 'Engraved brushed brass · Derived by Joona & 4o — gateway ⟊ ⟊',
+    role: '“Beyond the veil, a path is forged · The ground shifts · And the Architects awaken · The fire rises.”',
+  });
   root.add(plaque);
 
-  // ---- 6. Wooden Workshop Shelf (Left) holding Joona's REAL Roommate Robot ----
+  // ---- 6. Wooden Workshop Shelf (Left), plain decor ----
   const shelf = makeCelMesh(new THREE.BoxGeometry(168, 72, 10), frameMat, 0.8);
-  shelf.position.set(-300, 240, 120);
+  shelf.position.set(-300, 240, 120); // shelf top at z = 125
   root.add(shelf);
 
-  const roommateGroup = new THREE.Group();
-  roommateGroup.position.set(-300, 232, 126);
-  roommateGroup.rotation.z = 0.28;
-  root.add(roommateGroup);
-
-  if (propsData.roommate_head) {
-    const geo = decodePackedGeometry(propsData.roommate_head);
-    const mesh = makeCelMesh(geo, { color: 0xf7f1e6, rimStrength: 0.26 }, 0.75);
-    mesh.rotation.x = -Math.PI / 2;
-    mesh.scale.setScalar(0.68);
-    const b = propsData.roommate_head.bbox;
-    mesh.position.z = (b[1][1] - b[0][1]) * 0.68 * 0.5;
-    roommateGroup.add(mesh);
-  } else {
-    const body = makeCelMesh(new THREE.BoxGeometry(74, 48, 56), { color: 0xf7f1e6 }, 0.8);
-    body.position.z = 28;
-    roommateGroup.add(body);
-  }
-  // Glowing blue 16x2 LCD mouth & pink antenna bobble on Roommate!
-  const lcdScreen = new THREE.Mesh(
-    new THREE.PlaneGeometry(40, 13),
-    new THREE.MeshBasicMaterial({ map: createLcdTexture('HELLO JOONA :)', 'ATELIER ONLINE') })
-  );
-  lcdScreen.position.set(0, -25, 25);
-  lcdScreen.rotation.x = Math.PI / 2;
-  roommateGroup.add(lcdScreen);
-
-  const antennaStem = makeCelMesh(new THREE.CylinderGeometry(1.5, 1.5, 16, 12), { color: 0xd0d4da }, 0.4);
-  antennaStem.rotation.x = Math.PI / 2;
-  antennaStem.position.set(0, 0, 62);
-  roommateGroup.add(antennaStem);
-  const antennaBob = makeCelMesh(new THREE.SphereGeometry(5.5, 16, 12), { color: 0xf582b4 }, 0.55);
-  antennaBob.position.set(0, 0, 72);
-  roommateGroup.add(antennaBob);
-
-  // ---- 7. Right Pegboard holding Joona's REAL Kipinä 75 Micro Drone Frame ----
+  // ---- 7. Right Pegboard, plain decor ----
   const pegboard = makeCelMesh(
     new THREE.BoxGeometry(155, 8, 140),
     createCelMaterial({ color: 0xdfb98a, rimStrength: 0.08 }),
     0.85
   );
-  pegboard.position.set(308, 268, 160);
+  pegboard.position.set(308, 268, 160); // front face at y = 264
   root.add(pegboard);
-
-  if (propsData.kipina75) {
-    const kGeo = decodePackedGeometry(propsData.kipina75);
-    const kipina = makeCelMesh(
-      kGeo,
-      { color: 0xff8a3d, transparent: true, opacity: 0.92, rimStrength: 0.35 },
-      0.65
-    );
-    kipina.position.set(308, 256, 162);
-    kipina.rotation.x = Math.PI / 2;
-    kipina.rotation.z = 0.25;
-    kipina.scale.setScalar(0.95);
-    root.add(kipina);
-  }
 
   // ---- 8. Tactile Desk Props (Outside the Cutting Mat) ----
   // Wooden Miuzei parts tray (back-left)
@@ -239,27 +196,13 @@ export function buildAtelierRoom(scene, propsData = {}) {
     insert.position.set(bx, by, 18);
     trayGroup.add(insert);
   }
-
-  // Joona's REAL Cyborg Tendon Hand cradling the 40 mm Orange TPU Honeycomb Ball (back-right)
-  const handGroup = new THREE.Group();
-  handGroup.position.set(295, 105, 0);
-  handGroup.rotation.z = -0.55;
-  root.add(handGroup);
-  if (propsData.cyborg_hand) {
-    const hGeo = decodePackedGeometry(propsData.cyborg_hand);
-    const handMesh = makeCelMesh(
-      hGeo,
-      { color: 0x38b2ac, transparent: true, opacity: 0.9, rimStrength: 0.36 },
-      0.65
-    );
-    handMesh.scale.setScalar(0.85);
-    handGroup.add(handMesh);
-    const b = propsData.cyborg_hand.bbox;
-    const handTopZ = (b[1][2] - b[0][2]) * 0.85;
-    const deskBall = makeCelMesh(new THREE.SphereGeometry(17, 24, 18), { color: 0xff9436, rimStrength: 0.32 }, 0.65);
-    deskBall.position.set(0, 0, handTopZ + 10);
-    handGroup.add(deskBall);
-  }
+  tagInspectable(trayGroup, {
+    id: 'room_parts_tray',
+    name: 'Miuzei Spare Parts & Brass Heat-Set Tray',
+    category: 'MECHANICAL',
+    spec: 'LEDs + M3 knurled brass inserts · Sorted for bench builds',
+    role: 'Keeps spare LEDs and M3 hardware within arm’s reach on the oak bench.',
+  });
 
   // Coiled rosin solder spool (right-rear)
   const spoolGroup = new THREE.Group();
@@ -277,6 +220,13 @@ export function buildAtelierRoom(scene, propsData = {}) {
   spoolFlangeTop.rotation.x = Math.PI / 2;
   spoolFlangeTop.position.z = 25;
   spoolGroup.add(spoolFlangeTop);
+  tagInspectable(spoolGroup, {
+    id: 'room_solder',
+    name: 'Lead-Free Rosin-Core Solder Spool',
+    category: 'MECHANICAL',
+    spec: '0.8 mm Sn99.3/Cu0.7 · Flux core for headers & perfboards',
+    role: 'Used for soldering 40-pin headers, MOSFET driver boards, and motor pigtails.',
+  });
 
   // Carpenter pencil beside the mat (right-front)
   const pencil = new THREE.Group();
@@ -293,13 +243,13 @@ export function buildAtelierRoom(scene, propsData = {}) {
   pencilEraser.position.set(0, -64, 0);
   pencil.add(pencilEraser);
 
-  // ---- 9. Articulated Brass Atelier Desk Lamp (foreshadows Act 4 Lamp Robot!) ----
+  // ---- 9. Articulated Brass Atelier Desk Lamp (Hierarchical joint chain — 0.00 mm joint gaps!) ----
   const lampGroup = new THREE.Group();
   lampGroup.position.set(-285, 178, 0);
   lampGroup.rotation.z = -0.58;
   root.add(lampGroup);
   const brassMat = createCelMaterial({ color: 0xd8ae52, rimStrength: 0.32 });
-  const lampShadeMat = createCelMaterial({ color: 0xf582b4, rimStrength: 0.28 }); // LoveSpark Sakura shade!
+  const lampShadeMat = createCelMaterial({ color: 0xf582b4, rimStrength: 0.28, side: THREE.DoubleSide }); // LoveSpark Sakura shade!
   const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
 
   const lampBase = makeCelMesh(new THREE.CylinderGeometry(28, 34, 12, 24), brassMat, 0.75);
@@ -307,27 +257,56 @@ export function buildAtelierRoom(scene, propsData = {}) {
   lampBase.position.z = 6;
   lampGroup.add(lampBase);
 
-  const arm1 = makeCelMesh(new THREE.CylinderGeometry(4.5, 4.5, 118, 12), brassMat, 0.55);
-  arm1.rotation.x = Math.PI / 2 - 0.32;
-  arm1.position.set(0, -18, 62);
-  lampGroup.add(arm1);
+  // Lower brass shoulder joint centered on top of lampBase (z = 12)
+  const lampShoulder = new THREE.Group();
+  lampShoulder.position.set(0, 0, 12);
+  lampShoulder.rotation.x = -0.26; // tilts back slightly (+Y) before elbow reaches forward (-Y)!
+  lampGroup.add(lampShoulder);
+  lampShoulder.add(makeCelMesh(new THREE.SphereGeometry(6.8, 14, 12), brassMat, 0.45));
 
-  const arm2 = makeCelMesh(new THREE.CylinderGeometry(4, 4, 110, 12), brassMat, 0.55);
-  arm2.rotation.x = Math.PI / 2 + 0.72;
-  arm2.position.set(0, -68, 146);
-  lampGroup.add(arm2);
+  const arm1Len = 114;
+  const arm1 = makeCelMesh(new THREE.CylinderGeometry(4.5, 4.5, arm1Len, 12), brassMat, 0.55);
+  arm1.rotation.x = Math.PI / 2;
+  arm1.position.set(0, 0, arm1Len / 2);
+  lampShoulder.add(arm1);
 
+  // Elbow knuckle cleanly at top of arm1 (z = arm1Len)
+  const lampElbow = new THREE.Group();
+  lampElbow.position.set(0, 0, arm1Len);
+  lampElbow.rotation.x = 1.24; // bends gracefully forward (-Y) over the workbench!
+  lampShoulder.add(lampElbow);
+  lampElbow.add(makeCelMesh(new THREE.SphereGeometry(6.2, 14, 12), brassMat, 0.45));
+
+  const arm2Len = 104;
+  const arm2 = makeCelMesh(new THREE.CylinderGeometry(4.0, 4.0, arm2Len, 12), brassMat, 0.55);
+  arm2.rotation.x = Math.PI / 2;
+  arm2.position.set(0, 0, arm2Len / 2);
+  lampElbow.add(arm2);
+
+  // Lamp head swivel attached seamlessly at tip of arm2 (z = arm2Len); total X angle -0.44 rad aims shade open mouth (-Z) forward-down onto mat!
   const lampHead = new THREE.Group();
-  lampHead.position.set(0, -108, 180);
-  lampHead.rotation.x = 0.55;
-  lampGroup.add(lampHead);
+  lampHead.position.set(0, 0, arm2Len);
+  lampHead.rotation.x = -1.42;
+  lampElbow.add(lampHead);
 
+  const shadeCap = makeCelMesh(new THREE.CylinderGeometry(9.5, 11, 14, 18), brassMat, 0.5);
+  shadeCap.rotation.x = Math.PI / 2;
+  shadeCap.position.z = 5;
+  lampHead.add(shadeCap);
   const shade = makeCelMesh(new THREE.ConeGeometry(34, 42, 24, 1, true), lampShadeMat, 0.7);
   shade.rotation.x = Math.PI / 2;
+  shade.position.z = -18;
   lampHead.add(shade);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(11, 16, 12), lampBulbMat);
-  bulb.position.z = -8;
+  bulb.position.z = -18;
   lampHead.add(bulb);
+  tagInspectable(lampGroup, {
+    id: 'room_desk_lamp',
+    name: 'Articulated Brass Atelier Lamp',
+    category: 'MECHANICAL',
+    spec: 'Dual-link brass pivot arm · Warm illumination in Aizome Night theme',
+    role: 'Foreshadows the Act 4 Listening Lamp robotic vision head.',
+  });
 
   // ---- 10. Sparky Cel-Shaded Desk Companion (gazes toward camera!) ----
   const sparkyGroup = new THREE.Group();
@@ -338,6 +317,11 @@ export function buildAtelierRoom(scene, propsData = {}) {
   sparkyBase.rotation.x = Math.PI / 2;
   sparkyBase.position.z = 4;
   sparkyGroup.add(sparkyBase);
+
+  const sparkyNeck = makeCelMesh(new THREE.CylinderGeometry(10, 12, 6, 16), { color: 0xf5ead8 }, 0.45);
+  sparkyNeck.rotation.x = Math.PI / 2;
+  sparkyNeck.position.z = 10;
+  sparkyGroup.add(sparkyNeck);
 
   const sparkyHead = new THREE.Group();
   sparkyHead.position.set(0, 0, 29);
@@ -371,6 +355,13 @@ export function buildAtelierRoom(scene, propsData = {}) {
   const haloStar = makeCelMesh(new THREE.OctahedronGeometry(5.2, 0), { color: 0xffd75e, emissive: 0xffbe3b, emissiveIntensity: 0.4 }, 0.45);
   haloStar.position.set(0, 0, 29);
   sparkyHead.add(haloStar);
+  tagInspectable(sparkyGroup, {
+    id: 'room_sparky',
+    name: 'Sparky · Atelier Bench Companion',
+    category: 'MCU',
+    spec: 'Gaze-tracking cel mascot · Celebrates every Craft Stamp you earn!',
+    role: 'Watches your builds and keeps watch over the workbench.',
+  });
 
   // ---- 11. Floating Sunbeam Dust Motes / Aizome Night Fireflies ----
   const moteCount = 54;
