@@ -34,6 +34,7 @@
   var dpr = 1, W = 0, H = 0, cols = 0, rows = 0;
   var atlas = null, atlasCache = {}, prev = null, colMask = null, colX = null;
   var currentInk = '#5e3a24', paintedInk = '', needsResize = false;
+  var sliceRaf = 0, sliceRow = 0, sliceNow = 0;
   var t0 = performance.now(), lastFrame = 0, raf = 0, scrollY = window.scrollY;
 
   // ---- value noise (hash lattice + smoothstep), two octaves ----------------
@@ -87,7 +88,13 @@
     paintedInk = ink;
   }
 
+  function cancelSlice() {
+    if (sliceRaf) { cancelAnimationFrame(sliceRaf); sliceRaf = 0; }
+    sliceRow = 0;
+  }
+
   function resize() {
+    cancelSlice();
     needsResize = false;
     // Desktop pages render under CSS zoom (styles.css): the window is 1/z layout px wide, and each layout px covers
     // z screen px, so the canvas is sized in layout px and its backing store in screen px.
@@ -112,16 +119,14 @@
     buildAtlas();
   }
 
-  function draw(now) {
+  function drawRows(now, r0, r1, full) {
     var still = reduce.matches;
     var t = still ? 0 : (now - t0) / 1000;
     var drift = still ? 0 : scrollY * 0.12 / CELL_H;     // gentle parallax, in rows
     var cw = Math.ceil(CELL_W * dpr), ch = Math.ceil(CELL_H * dpr);
-    var n = cols * rows, full = !prev || prev.length !== n;
-    if (full) { prev = new Uint8Array(n).fill(255); ctx.clearRect(0, 0, canvas.width, canvas.height); }
     var top = Math.floor(drift), frac = drift - top;
     var rampLen = RAMP.length;
-    for (var r = 0; r < rows; r++) {
+    for (var r = r0; r < r1; r++) {
       var gy = r + top, y = Math.round(r * CELL_H * dpr), rowOff = r * cols, bRow = (gy & 3) * 4;
       var fy = gy + frac;
       for (var c = 0; c < cols; c++) {
@@ -136,7 +141,42 @@
         if (g) ctx.drawImage(atlas, g * cw, 0, cw, ch, x, y, cw, ch);
       }
     }
+  }
+
+  function draw(now) {
+    var n = cols * rows, full = !prev || prev.length !== n;
+    if (full) { prev = new Uint8Array(n).fill(255); ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    drawRows(now, 0, rows, full);
     paintedInk = currentInk;
+  }
+
+  // Spread the initial full-screen paint across 4 short rAF slices (~8 ms each) while the
+  // canvas is still opacity: 0, eliminating the ~50 ms long task on page load.
+  function drawInitialChunked() {
+    cancelSlice();
+    if (!on) return;
+    if (needsResize || !colMask) resize();
+    var n = cols * rows;
+    prev = new Uint8Array(n).fill(255);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    sliceNow = performance.now();
+    sliceRow = 0;
+    var step = Math.max(12, Math.ceil(rows / 4));
+    function tick() {
+      sliceRaf = 0;
+      if (!on) { prev = null; return; }
+      var end = Math.min(rows, sliceRow + step);
+      drawRows(sliceNow, sliceRow, end, true);
+      sliceRow = end;
+      if (sliceRow < rows) {
+        sliceRaf = requestAnimationFrame(tick);
+      } else {
+        paintedInk = currentInk;
+        canvas.classList.add('on');
+        scheduleLoop();
+      }
+    }
+    sliceRaf = requestAnimationFrame(tick);
   }
 
   var on = true;   // false while the theme hides the canvas: no drawing, no animation frames
@@ -163,14 +203,22 @@
     if (!reduce.matches && !document.hidden && !raf) raf = requestAnimationFrame(loop);
   }
   function start() {
+    cancelSlice();
     if (!on) return;
     if (needsResize || !colMask) resize();
     draw(performance.now());
+    canvas.classList.add('on');
     scheduleLoop();
   }
 
   refreshOn();
-  requestAnimationFrame(function () { if (on) { resize(); start(); } canvas.classList.add('on'); });
+  // Wait 2 rAFs so Chromium commits Frame 1 (FCP/LCP hero) before allocating & filling the background canvas.
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      if (on) drawInitialChunked();
+      else canvas.classList.add('on');
+    });
+  });
 
   var rt = 0;
   window.addEventListener('resize', function () {
@@ -187,14 +235,17 @@
     var t = readTheme();
     if (t.key === themeKey) return;        // a helper class, not a theme change: nothing to do
     themeKey = t.key;
-    if (!on) return;                       // hidden in this theme: loop() stops by itself
-    if (needsResize || !colMask || !prev || prev.length !== cols * rows) {
+    if (!on) { cancelSlice(); return; }    // hidden in this theme: loop() stops by itself
+    if (sliceRaf || needsResize || !colMask || !prev || prev.length !== cols * rows) {
+      cancelSlice();
+      prev = null;
       resize();
       start();
       return;
     }
     buildAtlas(t.ink);                     // cached 7-glyph sprite strip for future incremental ticks
     reTint(t.ink);                         // re-tint existing canvas in 1 GPU compositing op
+    canvas.classList.add('on');
     scheduleLoop();
   })
     .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

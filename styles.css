@@ -3085,6 +3085,7 @@ html.theme-kr.theme-kr-neon .section-title {
 
 /* ── Music panel: links to the Bvby Ash page (2026-11-22) ── */
 .music-panel-art { display: block; margin: 14px 0 16px; border-radius: 10px; overflow: hidden; aspect-ratio: 16 / 9; background: #000; }
+.music-panel-art picture, .video-facade picture { display: block; width: 100%; height: 100%; }
 .music-panel-art img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease, filter .25s ease; }
 .music-panel-art:hover img, .music-panel-art:focus-visible img { transform: scale(1.02); filter: brightness(1.08) saturate(1.1); }
 .music-panel-art:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }

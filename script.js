@@ -31,7 +31,7 @@ const themeWarm = (function () {
   // /reads/ the bare 'assets/…' paths 404'd and retro's sheet never loaded (2026-12-05).
   const SITE = new URL('.', (document.currentScript && document.currentScript.src) || location.href);
   const at = p => new URL(p, SITE).href;
-  const RETRO_CSS = [at('archive/styles-retro.css?v=2026-12-12-perf')];
+  const RETRO_CSS = [at('archive/styles-retro.min.css?v=2026-12-12-vroom')];
   const SERIF = ['500 1em Cinzel', '600 1em Cinzel', '700 1em Cinzel', '500 1em "Cormorant Garamond"', '600 1em "Cormorant Garamond"'];
   const FILES = {
     basalt: { img: [at('assets/hero-ankh-beige.webp'), at('assets/glyph-ink-basalt.webp'), at('assets/hero-basalt.webp')], font: SERIF },
@@ -688,7 +688,8 @@ const isMotionTheme = () => {
     if (!raf && heroActivity.active() && !mqReduce.matches) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
 
-  requestAnimationFrame(sync);
+  // Let Frame 1 commit hero text & posters before building and painting the 3D swarm canvases.
+  requestAnimationFrame(() => requestAnimationFrame(sync));
   document.addEventListener('lovespark:theme', sync);
   if (mqReduce.addEventListener) mqReduce.addEventListener('change', sync);
   heroActivity.subscribe(sync);
@@ -1130,3 +1131,11 @@ document.querySelectorAll('.win-btn-close').forEach(btn => {
     });
   });
 })();
+
+/* Service worker: cache-first for versioned assets (bypasses GitHub Pages' 10-min max-age=600)
+   and stale-while-revalidate for HTML pages on HTTPS, registered after load for 0 ms first-visit cost. */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search.includes('sw=1'))) {
+  const swUrl = new URL('sw.js', (document.currentScript && document.currentScript.src) || location.href).href;
+  const reg = () => navigator.serviceWorker.register(swUrl).catch(() => {});
+  if (document.readyState === 'complete') reg(); else addEventListener('load', reg, { once: true });
+}
