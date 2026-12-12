@@ -1,5 +1,21 @@
 # Bugs & Iterations
 
+## 2026-12-12: FIX: Eliminated opaque hero video boxes across Firefox, Safari, and all 7 themes
+Joona reported solid opaque rectangular boxes around the hero heart and `LoveSpark` wordmark in Firefox and Safari across all themes.
+- Root cause: real GUI macOS Safari (`AVSampleBufferDisplayLayer`) and macOS Firefox (`WebRender CoreAnimation`) promote visible `<video>` elements into OS hardware video layers, bypassing CSS SVG `filter: url(#mark-*)`, `mask-image`, and `mix-blend-mode` (especially under `html { zoom: 0.75 }`). Headless Chromium missed this because it uses software compositing.
+- Second bug caught during visual inspection of real Firefox 162.0 renders and performance verification: on-screen WebGL `<canvas>` elements under Firefox ANGLE-Metal failed to composite in headless renders even while `gl.readPixels` reported valid pixels, whereas blitting an offscreen WebGL canvas onto a 2D `<canvas>` (`ctx2d.drawImage`) caused GPU readback stalls (`15.6 ms` median / `134.7 ms` max) in Chromium. Direct on-screen WebGL1 (`0.1 ms` median / `0.2 ms` max) on Chrome/Safari paired with the shared offscreen WebGL1 → 2D blit (`3 ms` median) on Firefox eliminates both failure modes with zero long tasks.
+- L1 architectural fix:
+  - Deleted `<svg class="mark-filters">` and every `filter: url(#mark-*)`, `mix-blend-mode`, and CSS `mask-image` rule on hero marks.
+  - Replaced visible `<video>` elements with `.heart-mark` / `.hero-mark` stages (`index.html`, `styles.css`, `script.js`): pre-baked true-alpha RGBA `.webp` posters (`heart-pulse-{teal,berry,neon}.webp`, `hero-pastel-{teal,berry,neon}.webp`, `hero-basalt-alpha.webp`, `hero-parchment-alpha.webp`; removed the 4 superseded opaque posters) for instant zero-box paint and reduced-motion / no-WebGL / SwiftShader-software-only (`failIfMajorPerformanceCaveat: true`) / blocked-autoplay / no-JS fallbacks, upgraded after `load` by the WebGL1 alpha-keying shader from a `1px opacity:0.001` hidden decoder `<video>` (H.264 `.mp4` on Safari, VP9 `.webm` on Chrome/Firefox; direct on-screen WebGL1 on Chrome/Safari, shared offscreen WebGL1 → 2D blit on Firefox).
+  - Measured corner/border luma across all 108 frames of every hero video (`hero-basalt.mp4` corner max `0.082`, `hero-parchment.mp4` corner min `0.941`), tightened shader floors (`0.09` / `0.90`) + soft border feather so every frame keeps `cornerAlpha === 0`, and wired `webglcontextlost` / `webglcontextrestored` recovery.
+  - Bumped asset query tags and `sw.js` cache key to `2026-12-12-vroom2`.
+- L3 gate added to `scripts/verify_site.py`: fails any future PR if a visible `<video>` uses `filter: url(...)` or `mix-blend-mode`, if any hero poster fails to decode, or if any live `.mark-canvas` corner pixel has `alpha > 0`; also tracks hero alpha posters in `late_art`.
+- Verification:
+  - Chromium + WebKit 26.4 (Safari engine): all 7 themes (`4/4` samples `cornerAlpha=0`, zero flicker) + all edge cases (1 shared WebGL context, `prefers-reduced-motion`, no-WebGL, blocked autoplay, no-JS, mobile `375×812`, 7-theme View Transition chain, scroll pause/resume, `webglcontextlost`/`webglcontextrestored`).
+  - Real macOS Firefox 162.0: visual screenshots inspected across all 6 visual themes (`kr-neon`, `kr-seoul`, `kr-holo`, `kr-gingham`, `basalt`, `parchment`) — zero boxes, zero missing frames.
+  - `scripts/check_page_layout.py / --quick` and `/reads/ --quick`: 21 combinations each, 0 problems.
+  - `scripts/build_min.py --check` and clean-tree `scripts/verify_site.py --runs 3`: green.
+
 ## 2026-12-11: ITER: Kotoba Village sneak peek reshot in the new open village
 Joona: "if the village is now updated in terms of graphics, let's update the pictures on the LoveSpark page". The six
 shots were from 2026-11-14 and showed the old ring-street village; the game now opens in 言の葉の里 (the open village).
