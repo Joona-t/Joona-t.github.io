@@ -32,7 +32,7 @@
 
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var dpr = 1, W = 0, H = 0, cols = 0, rows = 0;
-  var atlas = null, prev = null;
+  var atlas = null, prev = null, colMask = null, colX = null;
   var t0 = performance.now(), lastFrame = 0, raf = 0, scrollY = window.scrollY;
 
   // ---- value noise (hash lattice + smoothstep), two octaves ----------------
@@ -84,6 +84,15 @@
     if (canvas.width !== cw0 || canvas.height !== ch0) { canvas.width = cw0; canvas.height = ch0; }
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
     cols = Math.ceil(W / CELL_W) + 1; rows = Math.ceil(H / CELL_H) + 1;
+    // Precompute column mask & pixel x once per resize instead of 80x per column every frame.
+    var half = Math.min(530, W * 0.5), cx = W / 2, floor = W < 760 ? 0.5 : 0.32;
+    colMask = new Float32Array(cols);
+    colX = new Int32Array(cols);
+    for (var c = 0; c < cols; c++) {
+      var px = c * CELL_W;
+      colMask[c] = floor + (1 - floor) * smooth(half * 0.55, half * 1.08, Math.abs(px + CELL_W / 2 - cx));
+      colX[c] = Math.round(px * dpr);
+    }
     buildAtlas();
   }
 
@@ -95,22 +104,18 @@
     var n = cols * rows, full = !prev || prev.length !== n;
     if (full) { prev = new Uint8Array(n).fill(255); ctx.clearRect(0, 0, canvas.width, canvas.height); }
     var top = Math.floor(drift), frac = drift - top;
-    // the text column: content is centred, max 1060 px
-    var half = Math.min(530, W * 0.5), cx = W / 2;
-    var floor = W < 760 ? 0.5 : 0.32;   // narrow screens: copy fills the width, keep a quiet field everywhere
+    var rampLen = RAMP.length;
     for (var r = 0; r < rows; r++) {
-      var gy = r + top;
+      var gy = r + top, y = Math.round(r * CELL_H * dpr), rowOff = r * cols, bRow = (gy & 3) * 4;
+      var fy = gy + frac;
       for (var c = 0; c < cols; c++) {
-        var px = c * CELL_W;
-        var dist = Math.abs(px + CELL_W / 2 - cx);
-        var mask = floor + (1 - floor) * smooth(half * 0.55, half * 1.08, dist);
-        var s = field(c, gy + frac, t) * mask;
-        s = s * 1.45 - 0.02 + (BAYER[(gy & 3) * 4 + (c & 3)] / 16 - 0.5) * 0.22;
-        var g = Math.max(0, Math.min(RAMP.length - 1, Math.floor(s * RAMP.length)));
-        var i = r * cols + c;
+        var s = field(c, fy, t) * colMask[c];
+        s = s * 1.45 - 0.02 + (BAYER[bRow + (c & 3)] / 16 - 0.5) * 0.22;
+        var g = Math.max(0, Math.min(rampLen - 1, Math.floor(s * rampLen)));
+        var i = rowOff + c;
         if (g === prev[i]) continue;
         prev[i] = g;
-        var x = Math.round(px * dpr), y = Math.round(r * CELL_H * dpr);
+        var x = colX[c];
         if (!full) ctx.clearRect(x, y, cw, ch);
         if (g) ctx.drawImage(atlas, g * cw, 0, cw, ch, x, y, cw, ch);
       }
@@ -141,8 +146,8 @@
     if (!reduce.matches && !document.hidden && !raf) raf = requestAnimationFrame(loop);
   }
 
-  refreshOn(); resize(); start();
-  canvas.classList.add('on');
+  refreshOn();
+  requestAnimationFrame(function () { resize(); start(); canvas.classList.add('on'); });
 
   var rt = 0;
   window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { resize(); start(); }, 120); });

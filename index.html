@@ -9,16 +9,12 @@
   <meta property="og:title" content="LoveSpark">
   <meta property="og:description" content="Retro pink tools for a calmer, more beautiful internet.">
   <meta property="og:image" content="og.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- OpenDyslexic (body font, vendored) — preload the regular face so body copy doesn't swap late -->
-  <link rel="preload" href="assets/fonts/OpenDyslexic-Regular.otf" as="font" type="font/otf" crossorigin>
-  <!-- Critical fonts (all themes): body fallback, mono, bubblegum/kawaii wordmark -->
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
-  <!-- Theme-specific fonts (basalt/parchment/hero-CTA serif) — non-blocking -->
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="styles.css?v=2026-12-07-zoom">
+  <!-- Self-hosted WOFF2 fonts (OpenDyslexic, Cinzel, Cormorant Garamond, DM Mono) declared in styles.css —
+       zero external Google Fonts DNS/TLS roundtrips on normal themes. Load styles.css FIRST so FCP never waits
+       behind preloaded fonts on slow links, then hint the LCP hero poster and body font. -->
+  <link rel="stylesheet" href="styles.css?v=2026-12-12-perf">
+  <script>if(document.documentElement.classList.contains('theme-kr'))document.write('<link rel="preload" href="assets/hero-pastel.webp" as="image" type="image/webp" fetchpriority="high">');</script>
+  <link rel="preload" href="assets/fonts/OpenDyslexic-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Retro (the original arcade theme, archived 2026-10-25, back in the menu 2026-12-04): its sheet and pixel font
        load only for a visitor who chose it. Written here, after styles.css, so it blocks the first paint (no flash). -->
   <script>if(document.documentElement.classList.contains('theme-retro'))document.write('<link rel="stylesheet" href="archive/styles-retro.css?v=2026-12-04b"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">');</script>
@@ -38,7 +34,7 @@
   <header class="site-bar">
     <div class="site-bar-inner">
       <a class="site-brand" href="#top">
-        <img class="site-brand-mark" src="images/sparky-avatar.png" width="32" height="32" alt="">
+        <img class="site-brand-mark" src="images/sparky-avatar.webp" width="32" height="32" decoding="async" alt="">
         <span class="site-brand-name">LoveSpark</span>
       </a>
       <nav class="site-nav" aria-label="Sections">
@@ -100,34 +96,40 @@
 
       <div class="heart-orb" aria-hidden="true">
         <video class="heart-mark"
+               width="480" height="480"
+               data-src-webm="assets/heart-pulse.webm"
                data-src="assets/heart-pulse.mp4"
-               poster="assets/heart-pulse.jpg"
-               preload="metadata"
+               poster="assets/heart-pulse.webp"
+               preload="none"
                loop muted playsinline></video>
         <span class="heart-glyph" aria-hidden="true">&#x2661;</span>
         <span class="ankh-glyph" aria-hidden="true"></span>
       </div>
 
       <video class="hero-mark"
+             width="1200" height="240"
+             data-src-webm="assets/hero-pastel.webm"
              data-src="assets/hero-pastel.mp4"
-             poster="assets/hero-pastel.jpg"
-             preload="metadata"
+             poster="assets/hero-pastel.webp"
+             preload="none"
              loop muted playsinline
              aria-hidden="true"></video>
       <video class="hero-mark hero-mark--basalt"
+             width="960" height="240"
              data-src="assets/hero-basalt.mp4"
-             poster="assets/hero-basalt.jpg"
+             data-poster="assets/hero-basalt.webp"
              preload="none"
              loop muted playsinline
              aria-hidden="true"></video>
       <video class="hero-mark hero-mark--parchment"
+             width="960" height="240"
              data-src="assets/hero-parchment.mp4"
-             poster="assets/hero-parchment.jpg"
+             data-poster="assets/hero-parchment.webp"
              preload="none"
              loop muted playsinline
              aria-hidden="true"></video>
       <h1 class="logo-text">LoveSpark</h1>
-      <p class="tagline">Good Vibes Only 😎</p>
+      <p class="tagline">Good Vibes Only <span class="glyph-swap" data-ancient="𓈗"><span class="glyph-orig">😎</span></span></p>
       <p class="sub-tagline">Free&nbsp;&nbsp;·&nbsp;&nbsp;Open source&nbsp;&nbsp;·&nbsp;&nbsp;No ads. Ever.</p>
 
       <!-- Lore inscription: basalt + parchment only (hidden elsewhere) -->
@@ -215,7 +217,10 @@
         <div class="card-badge">Music · Tech house · Progressive</div>
         <p class="card-desc">Bvby Ash is a LoveSpark Art project built with Claude to exercise creativity and vibes. She plays club sets from Cyber Space with seven Claudios on the decks beside her. Watch every video on her page, newest first: 新たな夜明け (A New Dawn), Afterimage, First Thought, Aura, Slow Light and Six Seven Claudios.</p>
         <a href="bvby-ash/" class="music-panel-art" aria-label="Open the Bvby Ash page">
-          <img src="images/music/bvby-ash-panel.webp" width="1280" height="720" decoding="async"
+          <img src="images/music/bvby-ash-panel-1024.webp"
+               srcset="images/music/bvby-ash-panel-768.webp 768w, images/music/bvby-ash-panel-1024.webp 1024w"
+               sizes="(max-width: 720px) 92vw, 700px"
+               width="1024" height="576" loading="lazy" decoding="async" fetchpriority="low"
                alt="Bvby Ash, a green-haired DJ in a rainbow visor, at the decks with two orange pixel Claudios and a dancing crowd under a disco ball">
         </a>
         <a href="bvby-ash/" class="card-link">Enter the club ✦</a>
@@ -247,7 +252,10 @@
         <div class="card-badge">AI · Math · Science · Languages</div>
         <p class="card-desc">Depth Feed is our fork of Andrej Karpathy's HackerTube: a YouTube feed built from the lectures and explainers Hacker News keeps recommending. Six fixed picks a day, mid-video thumbnails, no autoplay or recommendation rail, full university courses from MIT, Stanford, Harvard and Yale, and language channels for Japanese, Mandarin and Korean. It learns what you like in your own browser only: no accounts, no tracking.</p>
         <a href="depth-feed/" class="music-panel-art" aria-label="Open Depth Feed">
-          <img src="images/learning/depth-feed-panel.webp" width="1280" height="720" loading="lazy" decoding="async"
+          <img src="images/learning/depth-feed-panel-1024.webp"
+               srcset="images/learning/depth-feed-panel-768.webp 768w, images/learning/depth-feed-panel-1024.webp 1024w"
+               sizes="(max-width: 720px) 92vw, 700px"
+               width="1024" height="576" loading="lazy" decoding="async" fetchpriority="low"
                alt="Depth Feed showing topic chips for LLMs, AI, Math, Physics, Chemistry and more above six daily video picks, including an MIT quantum physics lecture">
         </a>
         <a href="depth-feed/" class="card-link">Open the feed ✦</a>
@@ -264,7 +272,7 @@
     </div>
 
     <div class="gallery-intro">
-      <img class="gallery-mascot" src="images/sparky.png" width="72" height="72"
+      <img class="gallery-mascot" src="images/sparky.webp" width="72" height="72" loading="lazy" decoding="async"
            alt="Sparky, the LoveSpark mascot, grinning with two thumbs up">
       <p class="gallery-subtitle">
         Peeks at projects still in the workshop — not published yet.
@@ -291,37 +299,37 @@
         by Abeto. I started it on 13 November 2026; these shots are from the open village on 11 December 2026.</p>
       </div>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-01.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-01.webp"
              width="1600" height="1000" loading="lazy" decoding="async"
              alt="Kotoba Village at night: the Traveller, in a dark-blue cloak and straw kasa, stands on a stone path leading to the Great gate, a red two-storey gatehouse with a plaque reading 言の葉の里 and two glowing 言 lanterns; stone lanterns burn on either side, the village wall runs off left and right under a starry sky, and the dango shopkeeper waits in orange by the gate">
         <figcaption class="gallery-caption">Arrival at night: the Great gate, its plaque reading 言の葉の里 (the village of words).</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-02.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-02.webp"
              width="1600" height="1000" loading="lazy" decoding="async"
              alt="The village by day: the Traveller stands on a wide sandy avenue lined with cherry trees, townhouses, red parasols, an inn's 旅籠 noren and a teahouse's 茶 noren; at the end a red-pillared hall with a 言 banner stands under the Word Cliff, a tall curved rock face carved with columns of hiragana and katakana, pines along its top and a waterfall on the right">
         <figcaption class="gallery-caption">The avenue by day, and the Word Cliff behind the hall: its kana light up as you learn them.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-03.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-03.webp"
              width="1600" height="1000" loading="lazy" decoding="async"
              alt="Talking to Hana-sensei by day outside the training hall: a silver-haired teacher in a white top and black pleated hakama stands under a large 道場 signboard, beside a 道場 lantern, a barrel and a brazier; the dialogue box reads はな せんせい (the teacher), (おじぎ) (bows), おはよう ございます。 (Good morning.)">
         <figcaption class="gallery-caption">Hana-sensei at the training hall: おはよう ございます。(Good morning.)</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-04.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-04.webp"
              width="1600" height="1000" loading="lazy" decoding="async"
              alt="Talking to Yuki outside the bath house at dusk: a woman with dark teal hair in a pale wave-pattern yukata, steam rising around her, stands under a glowing ゆ lantern by the 男湯 and 女湯 noren, wooden buckets at her feet, a red parasol over a bench and a string of 祭 lanterns against an orange sky; the dialogue box reads (おけを ゆびさす) (points to a bucket) これは おけ。 (This is a bucket.)">
         <figcaption class="gallery-caption">Yuki at the bath house: これは おけ。(This is a bucket.)</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-05.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-05.webp"
              width="1600" height="1000" loading="lazy" decoding="async"
              alt="Talking to the dango shopkeeper by day: the shopkeeper, with long brown hair, an orange top and indigo work trousers, stands by a tall だんご signboard and pots of white and yellow flowers, under a red だんご lantern, with a 団子 noren, a counter of dango plates, buckets and a red umbrella behind; the Traveller's sleeve at the right edge; the dialogue box reads (だんごを みせる) (holds out the dango) だんご！ (rice dumplings!)">
         <figcaption class="gallery-caption">At the dango shop: だんご！(Rice dumplings!)</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-06.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-village/kotoba-village-06.webp"
              width="1600" height="1000" loading="lazy" decoding="async"
              alt="An open square by the bath house at dusk: a string of red lanterns and white 祭 lanterns crosses the square under an orange sky, more strings run down the street beyond; barrels, a roofed well beside a red parasol and bench, handcarts and a covered stall, white-walled townhouses on either side and a teahouse's 茶 noren under a glowing lantern at the right; the Traveller stands in the middle">
         <figcaption class="gallery-caption">Dusk under the festival lanterns, 祭 (festival), by the bath house.</figcaption>
@@ -346,37 +354,37 @@
         lighter.</p>
       </div>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-01.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-01.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="A Hongdae street at night in LoveSpark Seoul: shopfronts glowing orange, neon signs in Hangul, a parked car on the wet reflective road, and you, in a holographic bucket hat, purple hair and a lime rain shell, walking away from the camera">
         <figcaption class="gallery-caption">Your first street: wet asphalt, neon Hangul, and every sign a word to learn.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-02.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-02.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="A neighbour with salt-and-pepper hair in a coral hiking jacket stands under a glowing pink 노래방 sign beside a bright convenience store, while you walk up the street toward him">
         <figcaption class="gallery-caption">동수 아저씨 outside the 노래방 (karaoke room), in the hiking jacket half of Korea's uncles wear.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-03.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-03.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="The green 홍대입구역 station sign at night with high-rise towers behind, a neighbour in a lavender jacket waiting by the exit and you, in the holographic bucket hat, in the foreground">
         <figcaption class="gallery-caption">은지 at Hongik University station (홍대입구역), where the city begins.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-04.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-04.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="A wide crossing in Hongdae: zebra stripes and a yellow centre line on the wet road, a pharmacy sign reading 약국, a neighbour in a varsity jacket on the pavement and you walking toward her">
         <figcaption class="gallery-caption">서연 by the crossing, under the 약국 (pharmacy) sign.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-05.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-05.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="An older neighbour in an oat cardigan and a bucket hat stands by a lit shopfront and a row of bicycles, seen past your shoulder and purple hair">
         <figcaption class="gallery-caption">상철 할아버지 (grandpa Sangcheol), in a cardigan and bucket hat, on his evening walk.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-06.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-seoul/kotoba-seoul-06.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="Your turn at the convenience store in LoveSpark Seoul: 지훈 in black techwear stands by the shop window, you in the holographic bucket hat face him, and a talk box asks what you pay for milk, with three choices: 천 원, 이천 원, 오천 원, each with its romanisation and English">
         <figcaption class="gallery-caption">Your turn: 지훈 has told you the prices, now you pay for the milk.</figcaption>
@@ -400,37 +408,37 @@
         <p><strong>Still to do:</strong> train Mandarin voice models that get the tones right, and build the full course.</p>
       </div>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/ciyu/ciyu-01.jpg"
+        <img class="gallery-img" src="images/gallery/ciyu/ciyu-01.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="The neon 词语村 gate of Ciyu at night: a dark pagoda-roofed archway outlined in cyan and gold light, two red lanterns marked 词, the teahouse glowing beyond it, and you, in a black suit with glowing cyan trim, standing in front">
         <figcaption class="gallery-caption">The gate, 词语村 (Ciyu, the village of words), where you arrive.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/ciyu/ciyu-02.jpg"
+        <img class="gallery-img" src="images/gallery/ciyu/ciyu-02.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="The Ciyu teahouse at the north pole of the little planet: a two-storey pagoda with lit windows and red lanterns under strings of lights, framed by the dark pillars of the overpass, with tall violet towers behind">
         <figcaption class="gallery-caption">The teahouse at the top of the world, seen from under the overpass.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/ciyu/ciyu-03.jpg"
+        <img class="gallery-img" src="images/gallery/ciyu/ciyu-03.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="A Ciyu side street: stilt houses with warm yellow windows, a stone stair climbing on the left, cables and lanterns strung across the lane, and the teahouse roof in the distance">
         <figcaption class="gallery-caption">A side street climbing the hill, Chongqing-style: stairs, stilts and cables.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/ciyu/ciyu-04.jpg"
+        <img class="gallery-img" src="images/gallery/ciyu/ciyu-04.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="A small temple with curved roofs outlined in pale neon and two red lanterns marked 庙, standing on an open square against a skyline of distant towers">
         <figcaption class="gallery-caption">The temple, 庙 (miào), on the far side of the planet.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/ciyu/ciyu-05.jpg"
+        <img class="gallery-img" src="images/gallery/ciyu/ciyu-05.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="A lane in Ciyu at night: a long string of lights and lanterns crossing over the street, market stalls glowing in the distance, and a building sign reading 宾馆 on the left">
         <figcaption class="gallery-caption">Lanterns over the lane down to the market.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/ciyu/ciyu-06.jpg"
+        <img class="gallery-img" src="images/gallery/ciyu/ciyu-06.webp"
              width="1440" height="900" loading="lazy" decoding="async"
              alt="Your turn in Ciyu under the neon 词语村 gate: a talk box asks you to tell Boss Wu the tea is very good, with three choices in hanzi with pinyin and English: 水很好, 茶很好, 庙很好">
         <figcaption class="gallery-caption">Your turn: tell 吴老板 his tea is very good (茶很好).</figcaption>
@@ -454,25 +462,25 @@
         comes back after Seoul.</p>
       </div>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-rio/kotoba-rio-01.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-rio/kotoba-rio-01.webp"
              width="1600" height="900" loading="lazy" decoding="async"
              alt="The black-and-white wave-pattern pavement of the Rio beachfront promenade running between tall palm trunks and the road, with the beach, the sea and green hills behind">
         <figcaption class="gallery-caption">The calçadão: the famous wave pavement, laid stone by stone in code.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-rio/kotoba-rio-02.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-rio/kotoba-rio-02.webp"
              width="1600" height="900" loading="lazy" decoding="async"
              alt="The view from the Arpoador rocks across the blue bay to the long curve of Ipanema beach, its line of apartment blocks and the twin peaks of the green hills beyond">
         <figcaption class="gallery-caption">From the Arpoador rocks to the whole curve of Ipanema.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-rio/kotoba-rio-03.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-rio/kotoba-rio-03.webp"
              width="1600" height="900" loading="lazy" decoding="async"
              alt="Colourful stacked houses on the Cantagalo hill, painted pink, teal, orange, blue and brick with blue water tanks on the roofs, looking down over the city and the sea">
         <figcaption class="gallery-caption">Houses on the hill, each with its blue water tank on the roof.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/kotoba-rio/kotoba-rio-04.jpg"
+        <img class="gallery-img" src="images/gallery/kotoba-rio/kotoba-rio-04.webp"
              width="1600" height="900" loading="lazy" decoding="async"
              alt="An aerial view of the whole Rio world: the Arpoador point, Ipanema and Copacabana beaches, the dense city between them and the forested hills rising behind">
         <figcaption class="gallery-caption">The whole map from above: real streets, real hills, real coastline.</figcaption>
@@ -489,7 +497,7 @@
     </summary>
     <div class="gallery-body">
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/tongue/tongue-01.jpg"
+        <img class="gallery-img" src="images/gallery/tongue/tongue-01.webp"
              width="1600" height="962" loading="lazy" decoding="async"
              alt="Tongue language-learning app on macOS — a Japanese kana drill on the character わ (wa) with multiple-choice romaji answers, a pink-themed sidebar roadmap, and a tab bar for Kana drill, Kanji, vocab and tutor">
         <figcaption class="gallery-caption">Tongue — HVPT language tutor for macOS · dogfooding now</figcaption>
@@ -506,7 +514,7 @@
     </summary>
     <div class="gallery-body">
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/love-kana/love-kana-01.jpg"
+        <img class="gallery-img" src="images/gallery/love-kana/love-kana-01.webp"
              width="1600" height="1165" loading="lazy" decoding="async"
              alt="Love Kana app — a LEARN · Hiragana card asking &quot;Which kana makes this sound?&quot; for the romaji a, with a pink speaker button and four multiple-choice kana tiles (う, お, え, あ), progress 1 of 9, in a soft pink glass UI">
         <figcaption class="gallery-caption">Love Kana — learn every Japanese kana, free forever · hiragana &amp; katakana, SM-2, stroke-order writing</figcaption>
@@ -538,19 +546,19 @@
         other projects right now, so I don't have the desire to update everything here.</p>
       </div>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/sparky/sparky-01.jpg"
+        <img class="gallery-img" src="images/gallery/sparky/sparky-01.webp"
              width="1600" height="1039" loading="lazy" decoding="async"
              alt="Sparky knowledge-OS app on macOS — the Command Center with a task list, a 59:15 focus timer, and a left sidebar (Knowledge, Notes, Habits, Medications) over a warm sunset gradient">
         <figcaption class="gallery-caption">The Command Center — today's tasks, a focus timer, and the knowledge sidebar. Inspired by Garry Tan's Gbrain.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/sparky/sparky-02.jpg"
+        <img class="gallery-img" src="images/gallery/sparky/sparky-02.webp"
              width="1600" height="904" loading="lazy" decoding="async"
              alt="Sparky Knowledge Browser on macOS — a timeline of typed knowledge objects (notes, memories, decisions, sources) with type tabs (Memory, Note, Decision, Source, Goal, Plan), filter and search, a left sidebar, on a dark theme">
         <figcaption class="gallery-caption">The Knowledge Browser — every captured object, typed and searchable: memories, notes, decisions, sources, goals and plans, with timeline, table, and hybrid retrieval.</figcaption>
       </figure>
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/sparky/sparky-03.jpg"
+        <img class="gallery-img" src="images/gallery/sparky/sparky-03.webp"
              width="1600" height="900" loading="lazy" decoding="async"
              alt="Sparky Habits view on macOS — a September 2026 habit dashboard with six circular progress indicators, daily habit checklists, a weekly grid, and the Sparky mascot over a soft pink and peach interface">
         <figcaption class="gallery-caption">The Habits view — daily routines, study-plan habits, weekly progress, and Sparky cheering from the sidelines.</figcaption>
@@ -567,7 +575,7 @@
     </summary>
     <div class="gallery-body">
       <figure class="gallery-shot">
-        <img class="gallery-img" src="images/gallery/sparky-reads/sparky-reads-01.jpg"
+        <img class="gallery-img" src="images/gallery/sparky-reads/sparky-reads-01.webp"
              width="1600" height="917" loading="lazy" decoding="async"
              alt="Sparky Reads app — the My Shelf view: a grid of book covers across Reading, Want and Finished shelves, with a left sidebar (Dashboard, My Shelf, Favorites, Discover, Themes) on a warm brown gradient">
         <figcaption class="gallery-caption">Sparky Reads — an agent-managed reading tracker. Shelves for reading, want, finished and DNF; covers, ratings, streaks, favorites, and AI-assisted discovery.</figcaption>
@@ -603,7 +611,10 @@
         <p class="card-desc">A live dashboard for every machine you and your agents run on: GPUs, VRAM, temperatures and power on Mac, Linux and Windows. No installs, no accounts, everything stays local.</p>
         <div class="agentic-video">
           <button type="button" class="video-facade" data-yt="G_ldLkL11SY" aria-label="Play the Fleet Dashboard video (loads YouTube)">
-            <img src="images/agentic/fleet-dashboard.jpg" width="1280" height="720" loading="lazy" decoding="async"
+            <img src="images/agentic/fleet-dashboard-1024.webp"
+                 srcset="images/agentic/fleet-dashboard-768.webp 768w, images/agentic/fleet-dashboard-1024.webp 1024w"
+                 sizes="(max-width: 720px) 92vw, 700px"
+                 width="1024" height="576" loading="lazy" decoding="async" fetchpriority="low"
                  alt="Fleet Dashboard video: four machines on one live page, a Mac mini, a MacBook Pro, a gaming PC and a dual RTX 3090 box">
             <span class="video-play" aria-hidden="true">▶</span>
           </button>
@@ -1455,7 +1466,7 @@
 
   <!-- ══════════════════════════════════ FOOTER ════════════════════════════════ -->
   <footer class="site-footer">
-    <img class="footer-sparky" src="images/sparky-avatar.png" width="48" height="48"
+    <img class="footer-sparky" src="images/sparky-avatar.webp" width="48" height="48" loading="lazy" decoding="async"
          alt="Sparky, the LoveSpark mascot, giving a thumbs up">
     <nav class="hero-socials footer-socials" aria-label="Elsewhere">
       <a href="https://github.com/Joona-t" target="_blank" rel="noopener" class="hero-social-link">GitHub</a>
@@ -1470,7 +1481,7 @@
     <p class="footer-heart" aria-hidden="true">♡</p>
   </footer>
 
-  <script src="script.js?v=2026-12-07-zoom"></script>
-  <script src="assets/glyph-field.js?v=2026-12-07-zoom" defer></script>
+  <script src="script.js?v=2026-12-12-perf" defer></script>
+  <script src="assets/glyph-field.js?v=2026-12-12-perf" defer></script>
 </body>
 </html>

@@ -34,8 +34,8 @@ const themeWarm = (function () {
   const RETRO_CSS = [at('archive/styles-retro.css?v=2026-12-04b'), 'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'];
   const SERIF = ['500 1em Cinzel', '600 1em Cinzel', '700 1em Cinzel', '500 1em "Cormorant Garamond"', '600 1em "Cormorant Garamond"'];
   const FILES = {
-    basalt: { img: [at('assets/hero-ankh-beige.webp'), at('assets/glyph-ink-basalt.webp')], font: SERIF },
-    parchment: { img: [at('assets/hero-ankh-ink.webp'), at('assets/glyph-ink-parchment.webp')], font: SERIF },
+    basalt: { img: [at('assets/hero-ankh-beige.webp'), at('assets/glyph-ink-basalt.webp'), at('assets/hero-basalt.webp')], font: SERIF },
+    parchment: { img: [at('assets/hero-ankh-ink.webp'), at('assets/glyph-ink-parchment.webp'), at('assets/hero-parchment.webp')], font: SERIF },
     retro: { css: RETRO_CSS, font: ['1em "Press Start 2P"'] },
     // Korean themes letter their titles in their own glyph ink (2026-12-06), ~50 KB each
     'kr-seoul': { img: [at('assets/glyph-ink-kr-seoul.webp')], font: SERIF },
@@ -45,6 +45,14 @@ const themeWarm = (function () {
   };
   const done = {};
   const keep = []; // hold decoded Image refs so Blink MemoryCache retains warmed theme tiles
+
+  function activeThemeKey() {
+    const cl = document.documentElement.classList;
+    for (const k of ['basalt', 'parchment', 'retro', 'kr-seoul', 'kr-gingham', 'kr-holo', 'kr-neon']) {
+      if (cl.contains('theme-' + k)) return k;
+    }
+    return 'kr-seoul';
+  }
 
   function loadCss(href) {
     const have = [...document.querySelectorAll('link[rel="stylesheet"]')].find(l => l.href === href);
@@ -68,11 +76,17 @@ const themeWarm = (function () {
       .then(() => {}));
   }
 
-  // Idle prefetch of the theme art (basalt + cream ≈ 205 KB, Korean ink tiles ≈ 200 KB of WebP): skipped on Save-Data or 2G.
+  // Idle prefetch of inactive theme art (basalt + cream + other Korean ink tiles): skipped on Save-Data or 2G.
+  // Skip the already-active theme so its CSS-loaded glyph-ink tile is never fetched twice.
   const c = navigator.connection;
   if (!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')))) {
     const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1200));
-    const go = () => idle(() => { ['basalt', 'parchment', 'kr-seoul', 'kr-gingham', 'kr-holo', 'kr-neon'].forEach(warm); }, { timeout: 1500 });
+    const go = () => idle(() => {
+      const cur = activeThemeKey();
+      ['basalt', 'parchment', 'kr-seoul', 'kr-gingham', 'kr-holo', 'kr-neon'].forEach(t => {
+        if (t !== cur) warm(t);
+      });
+    }, { timeout: 400 });
     if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
   }
   return warm;
@@ -120,6 +134,7 @@ const themeWarm = (function () {
     }
     function apply(theme) {
       if (!(theme in CLASSES)) theme = DEFAULT;
+      if ((theme === 'basalt' || theme === 'parchment') && window.__ensureAncientGlyphs) window.__ensureAncientGlyphs();
       root.classList.remove(...ALL);
       root.classList.add(...CLASSES[theme]);
       sync(theme);
@@ -579,6 +594,12 @@ const isMotionTheme = () => {
     const n = ring.node * (1 + SWAY * sw), cn = Math.cos(n), sn = Math.sin(n);
     return [x * cn - y1 * sn, x * sn + y1 * cn, z1];               // then turn about the view axis
   }
+  // Fast projection when ring's per-frame trig (ci, si, cn, sn) is hoisted once outside the loop.
+  function projectFast(R, a, dzScaled, ci, si, cn, sn) {
+    const x = R * Math.cos(a), y = R * Math.sin(a);
+    const y1 = y * ci - dzScaled * si, z1 = y * si + dzScaled * ci;
+    return [x * cn - y1 * sn, x * sn + y1 * cn, z1];
+  }
   const band = (z, R) => Math.max(0, Math.min(BANDS - 1, ((z / R + 1) / 2 * BANDS) | 0));
 
   // One frame, batched: every primitive goes into a path keyed by layer (back/front) and depth band, then each path
@@ -590,26 +611,28 @@ const isMotionTheme = () => {
     const P = [0, 1].map(() => ({ orbit: mk(), panel: mk(), dust: mk(), glint: new Path2D() }));
     for (const ring of rings) {
       const R = ring.R;
-      let p0 = project(ring, 0, 0, 0, sw);
+      const ci = Math.cos(ring.inc), si = Math.sin(ring.inc);
+      const n = ring.node * (1 + SWAY * sw), cn = Math.cos(n), sn = Math.sin(n);
+      let p0 = projectFast(R, 0, 0, ci, si, cn, sn);
       for (let i = 1; i <= 128; i++) {
-        const p1 = project(ring, (i / 128) * Math.PI * 2, 0, 0, sw), z = (p0[2] + p1[2]) / 2;
+        const p1 = projectFast(R, (i / 128) * Math.PI * 2, 0, ci, si, cn, sn), z = (p0[2] + p1[2]) / 2;
         const o = P[z < 0 ? 0 : 1].orbit[band(z, R)];
         o.moveTo(p0[0], p0[1]); o.lineTo(p1[0], p1[1]);
         p0 = p1;
       }
       const spin = t * ring.w;
       for (const d of ring.dust) {
-        const p = project(ring, d.a + spin * 0.9, d.dr, d.dz, sw), k = band(p[2], R);
+        const p = projectFast(R + d.dr * scale, d.a + spin * 0.9, d.dz * scale, ci, si, cn, sn), k = band(p[2], R);
         const s = d.s * (0.7 + 0.12 * k) * scale + 0.25;
         P[p[2] < 0 ? 0 : 1].dust[k].rect(p[0] - s / 2, p[1] - s / 2, s, s);
       }
       for (const s of ring.sats) {
         const a = s.a + spin;
-        const p = project(ring, a, 0, 0, sw), k = band(p[2], R);
+        const p = projectFast(R, a, 0, ci, si, cn, sn), k = band(p[2], R);
         const near = 0.75 + 0.5 * (p[2] / R + 1) / 2;                 // perspective: x0.75 far .. x1.25 near
         const hw = (1.5 * s.s * near) * scale + 0.35, hh = (1.0 * s.s * near) * scale + 0.3;
         // panel axes: along the orbit (tangent) and across it (out of the ring plane), both projected from 3D
-        const ta = project(ring, a + 0.001, 0, 0, sw), nb = project(ring, a, 0, 1, sw);
+        const ta = projectFast(R, a + 0.001, 0, ci, si, cn, sn), nb = projectFast(R, a, scale, ci, si, cn, sn);
         let tx = ta[0] - p[0], ty = ta[1] - p[1]; const tl = Math.hypot(tx, ty, ta[2] - p[2]) || 1; tx /= tl; ty /= tl;
         let nx = nb[0] - p[0], ny = nb[1] - p[1]; const nl = Math.hypot(nx, ny, nb[2] - p[2]) || 1; nx /= nl; ny /= nl;
         const q = P[p[2] < 0 ? 0 : 1].panel[k];
@@ -655,7 +678,7 @@ const isMotionTheme = () => {
     if (!raf && heroActivity.active() && !mqReduce.matches) { last = performance.now(); raf = requestAnimationFrame(frame); }
   }
 
-  sync();
+  requestAnimationFrame(sync);
   document.addEventListener('lovespark:theme', sync);
   if (mqReduce.addEventListener) mqReduce.addEventListener('change', sync);
   heroActivity.subscribe(sync);
@@ -825,6 +848,9 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
   const videos = document.querySelectorAll('video.heart-mark, video.hero-mark');
   if (!videos.length) return;
   const root = document.documentElement;
+  const probe = document.createElement('video');
+  const preferWebm = !!(probe.canPlayType && probe.canPlayType('video/webm; codecs="vp9"'));
+  let mediaReady = document.readyState === 'complete';
 
   function themeShowsVideo(v) {
     if (root.classList.contains('theme-retro')) return false;   // retro: ♡ glyph + pixel wordmark
@@ -832,6 +858,10 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
       : v.classList.contains('hero-mark--parchment') ? 'theme-parchment' : null;
     const active = ['theme-basalt', 'theme-parchment'].find(c => root.classList.contains(c));
     return own ? own === active : !active;
+  }
+
+  function pickSrc(v) {
+    return (preferWebm && v.dataset.srcWebm) ? v.dataset.srcWebm : v.dataset.src;
   }
 
   function sync() {
@@ -844,7 +874,11 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
         }
         return;
       }
-      if (!v.getAttribute('src') && v.dataset.src) v.setAttribute('src', v.dataset.src);
+      // Hydrate deferred poster immediately when an inactive theme activates (no eager hidden download).
+      if (!v.getAttribute('poster') && v.dataset.poster) v.setAttribute('poster', v.dataset.poster);
+      if (!mediaReady) return; // let poster + fonts + CSS paint first without video competing on slow links
+      const wantSrc = pickSrc(v);
+      if (!v.getAttribute('src') && wantSrc) v.setAttribute('src', wantSrc);
       if (mqReduce.matches) {
         v.autoplay = false;
         if (!v.paused || v.currentTime > 0) { v.pause(); v.load(); } // back to the poster frame
@@ -859,8 +893,13 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     });
   }
 
+  // Hydrate posters immediately; start streaming the animated loop right after window load
+  // so fonts and above-the-fold posters finish uncontested.
   sync();
-  document.addEventListener('lovespark:theme', sync);
+  if (!mediaReady) {
+    window.addEventListener('load', () => { mediaReady = true; sync(); }, { once: true });
+  }
+  document.addEventListener('lovespark:theme', () => { mediaReady = true; sync(); });
   if (mqReduce.addEventListener) mqReduce.addEventListener('change', sync);
   heroActivity.subscribe(sync);
 })();
@@ -1007,32 +1046,48 @@ document.querySelectorAll('.win-btn-close').forEach(btn => {
     '⏲': '𓇳',                                    // timer → sun disc N005
     '⏭': '𓂻',                                    // skip → walking legs D054
   };
-  // Optional U+FE0F variation selector rides along with the emoji it follows.
-  const re = new RegExp('(' + Object.keys(ANCIENT).join('|') + ')️?', 'gu');
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-    acceptNode: n => n.parentElement.closest('script, style, .lore, .glyph-swap, #sparkle-field, #cursor-sparks') ? NodeFilter.FILTER_REJECT
-      : (re.lastIndex = 0, re.test(n.nodeValue)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
-  });
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(node => {
-    const frag = document.createDocumentFragment();
-    let last = 0;
-    node.nodeValue.replace(re, (match, key, at) => {
-      frag.append(node.nodeValue.slice(last, at));
-      const swap = document.createElement('span');
-      swap.className = 'glyph-swap';
-      swap.dataset.ancient = ANCIENT[key];
-      const orig = document.createElement('span');
-      orig.className = 'glyph-orig';
-      orig.textContent = match;
-      swap.append(orig);
-      frag.append(swap);
-      last = at + match.length;
+  let wrapped = false;
+  function wrapAll() {
+    if (wrapped) return;
+    wrapped = true;
+    // Optional U+FE0F variation selector rides along with the emoji it follows.
+    const re = new RegExp('(' + Object.keys(ANCIENT).join('|') + ')️?', 'gu');
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: n => n.parentElement.closest('script, style, .lore, .glyph-swap, #sparkle-field, #cursor-sparks') ? NodeFilter.FILTER_REJECT
+        : (re.lastIndex = 0, re.test(n.nodeValue)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
     });
-    frag.append(node.nodeValue.slice(last));
-    node.replaceWith(frag);
-  });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      node.nodeValue.replace(re, (match, key, at) => {
+        frag.append(node.nodeValue.slice(last, at));
+        const swap = document.createElement('span');
+        swap.className = 'glyph-swap';
+        swap.dataset.ancient = ANCIENT[key];
+        const orig = document.createElement('span');
+        orig.className = 'glyph-orig';
+        orig.textContent = match;
+        swap.append(orig);
+        frag.append(swap);
+        last = at + match.length;
+      });
+      frag.append(node.nodeValue.slice(last));
+      node.replaceWith(frag);
+    });
+  }
+  window.__ensureAncientGlyphs = wrapAll;
+  const cl = document.documentElement.classList;
+  if (cl.contains('theme-basalt') || cl.contains('theme-parchment')) {
+    wrapAll();
+  } else {
+    // Schedule right after window load so it never blocks first paint/load AND finishes
+    // well before a visitor clicks basalt/cream (avoiding synchronous DOM wrap inside the View Transition).
+    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 200));
+    const schedule = () => idle(wrapAll, { timeout: 350 });
+    if (document.readyState === 'complete') schedule(); else addEventListener('load', schedule, { once: true });
+  }
 })();
 
 
