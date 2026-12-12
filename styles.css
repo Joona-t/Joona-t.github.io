@@ -3016,7 +3016,8 @@ html:is(.theme-basalt, .theme-parchment) .site-footer::before {
    A fixed canvas of drifting ink strands (assets/glyph-field.js), above the page ground (body::before) and below
    the content. Esoteric themes only: ink and strength match the notebook's basalt and cream. */
 #glyphField { display: none; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
-#glyphField.on { opacity: 1; }
+#glyphField.on { opacity: var(--field-alpha, 0.1); }
+html.is-theme-wipe #glyphField { transition: none; }
 html:is(.theme-basalt, .theme-parchment) #glyphField { display: block; }
 html.theme-basalt { --field-ink: #e6d6ad; --field-alpha: .11; }
 html.theme-parchment { --field-ink: #5e3a24; --field-alpha: .13; }
