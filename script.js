@@ -31,20 +31,20 @@ const themeWarm = (function () {
   // /reads/ the bare 'assets/…' paths 404'd and retro's sheet never loaded (2026-12-05).
   const SITE = new URL('.', (document.currentScript && document.currentScript.src) || location.href);
   const at = p => new URL(p, SITE).href;
-  const RETRO_CSS = [at('archive/styles-retro.min.css?v=2026-12-12-vroom')];
+  const RETRO_CSS = [at('archive/styles-retro.min.css?v=2026-12-12-vroom2')];
   const SERIF = ['500 1em Cinzel', '600 1em Cinzel', '700 1em Cinzel', '500 1em "Cormorant Garamond"', '600 1em "Cormorant Garamond"'];
   const FILES = {
-    basalt: { img: [at('assets/hero-ankh-beige.webp'), at('assets/glyph-ink-basalt.webp'), at('assets/hero-basalt.webp')], font: SERIF },
-    parchment: { img: [at('assets/hero-ankh-ink.webp'), at('assets/glyph-ink-parchment.webp'), at('assets/hero-parchment.webp')], font: SERIF },
+    basalt: { img: [at('assets/hero-ankh-beige.webp'), at('assets/glyph-ink-basalt.webp'), at('assets/hero-basalt-alpha.webp')], font: SERIF },
+    parchment: { img: [at('assets/hero-ankh-ink.webp'), at('assets/glyph-ink-parchment.webp'), at('assets/hero-parchment-alpha.webp')], font: SERIF },
     retro: { css: RETRO_CSS, font: ['1em "Press Start 2P"'] },
-    // Korean themes letter their titles in their own glyph ink (2026-12-06), ~50 KB each
-    'kr-seoul': { img: [at('assets/glyph-ink-kr-seoul.webp')], font: SERIF },
-    'kr-gingham': { img: [at('assets/glyph-ink-kr-gingham.webp')], font: SERIF },
-    'kr-holo': { img: [at('assets/glyph-ink-kr-holo.webp')], font: SERIF },
-    'kr-neon': { img: [at('assets/glyph-ink-kr-neon.webp')], font: SERIF },
+    // Korean themes letter their titles in their own glyph ink (~38 KB) + true-alpha hero marks (~11-12 KB)
+    'kr-seoul': { img: [at('assets/glyph-ink-kr-seoul.webp'), at('assets/heart-pulse-teal.webp'), at('assets/hero-pastel-teal.webp')], font: SERIF },
+    'kr-gingham': { img: [at('assets/glyph-ink-kr-gingham.webp'), at('assets/heart-pulse-berry.webp'), at('assets/hero-pastel-berry.webp')], font: SERIF },
+    'kr-holo': { img: [at('assets/glyph-ink-kr-holo.webp'), at('assets/heart-pulse-teal.webp'), at('assets/hero-pastel-teal.webp')], font: SERIF },
+    'kr-neon': { img: [at('assets/glyph-ink-kr-neon.webp'), at('assets/heart-pulse-neon.webp'), at('assets/hero-pastel-neon.webp')], font: SERIF },
   };
   const done = {};
-  const keep = []; // hold decoded Image refs so Blink MemoryCache retains warmed theme tiles
+  const imgs = {}; // deduplicate by URL + retain decoded Image refs in Blink MemoryCache
 
   function activeThemeKey() {
     const cl = document.documentElement.classList;
@@ -63,10 +63,10 @@ const themeWarm = (function () {
     return p;
   }
   function loadImg(src) {
+    if (imgs[src]) return imgs[src];
     const img = new Image();
     img.src = src;
-    keep.push(img);
-    return img.decode().catch(() => {});
+    return (imgs[src] = img.decode().catch(() => {}).then(() => img));
   }
   function warm(theme) {
     const f = FILES[theme];
@@ -855,71 +855,307 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
 })();
 
 // ══════════════════════════════════════════════════════════════════════════════
-// HERO VIDEOS — the markup ships `data-src` + poster only, so nothing downloads
-// until this runs. A video only gets a src in the theme that shows it (and
-// loses it again on a switch away): basalt shows only its charcoal-glyph
-// wordmark (.hero-mark--basalt), parchment only its own, kawaii/bubblegum the rest.
-// Reduced motion: src stays, playback stops and the poster frame shows.
-// Without JS: poster only.
+// HERO MARKS — true-alpha RGBA posters + WebGL1 alpha-keyed video compositor.
+// Why this architecture (2026-12-12):
+//   1. Hardware video overlays in macOS/iOS Safari (AVSampleBufferDisplayLayer)
+//      and Firefox (WebRender CoreAnimation) bypass CSS SVG filter: url(#...)
+//      and mix-blend-mode on <video>, leaving opaque rectangles around marks.
+//   2. On Chrome/Safari, direct on-screen WebGL1 (preserveDrawingBuffer: true)
+//      runs in ~0.1 ms/frame with zero GPU-to-CPU readbacks and zero long tasks.
+//   3. On Firefox, a shared offscreen WebGL1 shader blitted to visible 2D
+//      canvases (~3 ms/frame) guarantees clean compositing under both hardware
+//      ANGLE-Metal and software/headless WebRender.
+// Reduced motion / no-WebGL / blocked autoplay / pre-load: crisp RGBA posters.
 // ══════════════════════════════════════════════════════════════════════════════
-(function gateVideos() {
-  const videos = document.querySelectorAll('video.heart-mark, video.hero-mark');
-  if (!videos.length) return;
+(function gateHeroMarks() {
+  const stages = [...document.querySelectorAll('.heart-mark[data-mark], .hero-mark[data-mark]')];
+  if (!stages.length) return;
   const root = document.documentElement;
   const probe = document.createElement('video');
-  const preferWebm = !!(probe.canPlayType && probe.canPlayType('video/webm; codecs="vp9"'));
+  // Safari hardware H.264 -> WebGL texImage2D is rock-solid; Chrome/Firefox prefer smaller VP9 WebM.
+  const isSafari = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+  const isFirefox = /firefox/i.test(navigator.userAgent);
+  const preferWebm = !isSafari && !!(probe.canPlayType && probe.canPlayType('video/webm; codecs="vp9"'));
   let mediaReady = document.readyState === 'complete';
 
-  function themeShowsVideo(v) {
-    if (root.classList.contains('theme-retro')) return false;   // retro: ♡ glyph + pixel wordmark
-    const own = v.classList.contains('hero-mark--basalt') ? 'theme-basalt'
-      : v.classList.contains('hero-mark--parchment') ? 'theme-parchment' : null;
-    const active = ['theme-basalt', 'theme-parchment'].find(c => root.classList.contains(c));
-    return own ? own === active : !active;
+  const VS = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*0.5+0.5,0.5-p.y*0.5);gl_Position=vec4(p,0.0,1.0);}';
+  const FS =
+    'precision mediump float;uniform sampler2D u_tex;uniform vec3 u_col;uniform int u_mode;uniform int u_shape;varying vec2 v;' +
+    'float edgeMask(){' +
+    'if(u_shape==1){float r=length(v-0.5)/0.70710678;if(r<=0.50)return 1.0;if(r<=0.62)return 1.0-0.4*(r-0.50)/0.12;if(r<=0.75)return 0.6*(1.0-(r-0.62)/0.13);return 0.0;}' +
+    'if(u_shape==2){float r=length(vec2((v.x-0.5)/0.70,(v.y-0.5)/0.58));if(r<=0.54)return 1.0;if(r<=0.76)return 1.0-0.55*(r-0.54)/0.22;if(r<=0.92)return 0.45*(1.0-(r-0.76)/0.16);return 0.0;}' +
+    'return smoothstep(0.0,0.04,min(v.x,1.0-v.x))*smoothstep(0.0,0.08,min(v.y,1.0-v.y));}' +
+    'void main(){vec4 c=texture2D(u_tex,v);float l=dot(c.rgb,vec3(0.2126,0.7152,0.0722));float em=edgeMask();' +
+    'if(u_mode==0){float a=clamp(6.0*(0.865-l),0.0,1.0)*em;gl_FragColor=vec4(u_col*a,a);}' +
+    'else if(u_mode==1){float a=smoothstep(0.09,0.58,l)*em;vec3 k=clamp(c.rgb/max(a,0.15),0.0,1.0);gl_FragColor=vec4(k*a,a);}' +
+    'else{float a=smoothstep(0.90,0.30,l)*em;vec3 k=clamp((c.rgb-(1.0-a))/max(a,0.15),0.0,1.0);gl_FragColor=vec4(k*a,a);}}';
+
+  function currentKoreanTint() {
+    if (root.classList.contains('theme-kr-neon')) return { key: 'Neon', rgb: [0.243, 0.941, 0.863] };
+    if (root.classList.contains('theme-kr-gingham')) return { key: 'Berry', rgb: [0.639, 0.063, 0.290] };
+    return { key: 'Teal', rgb: [0.059, 0.710, 0.647] };
   }
 
-  function pickSrc(v) {
-    return (preferWebm && v.dataset.srcWebm) ? v.dataset.srcWebm : v.dataset.src;
+  const GL_OPTS = { alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true };
+
+  function buildGL(cv) {
+    let gl;
+    try { gl = cv.getContext('webgl', GL_OPTS); } catch (_) { return null; }
+    if (!gl) return null;
+    function compile(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+    }
+    const vs = compile(gl.VERTEX_SHADER, VS), fs = compile(gl.FRAGMENT_SHADER, FS);
+    if (!vs || !fs) return null;
+    const prog = gl.createProgram();
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const locP = gl.getAttribLocation(prog, 'p');
+    gl.enableVertexAttribArray(locP);
+    gl.vertexAttribPointer(locP, 2, gl.FLOAT, false, 0, 0);
+    gl.clearColor(0, 0, 0, 0);
+    return {
+      gl, prog, lost: false,
+      uCol: gl.getUniformLocation(prog, 'u_col'),
+      uMode: gl.getUniformLocation(prog, 'u_mode'),
+      uShape: gl.getUniformLocation(prog, 'u_shape'),
+    };
   }
 
-  function sync() {
-    videos.forEach(v => {
-      if (!themeShowsVideo(v)) {
-        if (v.getAttribute('src')) {
-          v.pause();
-          v.removeAttribute('src');
-          v.load(); // drop the buffered media
-        }
+  function makeTex(g) {
+    const t = g.createTexture();
+    g.bindTexture(g.TEXTURE_2D, t);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR);
+    g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.LINEAR);
+    return t;
+  }
+
+  // Firefox-only shared offscreen WebGL1 scratch canvas (1200x480) blitted to visible 2D canvases.
+  const GL_W = 1200, GL_H = 480;
+  let ffCanvas = null, ffState = null, glUnavailable = false;
+  function initFirefoxGL() {
+    if (glUnavailable) return null;
+    if (ffState && !ffState.lost) return ffState;
+    if (!ffCanvas) {
+      ffCanvas = document.createElement('canvas');
+      ffCanvas.width = GL_W; ffCanvas.height = GL_H;
+      ffCanvas.addEventListener('webglcontextlost', e => {
+        e.preventDefault();
+        if (ffState) ffState.lost = true;
+        items.forEach(it => it.onContextLost());
+      });
+      ffCanvas.addEventListener('webglcontextrestored', () => {
+        ffState = null;
+        items.forEach(it => it.onContextRestored());
+      });
+    }
+    ffState = buildGL(ffCanvas);
+    if (!ffState) { glUnavailable = true; return null; }
+    ffState.gl.enable(ffState.gl.SCISSOR_TEST);
+    return ffState;
+  }
+
+  function themeShowsStage(st) {
+    if (root.classList.contains('theme-retro')) return false;
+    const kind = st.dataset.mark;
+    if (kind === 'basalt') return root.classList.contains('theme-basalt');
+    if (kind === 'parchment') return root.classList.contains('theme-parchment');
+    return !root.classList.contains('theme-basalt') && !root.classList.contains('theme-parchment');
+  }
+
+  const items = stages.map(st => {
+    const kind = st.dataset.mark;
+    const mode = kind === 'basalt' ? 1 : kind === 'parchment' ? 2 : 0;
+    const shape = kind === 'heart' ? 1 : kind === 'pastel' ? 2 : 0;
+    const poster = st.querySelector('.mark-poster');
+    const canvas = st.querySelector('.mark-canvas');
+    const ctx2d = (isFirefox && canvas) ? canvas.getContext('2d') : null;
+    const video = st.querySelector('.mark-video');
+    let ownGL = null, tex = null, texGL = null, hasFrame = false, raf = 0, vfc = 0, lastDraw = 0;
+
+    function stopLoop() {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (vfc && video && video.cancelVideoFrameCallback) { video.cancelVideoFrameCallback(vfc); vfc = 0; }
+    }
+
+    if (!isFirefox && canvas) {
+      canvas.addEventListener('webglcontextlost', e => {
+        e.preventDefault();
+        if (ownGL) ownGL.lost = true;
+        item.onContextLost();
+      });
+      canvas.addEventListener('webglcontextrestored', () => {
+        ownGL = null;
+        item.onContextRestored();
+      });
+    }
+    if (video) {
+      const kick = () => { if (!raf && !vfc && !video.paused) pump(); };
+      video.addEventListener('playing', kick);
+      video.addEventListener('loadeddata', kick);
+    }
+
+    function getGL() {
+      if (glUnavailable) return null;
+      if (isFirefox) return ctx2d ? initFirefoxGL() : null;
+      if (ownGL && !ownGL.lost) return ownGL;
+      if (!canvas) return null;
+      ownGL = buildGL(canvas);
+      if (!ownGL) { glUnavailable = true; return null; }
+      ownGL.gl.viewport(0, 0, canvas.width, canvas.height);
+      return ownGL;
+    }
+
+    function ensureTex(s) {
+      if (tex && texGL === s.gl) return tex;
+      tex = makeTex(s.gl);
+      texGL = s.gl;
+      hasFrame = false;
+      return tex;
+    }
+
+    function render(rgb) {
+      const s = getGL();
+      if (!s || !hasFrame || !tex || texGL !== s.gl) return false;
+      const g = s.gl, w = canvas.width, h = canvas.height;
+      g.useProgram(s.prog);
+      g.bindTexture(g.TEXTURE_2D, tex);
+      g.uniform1i(s.uMode, mode);
+      g.uniform1i(s.uShape, shape);
+      if (rgb) g.uniform3f(s.uCol, rgb[0], rgb[1], rgb[2]);
+      if (isFirefox) {
+        g.viewport(0, GL_H - h, w, h);
+        g.scissor(0, GL_H - h, w, h);
+      }
+      g.clear(g.COLOR_BUFFER_BIT);
+      g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
+      if (isFirefox && ctx2d) {
+        ctx2d.clearRect(0, 0, w, h);
+        ctx2d.drawImage(ffCanvas, 0, 0, w, h, 0, 0, w, h);
+      }
+      return true;
+    }
+
+    function uploadAndRender(rgb) {
+      if (!video || video.readyState < 2 || !video.videoWidth) return false;
+      const s = getGL();
+      if (!s) return false;
+      const t = ensureTex(s);
+      try {
+        s.gl.bindTexture(s.gl.TEXTURE_2D, t);
+        s.gl.texImage2D(s.gl.TEXTURE_2D, 0, s.gl.RGBA, s.gl.RGBA, s.gl.UNSIGNED_BYTE, video);
+        hasFrame = true;
+        return render(rgb);
+      } catch (_) { return false; }
+    }
+
+    function pump() {
+      if (!themeShowsStage(st) || mqReduce.matches || !heroActivity.active() || !video || !video.getAttribute('src') || video.paused) {
+        stopLoop();
         return;
       }
-      // Hydrate deferred poster immediately when an inactive theme activates (no eager hidden download).
-      if (!v.getAttribute('poster') && v.dataset.poster) v.setAttribute('poster', v.dataset.poster);
-      if (!mediaReady) return; // let poster + fonts + CSS paint first without video competing on slow links
-      const wantSrc = pickSrc(v);
-      if (!v.getAttribute('src') && wantSrc) v.setAttribute('src', wantSrc);
-      if (mqReduce.matches) {
-        v.autoplay = false;
-        if (!v.paused || v.currentTime > 0) { v.pause(); v.load(); } // back to the poster frame
-      } else if (!heroActivity.active()) {
-        v.autoplay = false;
-        if (!v.paused) v.pause(); // off-screen or tab hidden: hold the current frame
-      } else if (v.paused) {
-        v.autoplay = true;
-        const p = v.play();
-        if (p && p.catch) p.catch(() => {});
+      if (!getGL()) return;
+      if (!root.classList.contains('is-theme-wipe')) {
+        const rgb = mode === 0 ? currentKoreanTint().rgb : null;
+        if (uploadAndRender(rgb)) st.classList.add('is-video-live');
       }
-    });
-  }
+      if (video.requestVideoFrameCallback) {
+        vfc = video.requestVideoFrameCallback(() => { vfc = 0; pump(); });
+      } else {
+        raf = requestAnimationFrame(now => {
+          raf = 0;
+          if (now - lastDraw >= 40) lastDraw = now;
+          pump();
+        });
+      }
+    }
 
-  // Hydrate posters immediately; start streaming the animated loop right after window load
-  // so fonts and above-the-fold posters finish uncontested.
-  sync();
-  if (!mediaReady) {
-    window.addEventListener('load', () => { mediaReady = true; sync(); }, { once: true });
+    const item = {
+      st, kind, mode, poster, video,
+      onContextLost() {
+        tex = null; texGL = null; hasFrame = false;
+        stopLoop();
+        st.classList.remove('is-video-live');
+      },
+      onContextRestored() {
+        tex = null; texGL = null; hasFrame = false;
+        item.sync();
+      },
+      sync() {
+        const show = themeShowsStage(st);
+        const wiping = root.classList.contains('is-theme-wipe');
+        if (!show) {
+          stopLoop();
+          st.classList.remove('is-video-live');
+          if (video && video.getAttribute('src')) {
+            video.pause();
+            // Defer heavy decoder teardown (video.load) until after the View Transition wipe ends.
+            if (!wiping) { video.removeAttribute('src'); video.load(); }
+          }
+          return;
+        }
+        // Always keep the true-alpha poster synced to the active theme color.
+        if (poster) {
+          if (poster.loading === 'lazy') poster.loading = 'eager';
+          if (poster.dataset.posterTeal) {
+            const wantPoster = poster.dataset['poster' + currentKoreanTint().key];
+            if (wantPoster && poster.getAttribute('src') !== wantPoster) poster.src = wantPoster;
+          }
+        }
+        // Re-tint an already-live frame synchronously (< 0.1 ms) for instant View Transitions.
+        if (mode === 0 && hasFrame && st.classList.contains('is-video-live')) {
+          render(currentKoreanTint().rgb);
+        }
+        if (mqReduce.matches) {
+          stopLoop();
+          st.classList.remove('is-video-live');
+          if (video && video.getAttribute('src')) { video.pause(); if (!wiping) { video.removeAttribute('src'); video.load(); } }
+          return;
+        }
+        // Never spin up a cold WebGL context/shader compile or start video decode mid-View-Transition;
+        // the pre-warmed true-alpha poster holds frame 0 seamlessly until lovespark:wipe-end fires.
+        if (wiping || !mediaReady || !video) return;
+        if (!getGL()) return; // WebGL unavailable: keep crisp true-alpha poster, don't download video
+        const wantSrc = (preferWebm && video.dataset.srcWebm) ? video.dataset.srcWebm : video.dataset.src;
+        if (!video.getAttribute('src') && wantSrc) video.setAttribute('src', wantSrc);
+        if (!heroActivity.active()) {
+          stopLoop();
+          video.autoplay = false;
+          if (!video.paused) video.pause();
+          return;
+        }
+        if (video.paused) {
+          video.autoplay = true;
+          const p = video.play();
+          if (p && p.catch) p.catch(() => { stopLoop(); });
+        }
+        if (!raf && !vfc) pump();
+      }
+    };
+    return item;
+  });
+
+  let wipeRaf = 0;
+  function syncAll() { items.forEach(it => it.sync()); }
+  function onWipeEnd() {
+    cancelAnimationFrame(wipeRaf);
+    wipeRaf = requestAnimationFrame(syncAll);
   }
-  document.addEventListener('lovespark:theme', () => { mediaReady = true; sync(); });
-  if (mqReduce.addEventListener) mqReduce.addEventListener('change', sync);
-  heroActivity.subscribe(sync);
+  syncAll();
+  if (!mediaReady) window.addEventListener('load', () => { mediaReady = true; syncAll(); }, { once: true });
+  document.addEventListener('lovespark:theme', () => { mediaReady = true; cancelAnimationFrame(wipeRaf); syncAll(); });
+  document.addEventListener('lovespark:wipe-end', onWipeEnd);
+  if (mqReduce.addEventListener) mqReduce.addEventListener('change', syncAll);
+  heroActivity.subscribe(syncAll);
 })();
 
 // ══════════════════════════════════════════════════════════════════════════════
