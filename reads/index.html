@@ -10,12 +10,8 @@
   <meta property="og:description" content="Currently reading, finished, and next up, from Sparky Reads.">
   <meta property="og:image" content="../og.png">
   <link rel="icon" href="../images/sparky-avatar.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Cinzel:wght@500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="../styles.css?v=2026-12-07-zoom">
+  <link rel="preload" href="../assets/fonts/OpenDyslexic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css?v=2026-12-12-perf">
   <script>if(document.documentElement.classList.contains('theme-retro'))document.write('<link rel="stylesheet" href="../archive/styles-retro.css?v=2026-12-04b"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">');</script>
   <style>
     /* Page-local layout only; colours come from the site theme through the card and ink tokens. */
@@ -70,7 +66,7 @@
   <header class="site-bar">
     <div class="site-bar-inner">
       <a class="site-brand" href="../">
-        <img class="site-brand-mark" src="../images/sparky-avatar.png" width="32" height="32" alt="">
+        <img class="site-brand-mark" src="../images/sparky-avatar.webp" width="32" height="32" decoding="async" alt="">
         <span class="site-brand-name">LoveSpark</span>
       </a>
       <nav class="site-nav" aria-label="Sections">
@@ -142,7 +138,7 @@
   </main>
 
   <footer class="site-footer">
-    <img class="footer-sparky" src="../images/sparky-avatar.png" width="48" height="48"
+    <img class="footer-sparky" src="../images/sparky-avatar.webp" width="48" height="48" loading="lazy" decoding="async"
          alt="Sparky, the LoveSpark mascot, giving a thumbs up">
     <nav class="hero-socials footer-socials" aria-label="Elsewhere">
       <a href="../" class="hero-social-link">Back to LoveSpark</a>
@@ -152,8 +148,8 @@
     <p class="footer-copy">© LoveSpark. Built with intent.</p>
   </footer>
 
-  <script src="../script.js?v=2026-12-07-zoom"></script>
-  <script src="../assets/glyph-field.js?v=2026-12-07-zoom" defer></script>
-  <script src="shelf.js?v=2026-12-05"></script>
+  <script src="../script.js?v=2026-12-12-perf" defer></script>
+  <script src="../assets/glyph-field.js?v=2026-12-12-perf" defer></script>
+  <script src="shelf.js?v=2026-12-05" defer></script>
 </body>
 </html>

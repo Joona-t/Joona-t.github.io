@@ -1,7 +1,7 @@
 /* Bvby Ash page. anime-design moods: Cyber Night = NEON (dark, default), Kawaii Day = KAWAII (light).
    --ink / --muted / --accent-ink are text colours (>= 4.5:1 on --sheet); --pink / --cyan / --lime are decoration only. */
-@font-face { font-family: "OpenDyslexic"; src: url("../assets/fonts/OpenDyslexic-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "OpenDyslexic"; src: url("../assets/fonts/OpenDyslexic-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("../assets/fonts/OpenDyslexic-Regular.woff2") format("woff2"), url("../assets/fonts/OpenDyslexic-Regular.otf") format("opentype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "OpenDyslexic"; src: url("../assets/fonts/OpenDyslexic-Bold.woff2") format("woff2"), url("../assets/fonts/OpenDyslexic-Bold.otf") format("opentype"); font-weight: 700; font-display: swap; }
 
 :root, :root[data-theme="dark"] {
   --paper: #120b18; --sheet: #1c1226; --sheet-2: #241632; --ink: #f3eaf2; --muted: #c4abc6; --accent-ink: #ff8ae6;
