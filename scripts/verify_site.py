@@ -78,12 +78,38 @@ PROBE = """(cls) => { window.__gaps = []; window.__tasks = []; let last = perfor
   (function tick(t) { window.__gaps.push(t - last); last = t; if (on) requestAnimationFrame(tick); })(last);
   new PerformanceObserver(l => l.getEntries().forEach(e => window.__tasks.push(e.duration))).observe({type: 'longtask'}); }"""
 STATE = """() => { const c = document.getElementById('glyphField');
+  const badVideos = [...document.querySelectorAll('video')].filter(v => {
+    const cs = getComputedStyle(v), r = v.getBoundingClientRect();
+    return cs.display !== 'none' && r.width > 4 && (cs.filter.includes('url(') || cs.mixBlendMode !== 'normal');
+  }).length;
+  const opaqueMarks = [];
+  for (const s of document.querySelectorAll('[data-mark]')) {
+    if (getComputedStyle(s).display === 'none') continue;
+    const p = s.querySelector('.mark-poster');
+    if (!p || !p.complete || !p.naturalWidth) opaqueMarks.push(s.dataset.mark + ':poster');
+    if (s.classList.contains('is-video-live')) {
+      const cv = s.querySelector('.mark-canvas');
+      if (cv) {
+        const w = cv.width, h = cv.height, pts = [[2,2],[w-3,2],[2,h-3],[w-3,h-3]];
+        const gl = cv.getContext('webgl'), ctx = gl ? null : cv.getContext('2d');
+        let maxA = 0;
+        if (gl) {
+          const px = new Uint8Array(4);
+          for (const [x, y] of pts) { gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (px[3] > maxA) maxA = px[3]; }
+        } else if (ctx) {
+          for (const [x, y] of pts) { const a = ctx.getImageData(x, y, 1, 1).data[3]; if (a > maxA) maxA = a; }
+        }
+        if (maxA > 0) opaqueMarks.push(s.dataset.mark + ':cornerA=' + maxA);
+      }
+    }
+  }
   return {field: !!c && getComputedStyle(c).display !== 'none',
           ink: [...document.querySelectorAll('.section-title')].every(h => getComputedStyle(h).backgroundImage.includes('glyph-ink')),
           menuClosed: document.getElementById('theme-menu').hidden,
           checked: document.querySelector('.theme-option[aria-checked="true"]')?.dataset.theme,
           apply_ms: window.__applied === null ? null : Math.round(window.__applied),
-          late_art: performance.getEntriesByType('resource').filter(e => /hero-ankh|glyph-ink/.test(e.name) && e.startTime > window.__t0 && e.transferSize > 0)
+          bad_videos: badVideos, opaque_marks: opaqueMarks,
+          late_art: performance.getEntriesByType('resource').filter(e => /hero-ankh|glyph-ink|heart-pulse-|hero-pastel-|hero-basalt-alpha|hero-parchment-alpha/.test(e.name) && e.startTime > window.__t0 && e.transferSize > 0)
             .map(e => e.name.split('/').pop())}; }"""
 
 fails, report = [], {"base": BASE, "served": SERVED, "identity": "matched", "blocked": blocks, "switches": []}
@@ -120,6 +146,10 @@ with sync_playwright() as p:
                 fails.append(f"run {run} -> {theme}: menu open={not st['menuClosed']}, checked={st['checked']}")
             if (st["field"], st["ink"]) != want:
                 fails.append(f"run {run} -> {theme}: field={st['field']} ink={st['ink']}, expected {want}")
+            if st["bad_videos"]:
+                fails.append(f"run {run} -> {theme}: visible <video> uses SVG filter/mix-blend-mode ({st['bad_videos']})")
+            if st["opaque_marks"]:
+                fails.append(f"run {run} -> {theme}: hero mark alpha/poster failure: {st['opaque_marks']}")
             if st["late_art"]: fails.append(f"run {run} -> {step}: theme art fetched after the click: {st['late_art']}")
             if theme != "retro" and (st["apply_ms"] is None or st["apply_ms"] > MAX_APPLY):
                 fails.append(f"run {run} -> {step}: applied after {st['apply_ms']} ms > {MAX_APPLY}")

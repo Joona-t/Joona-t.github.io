@@ -330,18 +330,39 @@ html:not(.theme-retro) #cursor-sparks { display: none; }
    transparency, so only the heart silhouette + nearby dust appear
    on the page. Eliminates the visible rectangle without needing
    a transparent video format. */
+/* Hero heart stage: true-alpha RGBA poster for instant zero-box paint + WebGL1
+   alpha-keyed canvas for the animated loop (no SVG filter or mix-blend-mode on <video>,
+   so Safari/Firefox hardware video layers can never draw an opaque rectangle). */
 .heart-mark {
   width: 240px;
   height: 240px;
-  object-fit: contain;
   position: relative;
   z-index: 2;
-  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 50%, rgba(0,0,0,0.6) 62%, transparent 75%);
-          mask-image: radial-gradient(circle at 50% 50%, #000 50%, rgba(0,0,0,0.6) 62%, transparent 75%);
-  filter:
-    drop-shadow(0 0 18px var(--shadow-hot))
-    drop-shadow(0 8px 22px rgba(196, 84, 138, 0.35));
   animation: heartBeatGentle 6s ease-in-out infinite;
+}
+.mark-poster,
+.mark-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+}
+.mark-canvas { opacity: 0; }
+.is-video-live > .mark-canvas { opacity: 1; }
+.is-video-live > .mark-poster { opacity: 0; }
+/* Hidden decoder video: keep 1px layout & non-zero opacity (never display:none) so
+   Firefox and Safari keep decoding frames for WebGL texImage2D. */
+.mark-video {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0.001;
+  pointer-events: none;
 }
 /* CSS breath layered on top of the video's internal animation — also keeps
    the heart "breathing" if autoplay is blocked or the tab is throttled.
@@ -404,18 +425,17 @@ html:not(.theme-retro) #cursor-sparks { display: none; }
   letter-spacing: -0.02em;
 }
 
-/* Hero mark — the breathing charcoal-glyph wordmark video.
-   The video bg is #FFE0EC, identical to body bg, so it blends seamlessly
-   without needing mix-blend-mode (which was creating contrast issues). */
+/* Hero mark — true-alpha RGBA wordmark stage (poster + WebGL1 keyed video). */
 .hero-mark {
+  position: relative;
   display: block;
   width: 100%;
   max-width: 720px;
-  height: auto;
+  aspect-ratio: 5 / 1;
   margin: 0 0 var(--gap-md);
 }
-/* Basalt's charcoal-on-cream wordmark — only basalt shows it (see its block). */
-.hero-mark--basalt, .hero-mark--parchment { display: none; }
+/* Basalt & parchment wordmarks are 960x240 (4:1) — hidden outside their own themes. */
+.hero-mark--basalt, .hero-mark--parchment { display: none; aspect-ratio: 4 / 1; }
 
 .tagline {
   font-family: 'OpenDyslexic', var(--font-body);
@@ -1320,22 +1340,8 @@ html:is(.theme-bubblegum,.theme-kr) .hero-social-link:hover {
 }
 html:is(.theme-bubblegum,.theme-kr) .footer-sep { color: var(--ls-pink-accent); }
 
-/* Heart tint: bubblegum keeps the kawaii ♡; nudge its drop-shadow toward bubblegum
-   glow (the video itself is unchanged). */
-/* Blend both hero videos into the gradient. `darken` drops their light
-   baked-in backgrounds (multiply left a visible MP4 box) — keep exactly one. */
-html:is(.theme-bubblegum,.theme-kr) .heart-mark,
-html:is(.theme-bubblegum,.theme-kr) .hero-mark { mix-blend-mode: darken; }
-/* Feather the wordmark video's rectangle edges so the pale panel blends out. */
-html:is(.theme-bubblegum,.theme-kr) .hero-mark {
-  -webkit-mask-image: radial-gradient(ellipse 70% 58% at 50% 50%, #000 54%, rgba(0,0,0,0.45) 76%, transparent 92%);
-          mask-image: radial-gradient(ellipse 70% 58% at 50% 50%, #000 54%, rgba(0,0,0,0.45) 76%, transparent 92%);
-}
-html:is(.theme-bubblegum,.theme-kr) .heart-mark {
-  filter:
-    drop-shadow(0 0 18px rgba(255,73,166,0.40))
-    drop-shadow(0 10px 26px rgba(233,30,140,0.30));
-}
+/* Hero marks ship with true-alpha RGBA posters and WebGL alpha-keyed canvases —
+   no mix-blend-mode, radial mask-image, or SVG filter hacks needed on any browser. */
 
 /* ── HERO CTA : GLASS PILLS (NOT stone) ─────────────────────────────────────
    Full override of the base basalt skin. Glossy cream→pink glass fill, white
@@ -1786,10 +1792,7 @@ html.theme-basalt .heart-orb::after {
    on the same loop. The kawaii wordmark video stays hidden; the <h1> stays in
    the accessibility tree but is visually hidden, as in kawaii. */
 html.theme-basalt .hero-mark { display: none; }
-html.theme-basalt .hero-mark--basalt {
-  display: block;
-  mix-blend-mode: lighten;   /* video paper is pure black: only the beige glyphs show on the stone */
-}
+html.theme-basalt .hero-mark--basalt { display: block; }
 html.theme-basalt .logo-text {
   position: absolute;
   width: 1px;
@@ -2674,7 +2677,7 @@ html.theme-parchment .heart-glyph,
 html.theme-parchment .dyson-swarm { display: none !important; }
 
 html.theme-parchment .hero-mark { display: none; }
-html.theme-parchment .hero-mark--parchment { display: block; mix-blend-mode: multiply; }
+html.theme-parchment .hero-mark--parchment { display: block; }
 html.theme-parchment .logo-text {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -3185,18 +3188,14 @@ html.theme-kr-gingham .win98-card { border: 2px solid #2a1824; }
 html.theme-kr-seoul .win98-card { border-color: #c4a8e0; }
 /* Neon is dark: the white glass gloss and highlights would read as grey haze. */
 html.theme-kr-neon .logo-text { filter: drop-shadow(0 0 14px var(--kr-glow)); }
-/* The hero videos are pink ink on a pale ground. Inverted and hue-turned 180deg the ground goes black and the ink
-   stays pink-violet; screen then drops the black, so only the glowing mark shows on the night sky. */
-/* Heart and wordmark: translucent teal in the Korean themes (Joona, 2026-12-03); Gingham Sticker in its deep berry
-   sticker ink (teal fought the pink check). The SVG filters in index.html turn the videos' pale ground transparent and
-   paint the ink one exact colour, so no blend mode is needed and no box can show on any ground. */
+/* Heart and wordmark ink opacity per Korean theme (colour & true alpha live in the
+   RGBA posters and WebGL1 shader — zero SVG filter: url() or blend-mode quirks). */
 html.theme-kr .hero-mark,
-html.theme-kr .heart-mark { mix-blend-mode: normal; filter: url(#mark-teal); opacity: .78; }
+html.theme-kr .heart-mark { opacity: .78; }
 html.theme-kr.theme-kr-gingham .hero-mark,
-html.theme-kr.theme-kr-gingham .heart-mark { filter: url(#mark-berry); opacity: .92; }
-html.theme-kr.theme-kr-neon .hero-mark { filter: url(#mark-neon); opacity: .85; }
-html.theme-kr.theme-kr-neon .heart-mark { filter: url(#mark-neon); opacity: .85; }  /* no glow: it bloomed the frame edge */
-.mark-filters { position: absolute; width: 0; height: 0; overflow: hidden; }
+html.theme-kr.theme-kr-gingham .heart-mark { opacity: .92; }
+html.theme-kr.theme-kr-neon .hero-mark,
+html.theme-kr.theme-kr-neon .heart-mark { opacity: .85; }
 html.theme-kr-neon .win-title { background: rgba(255,70,214,.10); color: var(--ls-text-muted); }
 html.theme-kr-neon .win-btn { background: rgba(255,214,244,.16); color: var(--ls-text); }
 html.theme-kr-neon .win-btn-close { background: #ff46d6 !important; color: #120b18 !important; }
@@ -3296,8 +3295,7 @@ html.is-theme-loading, html.is-theme-loading * { cursor: progress !important; }
   .theme-toggle-name { display: none; }
   .theme-toggle-short { display: inline; }
 }
-/* Kawaii: blend the heart video like the other light themes, so its pale disc lets the swarm's back panels show. */
-html:not(.theme-basalt):not(.theme-parchment):not(.theme-bubblegum):not(.theme-kr) .heart-mark { mix-blend-mode: darken; }
+/* True-alpha hero marks need no blend-mode override on fallback themes either. */
 
 /* ── "Good Vibes Only" in the Korean themes (Joona, 2026-12-03) ─────────────────
    Each theme letters it in its own gradient, and the 😎 becomes basalt's hieroglyph (𓈗, water N035), the same

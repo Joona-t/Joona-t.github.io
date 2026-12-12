@@ -6,7 +6,7 @@
  */
 'use strict';
 
-const CACHE = 'lovespark-2026-12-12-vroom1';
+const CACHE = 'lovespark-2026-12-12-vroom2';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
