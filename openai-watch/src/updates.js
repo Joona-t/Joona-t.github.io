@@ -188,6 +188,25 @@ window.OPENAI_WATCH = {
   },
   "communityReports": [
     {
+      "id": "december-2026-hn-revenue-slowdown-discussion",
+      "date": "2026-12-12",
+      "status": "Press reports and community reaction",
+      "title": "Hacker News debates reported OpenAI revenue slowdown",
+      "summary": "A December 12 Hacker News thread titled \"OpenAI reportedly sees major revenue slowdown\" reached 176 points and 151 comments. Commenters debated whether frequent refusals, usage reset fatigue and high valuation expectations are weighing on growth, while others argued OpenAI's lower per-task pricing is compressing revenue despite strong models. The linked Wall Street Journal report is paywalled and was not verified directly, and OpenAI has not published audited revenue figures.",
+      "tags": [
+        "business",
+        "revenue",
+        "hacker news",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "Hacker News thread",
+          "url": "https://news.ycombinator.com/item?id=50869544"
+        }
+      ]
+    },
+    {
       "id": "december-2026-web-chat-access-lockout",
       "date": "2026-12-10",
       "status": "Unconfirmed community signal",
