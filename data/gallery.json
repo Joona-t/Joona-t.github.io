@@ -246,6 +246,13 @@
       "title": "💫 More from LoveSpark",
       "cards": [
         {
+          "title": "Robotics Atelier ⚙",
+          "badge": "3D Game · CAD &amp; MuJoCo Print Lab",
+          "desc": "A cozy Bandai Namco × Studio Ghibli 3D robotics workshop built on real CAD/MuJoCo twins: wire 9 interactive boards, play all 9 acts from your first LED to two robots playing catch, and download 5 MuJoCo-verified Bambu Lab A1 robot builds (PETG, Translucent PETG &amp; TPU).",
+          "url": "https://lovespark.love/robotics-atelier/",
+          "link_label": "Enter workshop ✦"
+        },
+        {
           "title": "Bambu A1 Guide ⎙",
           "badge": "Interactive guide",
           "desc": "A chapter-by-chapter interactive explainer of how the Bambu Lab A1 3D printer works — motion, extrusion, auto-calibration, AMS lite, slicing and a full print, with hands-on simulations.",
@@ -289,10 +296,10 @@
         },
         {
           "title": "LoveSpark Games ✦",
-          "badge": "Kawaii arcade",
-          "desc": "A little kawaii arcade of free browser games — no ads, no accounts.",
-          "url": "https://joona-t.github.io/lovespark-games/",
-          "link_label": "Play ✦"
+          "badge": "Game showcase",
+          "desc": "See Shinobi, Snow Signal and four worlds where you learn a language by exploring.",
+          "url": "https://lovespark.love/lovespark-games/",
+          "link_label": "View games ✦"
         }
       ]
     }

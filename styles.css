@@ -812,7 +812,15 @@ html:not(.theme-retro) #cursor-sparks { display: none; }
   .starburst { width: 220px; height: 220px; }
   .starburst-slow { width: 280px; height: 280px; }
   .hero-mark { max-width: 92vw; margin-bottom: var(--gap-sm); }
-  .hero-socials { margin-bottom: var(--gap-md); font-size: 12px; }
+  .hero-socials {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-items: center;
+    margin-bottom: var(--gap-md);
+    font-size: 12px;
+  }
+  .hero-socials .footer-sep { display: none; }
+  .hero-socials .instagram { grid-column: 1 / -1; }
   .tools-grid { grid-template-columns: 1fr; gap: 16px; padding: 0 16px; }
   .hero-cta { padding: 10px 18px; font-size: 13px; }
   .hero-cta-group { gap: 8px; }
