@@ -1,5 +1,5 @@
 window.OPENAI_WATCH = {
-  "verifiedAt": "2026-12-13",
+  "verifiedAt": "2026-12-14",
   "sources": {
     "chatgpt": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
     "api": "https://developers.openai.com/api/docs/changelog",
@@ -7,7 +7,7 @@ window.OPENAI_WATCH = {
     "status": "https://status.openai.com/"
   },
   "statusSnapshot": {
-    "label": "All systems operational",
+    "label": "One incident being monitored",
     "source": "https://status.openai.com/",
     "window": "As of the last check",
     "uptime": [
@@ -17,7 +17,7 @@ window.OPENAI_WATCH = {
       },
       {
         "name": "ChatGPT",
-        "value": "Operational"
+        "value": "Degraded performance"
       },
       {
         "name": "Codex",
@@ -34,7 +34,7 @@ window.OPENAI_WATCH = {
     ]
   },
   "comparison": {
-    "checkedAt": "2026-12-13",
+    "checkedAt": "2026-12-14",
     "models": {
       "anthropic": "Claude Fable 5.2",
       "openai": "GPT-6.3 Astra"
@@ -119,7 +119,7 @@ window.OPENAI_WATCH = {
       {
         "area": "Models",
         "metric": "Time per task, max effort",
-        "anthropic": "42.1 min",
+        "anthropic": "41.9 min",
         "openai": "12.5 min",
         "lead": "openai",
         "note": "",
@@ -192,7 +192,7 @@ window.OPENAI_WATCH = {
       "date": "2026-12-12",
       "status": "Press reports and community reaction",
       "title": "Hacker News debates reported OpenAI revenue slowdown",
-      "summary": "A December 12 Hacker News thread titled \"OpenAI reportedly sees major revenue slowdown\" reached 176 points and 151 comments. Commenters debated whether frequent refusals, usage reset fatigue and high valuation expectations are weighing on growth, while others argued OpenAI's lower per-task pricing is compressing revenue despite strong models. The linked Wall Street Journal report is paywalled and was not verified directly, and OpenAI has not published audited revenue figures.",
+      "summary": "A December 12 Hacker News thread titled \"OpenAI reportedly sees major revenue slowdown\" reached 203 points and 164 comments. Commenters debated whether frequent refusals, usage reset fatigue and high valuation expectations are weighing on growth, while others argued OpenAI's lower per-task pricing is compressing revenue despite strong models. The linked Wall Street Journal report is paywalled and was not verified directly, and OpenAI has not published audited revenue figures.",
       "tags": [
         "business",
         "revenue",
