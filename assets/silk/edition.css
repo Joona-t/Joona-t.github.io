@@ -1,0 +1,106 @@
+/* Silk squares */
+#silk {
+  --silk-ink: #351f26;
+  --silk-note: #746460;
+  --silk-accent: #842d42;
+  --silk-line: #e7ded4;
+  --silk-page: #fffcf8;
+  color-scheme: light;
+  display: block;
+  width: 100%;
+  max-width: 846px;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+  box-sizing: border-box;
+  background: var(--silk-page);
+  color: var(--silk-ink);
+  text-align: left;
+  text-shadow: none;
+  border: 1px solid var(--silk-line);
+  border-radius: 17px;
+  box-shadow: 0 4px 20px #2514200e;
+  overflow: hidden;
+  margin: clamp(24px,4vw,36px) auto 0;
+  font: normal 14px/1.3 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing: normal;
+  -webkit-tap-highlight-color: transparent;
+}
+#silk *,#silk *::before,#silk *::after{box-sizing:border-box}
+#silk [hidden]{display:none!important}
+#silk .silk-hall{position:relative;background:radial-gradient(ellipse at 50% 40%,#fff 15%,#fdfbf8 70%,#f6f1ec)}
+#silk .silk-heading{pointer-events:none;position:absolute;z-index:1;left:25px;top:24px;min-width:0}
+#silk .silk-heading #silk-title,#silk .silk-issue,#silk .silk-heading #silk-print,#silk #silk-hint{
+  margin:0;padding:0;text-shadow:none;background:none;filter:none;border:0;text-align:left;white-space:normal;
+}
+#silk .silk-heading #silk-title{font:500 10px/1.35 "Helvetica Neue",Arial,sans-serif;letter-spacing:2px;color:var(--silk-note);text-transform:uppercase}
+#silk .silk-heading #silk-print{max-width:199px;font:400 clamp(23px,3vw,26px)/1.07 Georgia,"Times New Roman",serif;letter-spacing:-.043em;color:var(--silk-ink);margin-top:5px;text-transform:none}
+#silk .silk-issue{position:absolute;right:24px;top:24px;z-index:1;font:400 12px/1.2 "Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--silk-note);letter-spacing:1.2px;pointer-events:none}
+#silk .silk-issue b{font-weight:500;color:var(--silk-ink)}
+#silk .silk-display{
+  display:grid;place-items:center;position:relative;width:100%;height:clamp(390px,58vw,518px);
+  user-select:none;-webkit-user-select:none;overflow:hidden;
+}
+#silk #silk-view,#silk #silk-still{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0 auto;border:0;border-radius:0;object-fit:contain;filter:none}
+#silk #silk-view{cursor:grab;touch-action:pinch-zoom;outline:none}
+#silk #silk-view:active{cursor:grabbing}
+#silk #silk-still{mix-blend-mode:multiply;pointer-events:none}
+#silk button{
+  margin:0;padding:0;border:1px solid transparent;box-shadow:none;background:none;cursor:pointer;appearance:none;
+  height:auto;width:auto;text-shadow:none;font:inherit;color:var(--silk-ink);min-height:0;min-width:0;
+  letter-spacing:normal;line-height:1;text-align:center;text-transform:none;touch-action:manipulation;
+  display:inline-flex;align-items:center;justify-content:center;transition:background .16s,border-color .16s;
+}
+#silk button::before,#silk button::after{display:none}
+#silk button:hover{background:#e8dfd673}
+#silk button:active{background:#ede2d7}
+#silk button:focus-visible{outline:2px solid var(--silk-accent);outline-offset:2px}
+#silk button svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px;pointer-events:none}
+#silk .silk-step{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:56px;border-radius:24px;color:var(--silk-note)}
+#silk .silk-back{left:10px}
+#silk .silk-next{right:10px}
+#silk .silk-step svg{width:24px;height:24px;stroke-width:1.25}
+#silk .silk-toolbar{position:absolute;bottom:10px;left:24px;right:14px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;min-height:44px}
+#silk #silk-hint{font:400 12px/1.23 "Helvetica Neue",Arial,sans-serif;letter-spacing:.01em;color:var(--silk-note)}
+#silk .silk-controls{display:flex;justify-content:flex-end;align-items:center;gap:3px;pointer-events:auto}
+#silk .silk-controls button{border-radius:24px;min-width:44px;min-height:44px;gap:7px}
+#silk .silk-controls #silk-wind{padding:0 12px;font-size:13px;border-color:var(--silk-line);background:#fffaf6ab}
+#silk .silk-controls #silk-wind:hover{background:#f5ebe1}
+#silk .silk-tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(3px,.64vw,8px);padding:16px 21px 19px;border-top:1px solid var(--silk-line)}
+#silk .silk-tiles button{position:relative;display:grid;place-items:center;min-height:0;aspect-ratio:1/1;border-radius:9px;padding:4px;line-height:0;overflow:hidden}
+#silk .silk-tiles button img{width:100%;height:auto;max-height:100%;aspect-ratio:1;display:block;object-fit:cover;border-radius:4px;pointer-events:none}
+#silk .silk-tiles button[aria-pressed=true]{border-color:var(--silk-accent);background:#fff8f1;box-shadow:inset 0 0 0 1px var(--silk-accent)}
+#silk .silk-go,#silk .rest .silk-hold{display:none}
+#silk .rest .silk-go{display:block}
+#silk .silk-hold{stroke-width:2.6}
+@media (max-width:939px){
+ #silk .silk-hall{padding:42px 0 28px}
+ #silk .silk-heading{left:18px;top:19px}
+ #silk .silk-issue{right:17px;top:18px}
+ #silk .silk-toolbar{left:18px;right:9px;bottom:6px}
+ #silk .silk-tiles{padding:12px 14px}
+}
+@media (max-width:645px){
+ #silk{max-width:480px;border-radius:14px}
+ #silk .silk-display{height:clamp(252px,88vw,427px)}
+ #silk .silk-hall{padding:64px 0 44px}
+ #silk .silk-heading #silk-title{font-size:9px;letter-spacing:1.55px}
+ #silk .silk-heading #silk-print{max-width:none;font-size:clamp(21px,5.9vw,25px)}
+ #silk .silk-tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:10px 12px 12px}
+ #silk .silk-tiles button{padding:4px}
+ #silk .silk-step{width:37px;height:52px;top:52%}
+ #silk .silk-back{left:0}
+ #silk .silk-next{right:0}
+ #silk .silk-step svg{width:18px;height:18px}
+ #silk #silk-hint{font-size:11.5px}
+ #silk .silk-issue{font-size:10px}
+ #silk .silk-controls{gap:0}
+ #silk .silk-controls #silk-wind{padding:0 9px;font-size:12px}
+}
+@media (max-width:359px){
+ #silk .silk-heading{left:13px}
+ #silk .silk-toolbar{left:12px;right:5px}
+ #silk .silk-controls #silk-wind span{display:none}
+}
+@media (prefers-reduced-motion: reduce){#silk button{transition:none}}
