@@ -125,7 +125,7 @@
     started = true;
     if (location.protocol === 'file:' || navigator.connection?.saveData) return;
     try {
-      const data = await fetch(url('folds.bin'), {priority:'low'});
+      const data = await fetch(url('folds.bin?v=2'), {priority:'low'});
       if (!data.ok) throw Error();
       const poses = unpack(await data.arrayBuffer());
       stage = display(poses);
@@ -223,8 +223,8 @@
       g.enableVertexAttribArray(at);
       g.vertexAttribPointer(at,n,g.FLOAT,false,32,off);
     }
-    const cloth = new Float32Array(length), delta = new Float32Array(length), speed = new Float32Array(length);
-    let tick=0,gust=0,hold=null,unit=1,fade=0;
+    const cloth = new Float32Array(length), delta = new Float32Array(3), speed = new Float32Array(3);
+    let tick=0,gust=0,hold=null,unit=1,fade=0,pivot=0,fit=1;
     function dye(img) {
       if (!img.complete || !img.naturalWidth) return;
       g.bindTexture(g.TEXTURE_2D,texture);
@@ -265,7 +265,14 @@
       const p=Math.min(2,Math.max(1.37,window.devicePixelRatio||1),1536/w,1240/h);
       const width=Math.round(w*p),height=Math.round(h*p);
       if(view.width!==width||view.height!==height){view.width=width;view.height=height;}
-      unit=Math.min(w*(w<560?.832:.885),h*.848);
+      const base=Math.min(w*(w<560?.832:.885),h*.848);
+      let need=1;
+      for(let j=0;j<a.length;j+=8){
+        const z=1-a[j+2]*.205;
+        need=Math.max(need,Math.abs(a[j])*base/(z*w*.475),Math.abs(a[j+1])*base/(z*h*.47));
+      }
+      fit=Math.max(need,fit+(need-fit)*.075);
+      unit=base/fit;
       g.viewport(0,0,width,height);
       g.uniform2f(span,unit*2/w,unit*2/h);
       g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
@@ -273,7 +280,8 @@
       g.drawElements(g.TRIANGLES,tri.length,g.UNSIGNED_SHORT,0);
     }
     function pointer(e){
-      const r=view.getBoundingClientRect(),width=unit*r.width/view.clientWidth,height=unit*r.height/view.clientHeight;
+      const r=view.getBoundingClientRect(),scale=hold?.scale||unit;
+      const width=scale*r.width/view.clientWidth,height=scale*r.height/view.clientHeight;
       return [(e.clientX-r.left-r.width*.5)/width,(r.top+r.height*.5-e.clientY)/height];
     }
     view.onpointerdown = e => {
@@ -286,7 +294,8 @@
         if(score<dist){dist=score;pick=i;}
       }
       if(pick===-1)return;
-      hold={id:e.pointerId,x,y,i:pick,goal:[0,0,0]};
+      pivot=pick;
+      hold={id:e.pointerId,x,y,i:pick,scale:unit,goal:[0,0,0]};
       view.setPointerCapture(e.pointerId);
       wake();
     };
@@ -308,30 +317,33 @@
       if(hold||fade>0){
         const steps=Math.max(1,Math.ceil(dt*120)),h=dt/steps;
         for(let j=0;j<steps;j++){
-          for(let index=0;index<rows;index++){
-            const x=index%side,y=Math.floor(index/side),i=index*3;
-            const l=x?i-3:i,r=x<side-1?i+3:i,t=y?i-3*side:i,b=y<side-1?i+3*side:i;
-            const fall=hold?Math.exp(-((x-hold.i/3%side)**2+(y-Math.floor(hold.i/3/side))**2)/78):0;
-            const anchor=Math.min(1,(y+Math.min(x,side-1-x))*.19);
-            for(let u=0;u<3;u++){
-              const spring=(delta[l+u]+delta[r+u]+delta[t+u]+delta[b+u]-4*delta[i+u])*670;
-              const tug=hold?hold.goal[u]*fall*anchor:0;
-              const force=spring+(tug-delta[i+u])*(hold?464:118);
-              speed[i+u]=(speed[i+u]+h*force)*Math.exp(-(hold?30:10)*h);
-            }
+          for(let u=0;u<3;u++){
+            const force=((hold?.goal[u]||0)-delta[u])*(hold?464:118);
+            speed[u]=(speed[u]+h*force)*Math.exp(-(hold?30:10)*h);
+            delta[u]+=speed[u]*h;
           }
-          for(let i=0;i<length;i++)delta[i]+=speed[i]*h;
         }
-      }else delta.fill(0);
-      for(let i=0;i<length;i++)cloth[i]=(1-q)*poses[first+i]+q*poses[second+i]+delta[i];
+      }else{delta.fill(0);speed.fill(0);}
+      for(let i=0;i<length;i++)cloth[i]=(1-q)*poses[first+i]+q*poses[second+i];
+      if(hold||fade>0){
+        const m=Math.hypot(...delta),r=.145+.68*m;
+        const x=cloth[pivot],y=cloth[pivot+1],z=cloth[pivot+2],k=-.5/(r*r);
+        for(let i=0;i<length;i+=3){
+          const d=(cloth[i]-x)**2+(cloth[i+1]-y)**2+(cloth[i+2]-z)**2;
+          const weight=Math.exp(k*d);
+          cloth[i]+=weight*delta[0];
+          cloth[i+1]+=weight*delta[1];
+          cloth[i+2]+=weight*delta[2];
+        }
+      }
       if(gust){
         const u=(2.25-gust)/2.25,f=Math.sin(Math.PI*u)**2;
-        for(let i=0;i<rows;i++){
-          const v=Math.floor(i/side)/(side-1),x=i%side/(side-1);
-          const phase=u*14+v*5+x*1.72;
-          cloth[3*i]+=.062*Math.cos(phase)*v*f;
-          cloth[3*i+1]+=v*v*f*(.275+.16*Math.sin(phase));
-          cloth[3*i+2]+=v*f*(.18+.16*Math.cos(phase));
+        for(let i=0;i<length;i+=3){
+          const x=cloth[i],y=cloth[i+1],v=.45-y,phase=u*14-v*5+x*1.72;
+          const z=cloth[i+2]+v*f*(.25+.13*Math.cos(phase));
+          cloth[i+2]=z;
+          cloth[i+1]=y+f*z*.55;
+          cloth[i]=x+.048*f*Math.cos(4*cloth[i+1]+2*z+u*11);
         }
       }
       render();
@@ -340,7 +352,7 @@
       frame,dye,
       busy:()=>hold!==null||gust>0||fade>0,
       wind(){gust=2.25;},
-      reset(){tick=gust=fade=0;hold=null;delta.fill(0);speed.fill(0);}
+      reset(){tick=gust=fade=0;fit=1;hold=null;delta.fill(0);speed.fill(0);}
     };
   }
 })();
