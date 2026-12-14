@@ -19,6 +19,8 @@
        load only for a visitor who chose it. Written here, after inline styles.min.css, so it blocks first paint (no flash). -->
   <script>if(document.documentElement.classList.contains('theme-retro'))document.write('<link rel="stylesheet" href="archive/styles-retro.min.css?v=2026-12-12-vroom2">');</script>
   <script src="script.min.js?v=2026-12-12-vroom2" defer></script>
+  <link rel="stylesheet" href="assets/silk/edition.css?v=1">
+  <script defer src="assets/silk/edition.js?v=1"></script>
   <script src="assets/glyph-field.min.js?v=2026-12-12-vroom2" defer></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
@@ -182,6 +184,53 @@
         <a href="https://lovespark.love/openai-watch/" target="_blank" rel="noopener" class="hero-cta"><span class="cta-glyph" aria-hidden="true">◉</span>OpenAI Watch</a>
         <a href="/lovespark-games/" class="hero-cta hero-cta--games"><span class="cta-glyph" aria-hidden="true"><span class="glyph-swap" data-ancient="𓆣"><span class="glyph-orig">✦</span></span></span>Games</a>
       </div>
+
+      <section id="silk" class="silk-edition" aria-labelledby="silk-title">
+        <div class="silk-hall">
+          <div class="silk-heading">
+            <h2 id="silk-title">Love Spark Fabric Lab</h2>
+            <p id="silk-print" aria-live="polite" aria-atomic="true">Tiger Nocturne</p>
+          </div>
+          <span class="silk-issue" aria-hidden="true"><b id="silk-no">02</b> / 10</span>
+          <div class="silk-display">
+            <img id="silk-still" loading="lazy" decoding="async" fetchpriority="low" width="672" height="896"
+                 src="assets/silk/02-still.webp" alt="Tiger Nocturne digital silk scarf">
+            <canvas id="silk-view" width="820" height="820" hidden role="img" aria-label="Tiger Nocturne in motion"></canvas>
+          </div>
+          <button class="silk-step silk-back" type="button" aria-label="Previous print" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4 7 12l8.5 8"/></svg>
+          </button>
+          <button class="silk-step silk-next" type="button" aria-label="Next print" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 4 8.5 8-8.5 8"/></svg>
+          </button>
+          <div class="silk-toolbar">
+            <span id="silk-hint">Digital silk</span>
+            <div class="silk-controls" hidden>
+              <button type="button" id="silk-wind" aria-label="Send a gust of wind" title="Wind">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h13a3 3 0 1 0-3-3M4 12h15a2.5 2.5 0 1 0-2.5-2.5M2 16h11a3 3 0 1 1-3 3"/></svg><span>Wind</span>
+              </button>
+              <button type="button" id="silk-play" aria-label="Pause motion" title="Pause motion">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="silk-hold" d="M8 5v14m8-14v14"/><path class="silk-go" d="M6 4v16l13-8Z"/></svg>
+              </button>
+              <button type="button" id="silk-reset" aria-label="Reset scarf" title="Reset scarf">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a9 9 0 1 1 1 8M3 3v6h6"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="silk-tiles" role="group" aria-label="Choose a silk print">
+          <button type="button" data-square="01" aria-label="Selvedge" title="Selvedge" aria-pressed="false"><img width="144" height="144" loading="lazy" decoding="async" fetchpriority="low" src="assets/silk/01-tile.webp" alt=""></button>
+          <button type="button" data-square="02" aria-label="Tiger Nocturne" title="Tiger Nocturne" aria-pressed="true"><img width="144" height="144" loading="lazy" decoding="async" fetchpriority="low" src="assets/silk/02-tile.webp" alt=""></button>
+          <button type="button" data-square="03" aria-label="Jardin de Nuit" title="Jardin de Nuit" aria-pressed="false"><img width="144" height="144" loading="lazy" decoding="async" fetchpriority="low" src="assets/silk/03-tile.webp" alt=""></button>
+          <button type="button" data-square="04" aria-label="Midnight in Kyoto" title="Midnight in Kyoto" aria-pressed="false"><img width="144" height="144" loading="lazy" decoding="async" fetchpriority="low" src="assets/silk/04-tile.webp" alt=""></button>
+          <button type="button" data-square="05" aria-label="Two Currents" title="Two Currents" aria-pressed="false"><img width="144" height="144" loading="lazy" decoding="async" fetchpriority="low" src="assets/silk/05-tile.webp" alt=""></button>
+          <button type="button" data-square="06" aria-label="Atlas of Hours" title="Atlas of Hours" aria-pressed="false"><img width="144" height="144" loading="lazy" decoding="async" fetchpriority="low" src="assets/silk/06-tile.webp" alt=""></button>
+          <button type="button" data-square="07" aria-label="Spring Herbarium" title="Spring Herbarium" aria-pressed="false"><img width="144" height="144" loading="lazy" decoding="async" fetchpriority="low" src="assets/silk/07-tile.webp" alt=""></button>
+          <button type="button" data-square="08" aria-label="Daybreak Runner" title="Daybreak Runner" aria-pressed="false"><img width="144" height="144" loading="lazy" decoding="async" fetchpriority="low" src="assets/silk/08-tile.webp" alt=""></button>
+          <button type="button" data-square="09" aria-label="Ember Stripes" title="Ember Stripes" aria-pressed="false"><img width="144" height="144" loading="lazy" decoding="async" fetchpriority="low" src="assets/silk/09-tile.webp" alt=""></button>
+          <button type="button" data-square="10" aria-label="Rosette d’Or" title="Rosette d’Or" aria-pressed="false"><img width="144" height="144" loading="lazy" decoding="async" fetchpriority="low" src="assets/silk/10-tile.webp" alt=""></button>
+        </div>
+      </section>
 
       <section class="notice-section hiatus-note" aria-labelledby="hiatus-title">
         <div class="notice-inner">
