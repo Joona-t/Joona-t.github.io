@@ -1,5 +1,5 @@
 window.OPENAI_WATCH = {
-  "verifiedAt": "2026-12-14",
+  "verifiedAt": "2026-12-15",
   "sources": {
     "chatgpt": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
     "api": "https://developers.openai.com/api/docs/changelog",
@@ -7,17 +7,17 @@ window.OPENAI_WATCH = {
     "status": "https://status.openai.com/"
   },
   "statusSnapshot": {
-    "label": "One incident being monitored",
+    "label": "One incident being investigated",
     "source": "https://status.openai.com/",
     "window": "As of the last check",
     "uptime": [
       {
         "name": "APIs",
-        "value": "Operational"
+        "value": "Degraded performance"
       },
       {
         "name": "ChatGPT",
-        "value": "Degraded performance"
+        "value": "Operational"
       },
       {
         "name": "Codex",
@@ -188,6 +188,26 @@ window.OPENAI_WATCH = {
   },
   "communityReports": [
     {
+      "id": "december-2026-skydive-hn-reactions",
+      "date": "2026-12-14",
+      "status": "Mixed community reaction",
+      "title": "Hacker News reacts to Skydive's speed, demo and usage limits",
+      "summary": "A December 14 Hacker News thread on OpenAI's Skydive desktop-control launch reached 754 points and 720 comments. Readers praised the real-time speed and potential for automating legacy desktop software, while critics mocked the launch demo as staged and questioned the steep effective cost of Pro allowances such as 5 hours per week on Pro 100 or 2.7 hours on Pro 500 Fastest. Because Skydive only began rolling out on December 14 outside Europe, hands-on reliability reports remain sparse.",
+      "tags": [
+        "skydive",
+        "computer use",
+        "pricing",
+        "hacker news",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "Hacker News thread",
+          "url": "https://news.ycombinator.com/item?id=50895017"
+        }
+      ]
+    },
+    {
       "id": "december-2026-hn-revenue-slowdown-discussion",
       "date": "2026-12-12",
       "status": "Press reports and community reaction",
@@ -234,7 +254,7 @@ window.OPENAI_WATCH = {
       "date": "2026-12-09",
       "status": "Press reports and community reaction",
       "title": "Subscribers say the shared allowance runs out far faster",
-      "summary": "After ChatGPT and Codex moved to one usage pool, TechRadar reported on December 1 that Plus users were using up five-hour allowances within minutes. On the OpenAI forum, a request to keep the limits separate has 939 posts, 28,121 views and 3,363 likes, a December 7 thread on faster depletion grew to 17 posts, 1,990 views and 73 likes, and a December 10 follow-up thread on quality and limits reached 13 posts, 1,032 views and 33 likes. Some Pro and Business subscribers report the same, and several people say they are cancelling or looking at Claude or Gemini. A staff reply on December 9 said feedback would be passed to the team. OpenAI has said it expects most users will not wait for resets more often than before, and not every account has been moved yet. The posts do not show how many people are affected.",
+      "summary": "After ChatGPT and Codex moved to one usage pool, TechRadar reported on December 1 that Plus users were using up five-hour allowances within minutes. On the OpenAI forum, a request to keep the limits separate has 939 posts, 28,121 views and 3,363 likes, a December 7 thread on faster depletion grew to 24 posts, 2,739 views and 95 likes, and a December 10 follow-up thread on quality and limits reached 13 posts, 1,032 views and 33 likes. Some Pro and Business subscribers report the same, and several people say they are cancelling or looking at Claude or Gemini. A staff reply on December 9 said feedback would be passed to the team. OpenAI has said it expects most users will not wait for resets more often than before, and not every account has been moved yet. The posts do not show how many people are affected.",
       "tags": [
         "usage limits",
         "shared allowance",
@@ -572,6 +592,75 @@ window.OPENAI_WATCH = {
     }
   ],
   "updates": [
+    {
+      "id": "chatgpt-skydive-mac-launch",
+      "date": "2026-12-14",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "OpenAI launches Skydive real-time desktop control in ChatGPT for Mac",
+      "summary": "OpenAI introduced Skydive in the ChatGPT macOS app, letting Pro users outside the EEA, UK and Switzerland and Business Premium users globally control desktop apps and view on-screen annotations by voice or text. OpenAI reports OSWorld 2.1 task times falling from around 11 minutes to 2 minutes, with weekly allowances of 5 hours on Pro 100 and Business Premium, 10 hours on Pro 200, and 25 hours on Pro 500 Default (2.7 hours on Pro 500 Fastest).",
+      "tags": [
+        "skydive",
+        "computer use",
+        "macos",
+        "chatgpt",
+        "pro"
+      ],
+      "links": [
+        {
+          "label": "Meet Skydive",
+          "url": "https://openai.com/index/meet-skydive/"
+        },
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-unified-chat-and-work",
+      "date": "2026-12-14",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "ChatGPT merges Chat and Work tabs into one conversation experience",
+      "summary": "OpenAI began rolling out a unified ChatGPT interface across web, mobile and desktop for Plus, Pro and Business tiers (with Enterprise starting in beta), removing the separate Chat and Work tabs. Medium or higher reasoning lets any model edit files in the cloud and use ChatGPT's built-in browser, while ChatGPT and Codex share one usage allowance with unlimited text chats on Instant.",
+      "tags": [
+        "chatgpt",
+        "work",
+        "codex",
+        "usage limits"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "enterprise-business-upgrade-permissions",
+      "date": "2026-12-14",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Business-to-Enterprise workspace upgrades carry over member permissions",
+      "summary": "Eligible ChatGPT Business workspaces upgrading to ChatGPT Enterprise in place now retain supported member permissions for models and tools instead of resetting them. Features requiring separate admin approval, such as local computer access for Dots, still require explicit approval.",
+      "tags": [
+        "enterprise",
+        "business",
+        "admin",
+        "permissions"
+      ],
+      "links": [
+        {
+          "label": "Enterprise and Edu release notes",
+          "url": "https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes"
+        },
+        {
+          "label": "Business release notes",
+          "url": "https://help.openai.com/en/articles/11391654-chatgpt-business-release-notes"
+        }
+      ]
+    },
     {
       "id": "gpt-6-3-astra-launch",
       "date": "2026-12-11",
