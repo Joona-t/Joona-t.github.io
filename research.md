@@ -89,3 +89,9 @@ Sources: webkit.org/blog/17333, /17862, /17938, /17101, /17818; web.dev/blog/int
 - Gallery images keep lazy/async loading and explicit width/height.
 - 32px touch targets.
 - No build step, no new third-party origins.
+
+## Walking Atlas preview, 2026-12-15
+
+The home page already has two useful patterns. Depth Feed in Learning puts a linked illustration inside an accessible window. Steezy in Sneak Peeks groups captioned, uncropped images in one disclosure. Walking Atlas combines those patterns and shares a single fragment across the hero shortcut, card links and direct visits.
+
+Five original Unity screenshots are served as local WebP files at 768 and 1600 pixels wide. This avoids an Instagram player request, works without a social account and preserves the 16∶9 framing. The gallery checker previously targeted retired theme pills. It now visits the actual menu options and captures a complete scroll-linked panel using the site's reduced motion mode. Separate checks exercise the links with normal motion.

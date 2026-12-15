@@ -1222,3 +1222,9 @@ RSI: about 30 min, of which about 20 were the two full layout runs -> top loss: 
   - `initial_kb` (non-media): `861.7` -> `231.3` (`-73.2%`); `after_idle_kb`: `1064.6` -> `392.3` (`-63.2%`); `cls_max`: `0.0447` -> `0.0047` (`-89.5%`).
   - SW repeat visit on Slow 4G with expired HTTP cache (`cacheDisabled: true`): `ttfb=5 ms`, `dcl=45 ms`, `load=46 ms`, `fcp=96 ms`.
 - RSI: 1 ultra-low-latency pass -> live Cloudflare trace showed 4 serial RTTs (`styles.css` comments 17 KB gz + fonts discovered on RTT 3 + Frame-1 canvas sync blocking repeat FCP at 200 ms + GitHub Pages 10-min `max-age=600`) -> added L2-checked `build_min.py` with inline CSS, 203-cp font subsets, chunked/staggered canvases, AVIF panels, `sw.js`, and Speculation Rules (`FCP 1128 -> 492 ms`, `DCL 2202 -> 615 ms`, `load 5821 -> 1339 ms`, `CLS 0.0447 -> 0.0047`, SW repeat `46 ms`).
+
+## 2026-12-15 · Walking Atlas
+
+- Added a Learning card and a Sneak Peeks entry linked from the hero. The four images in the preview separate reconstructions from a Homeric interpretation. The card adds Troy. The writing distinguishes future lessons from the current focus on games and robotics.
+- The panel check still expected two retired themes and its tall screenshots hid images below the viewport during scroll animations. Read the actual menu and use reduced motion for the long screenshots. Exercise the card link in every theme.
+- On a 390 px phone in cream, two captions approached the frame. The 8 px clearance check flags both when padding is removed and zero with corrected spacing. Checked all 21 panel layouts and 12 navigation cases, including closing then reopening the same fragment.

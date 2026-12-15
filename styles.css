@@ -1099,6 +1099,10 @@ details.gallery-project[open] > .gallery-body {
 .gallery-story p { margin: 0 0 12px; }
 .gallery-story a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; font-weight: 700; }   /* default blue failed contrast on basalt */
 .gallery-story [lang="ja"], .gallery-caption [lang="ja"] { line-break: strict; word-break: keep-all; }
+#walking-atlas-card { margin-top: 26px; }
+#walking-atlas .gallery-caption { padding: 0 12px 12px; overflow-wrap: anywhere; font-size: var(--fs-sm, 14px); line-height: 1.6; color: var(--ink); }
+#walking-atlas .gallery-story:last-child { margin: 28px auto 0; }
+#walking-atlas .gallery-shot + .gallery-shot,
 #gal-steezy .gallery-shot + .gallery-shot,
 #gal-shinobi .gallery-shot + .gallery-shot,
 #gal-kotoba-village .gallery-shot + .gallery-shot { margin-top: 26px; }
