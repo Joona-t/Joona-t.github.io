@@ -17,7 +17,8 @@ Fails when a switch has a frame gap over --max-gap ms (default 120) or a long ta
 a non-retro switch takes over --max-apply ms (default 250) to apply, any theme art downloads late, or any theme ends
 in the wrong state. Writes .verify/<commit>.json with the numbers.
 
-Usage: python3 scripts/verify_site.py [base-url] [--runs N] [--block path-substring ...]
+Usage: python3 scripts/verify_site.py [--chrome] [base-url] [--runs N] [--block path-substring ...]
+  --chrome uses installed headless Chrome for hardware rasterization. Timing thresholds and checks are identical.
   With no base-url it serves this checkout itself on a free port (nothing to start first). With a base-url it first
   checks that the URL serves this exact tree (home page and notebook byte for byte) and refuses otherwise: on the
   Mac mini :8766 is the fleet dashboard, so a gate pointed there would have measured the wrong server.
@@ -29,6 +30,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 argv = sys.argv[1:]
+use_chrome = "--chrome" in argv
+if use_chrome: argv.remove("--chrome")
 def opt(name, default):
     return type(default)(argv[argv.index(name) + 1]) if name in argv else default
 blocks = [argv[i + 1] for i, a in enumerate(argv) if a == "--block"]
@@ -114,7 +117,12 @@ STATE = """() => { const c = document.getElementById('glyphField');
 
 fails, report = [], {"base": BASE, "served": SERVED, "identity": "matched", "blocked": blocks, "switches": []}
 with sync_playwright() as p:
-    b = p.chromium.launch(args=["--enable-gpu-rasterization"])
+    b = p.chromium.launch(channel="chrome" if use_chrome else None, args=["--enable-gpu-rasterization"])
+    gpu = b.new_browser_cdp_session().send("SystemInfo.getInfo")["gpu"]
+    report["browser"] = {"channel": "chrome" if use_chrome else "chromium", "version": b.version,
+                         "renderer": gpu["auxAttributes"].get("glRenderer"),
+                         "raster": gpu["featureStatus"].get("rasterization")}
+    print("Rendering backend", report["browser"], flush=True)
     for run in range(RUNS):
         pg = b.new_page(viewport={"width": 1440, "height": 900}, device_scale_factor=2)
         errs = []
