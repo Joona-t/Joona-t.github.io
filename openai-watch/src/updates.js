@@ -7,7 +7,7 @@ window.OPENAI_WATCH = {
     "status": "https://status.openai.com/"
   },
   "statusSnapshot": {
-    "label": "One incident being investigated",
+    "label": "Two incidents active",
     "source": "https://status.openai.com/",
     "window": "As of the last check",
     "uptime": [
@@ -17,7 +17,7 @@ window.OPENAI_WATCH = {
       },
       {
         "name": "ChatGPT",
-        "value": "Operational"
+        "value": "Degraded performance"
       },
       {
         "name": "Codex",
@@ -192,7 +192,7 @@ window.OPENAI_WATCH = {
       "date": "2026-12-14",
       "status": "Mixed community reaction",
       "title": "Hacker News reacts to Skydive's speed, demo and usage limits",
-      "summary": "A December 14 Hacker News thread on OpenAI's Skydive desktop-control launch reached 754 points and 720 comments. Readers praised the real-time speed and potential for automating legacy desktop software, while critics mocked the launch demo as staged and questioned the steep effective cost of Pro allowances such as 5 hours per week on Pro 100 or 2.7 hours on Pro 500 Fastest. Because Skydive only began rolling out on December 14 outside Europe, hands-on reliability reports remain sparse.",
+      "summary": "A December 14 Hacker News thread on OpenAI's Skydive desktop-control launch reached 1,433 points and 1,212 comments. Readers praised the real-time speed and potential for automating legacy desktop software, while critics mocked the launch demo as staged and questioned the steep effective cost of Pro allowances such as 5 hours per week on Pro 100 or 2.7 hours on Pro 500 Fastest. Because Skydive only began rolling out on December 14 outside Europe, hands-on reliability reports remain sparse.",
       "tags": [
         "skydive",
         "computer use",
