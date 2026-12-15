@@ -1,5 +1,5 @@
 window.OPENAI_WATCH = {
-  "verifiedAt": "2026-12-15",
+  "verifiedAt": "2026-12-16",
   "sources": {
     "chatgpt": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
     "api": "https://developers.openai.com/api/docs/changelog",
@@ -13,7 +13,7 @@ window.OPENAI_WATCH = {
     "uptime": [
       {
         "name": "APIs",
-        "value": "Degraded performance"
+        "value": "Operational"
       },
       {
         "name": "ChatGPT",
@@ -192,7 +192,7 @@ window.OPENAI_WATCH = {
       "date": "2026-12-14",
       "status": "Mixed community reaction",
       "title": "Hacker News reacts to Skydive's speed, demo and usage limits",
-      "summary": "A December 14 Hacker News thread on OpenAI's Skydive desktop-control launch reached 1,433 points and 1,212 comments. Readers praised the real-time speed and potential for automating legacy desktop software, while critics mocked the launch demo as staged and questioned the steep effective cost of Pro allowances such as 5 hours per week on Pro 100 or 2.7 hours on Pro 500 Fastest. Because Skydive only began rolling out on December 14 outside Europe, hands-on reliability reports remain sparse.",
+      "summary": "A December 14 Hacker News thread on OpenAI's Skydive desktop-control launch reached 1,661 points and 1,433 comments. Readers praised the real-time speed and potential for automating legacy desktop software, while critics mocked the launch demo as staged and questioned the steep effective cost of Pro allowances such as 5 hours per week on Pro 100 or 2.7 hours on Pro 500 Fastest. Because Skydive only began rolling out on December 14 outside Europe, hands-on reliability reports remain sparse.",
       "tags": [
         "skydive",
         "computer use",
@@ -592,6 +592,47 @@ window.OPENAI_WATCH = {
     }
   ],
   "updates": [
+    {
+      "id": "chatgpt-dot-email-plus-and-outbound",
+      "date": "2026-12-15",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Dot email expands to ChatGPT Plus and adds outbound emailing",
+      "summary": "OpenAI rolled out email addresses for dots on ChatGPT Plus and added the ability for dots on Plus, Pro and Business to email other people on a user's behalf while keeping the user in CC by default. On Enterprise, dots still receive email only from the user and reply to recipients on To or Cc, with email off by default during preview.",
+      "tags": [
+        "dots",
+        "email",
+        "chatgpt",
+        "plus",
+        "enterprise"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-read-aloud-updated-voices",
+      "date": "2026-12-15",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Read Aloud rolls out updated voices; legacy voices retire January 5",
+      "summary": "ChatGPT began rolling out an updated voice model for Read Aloud. Users who prefer the older voices can switch back to Legacy in web settings for 21 days before OpenAI retires the legacy model and removes the toggle on January 5, 2027.",
+      "tags": [
+        "read aloud",
+        "voice",
+        "retirement",
+        "chatgpt"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
     {
       "id": "chatgpt-skydive-mac-launch",
       "date": "2026-12-14",
