@@ -1229,3 +1229,6 @@ RSI: about 30 min, of which about 20 were the two full layout runs -> top loss: 
 - The panel check still expected two retired themes and its tall screenshots hid images below the viewport during scroll animations. Read the actual menu and use reduced motion for the long screenshots. Exercise the card link in every theme.
 - On a 390 px phone in cream, two captions approached the frame. The 8 px clearance check flags both when padding is removed and zero with corrected spacing. Checked all 21 panel layouts and 12 navigation cases, including closing then reopening the same fragment.
 - On Apple silicon the default headless shell reported software rasterization even with GPU rasterization requested. Added an opt-in installed Chrome run and recorded the actual rendering backend. Kept the entire switch sequence, layout assertions and timing limits intact.
+
+## 2026-12-15 · Steezy Skate preview
+Added a separate Sneak Peeks panel with the original Steezy Skate cover and a direct link to the gameplay player. Updated the Games card through data/gallery.json. The snowboarding gallery keeps its own anchor. The panel passed all 21 theme and viewport checks.
