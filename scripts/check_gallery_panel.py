@@ -13,7 +13,7 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 PANEL = args[0] if args else "gal-kotoba-village"
 OUT = Path(sys.argv[sys.argv.index("--out") + 1]) if "--out" in sys.argv else ROOT / ".verify" / "panel"
 OUT.mkdir(parents=True, exist_ok=True)
-THEMES = ["basalt", "parchment", "bubblegum", "pink"]
+THEMES = None
 WIDTHS = [("desktop", 1440, 900), ("tablet", 768, 1024), ("phone", 390, 844)]
 
 
@@ -52,6 +52,16 @@ PROBE = """(id) => {
   }
   for (const cap of panel.querySelectorAll('figcaption')) {   // caption must sit below its own image, not on it
     const img = cap.parentElement.querySelector('img').getBoundingClientRect(), c = cap.getBoundingClientRect();
+    if (id === 'walking-atlas') {
+      const r = document.createRange();
+      r.selectNodeContents(cap);
+      for (const q of r.getClientRects()) {
+        if (q.width && (q.left < c.left + 8 || q.right > c.right - 8)) {
+          out.push('caption too close to frame: ' + cap.textContent.trim().slice(0, 30));
+          break;
+        }
+      }
+    }
     if (c.top < img.bottom - 1) out.push('caption overlaps its image: ' + JSON.stringify(cap.textContent.trim().slice(0, 30)));
   }
   return out; }"""
@@ -60,11 +70,31 @@ problems = 0
 with sync_playwright() as p:
     b = p.chromium.launch()
     for wname, w, h in WIDTHS:
-        pg = b.new_page(viewport={"width": w, "height": h})
+        # Scroll-linked reveals hide later shots when a tall element is captured in one pass.
+        pg = b.new_page(viewport={"width": w, "height": h}, reduced_motion="reduce")
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE); pg.wait_for_load_state("networkidle")
+        themes = pg.locator(".theme-option[data-theme]").evaluate_all("(els) => els.map(el => el.dataset.theme)")
+        assert themes and len(set(themes)) == len(themes)
+        if THEMES is None:
+            THEMES = themes
+        assert themes == THEMES
         for theme in THEMES:
-            pg.click(f'.theme-pill[data-theme="{theme}"]'); pg.wait_for_timeout(900)
+            pg.click("#theme-toggle")
+            pg.click(f'.theme-option[data-theme="{theme}"]')
+            pg.wait_for_selector(f'.theme-option[data-theme="{theme}"][aria-checked="true"]', state="attached")
+            pg.evaluate("document.fonts.ready")
+            pg.wait_for_timeout(900)
+            if PANEL == "walking-atlas":
+                link = pg.locator('#walking-atlas-card a.card-link')
+                pg.locator("#walking-atlas-card").scroll_into_view_if_needed()
+                pg.locator("#walking-atlas-card img").evaluate("img => img.decode()")
+                pg.locator("#walking-atlas-card").screenshot(path=str(OUT / f"card-{wname}-{theme}.png"))
+                pg.locator("#walking-atlas").evaluate("el => el.open = false")
+                link.click()
+                pg.wait_for_selector("#walking-atlas[open] .gallery-body", timeout=3500)
+                assert pg.url.endswith("#walking-atlas")
+                assert pg.locator("#walking-atlas figure").count() == 4
             pg.evaluate(f"(() => {{ const d = document.getElementById('{PANEL}'); d.open = true; d.querySelectorAll('img').forEach(i => {{ i.loading = 'eager'; }}); d.scrollIntoView(); }})()")
             for k in range(pg.locator(f"#{PANEL} img").count()):   # lazy images: bring each into view so it is fetched
                 pg.locator(f"#{PANEL} img").nth(k).scroll_into_view_if_needed()
