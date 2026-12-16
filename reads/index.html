@@ -32,7 +32,7 @@
 
     /* Ribbons: one per shelf, tucked into the top of the book. */
     .ribbons { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto; padding: 0; max-width: 1240px; }
-    .ribbons button { min-height: 44px; padding: 4px 16px; border: 2px solid var(--bk-board); border-bottom-width: 0; border-radius: 10px 10px 0 0; background: var(--bk-paper); color: var(--bk-page-ink); font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .ribbons button { min-width: 56px; min-height: 44px; padding: 4px 16px; border: 2px solid var(--bk-board); border-bottom-width: 0; border-radius: 10px 10px 0 0; background: var(--bk-paper); color: var(--bk-page-ink); font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
     .ribbons button[aria-pressed="true"] { background: var(--bk-board); color: var(--bk-foil); }
     .ribbons button:hover { text-decoration: underline; text-underline-offset: 3px; }
     .reads :is(button, h2, .book):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
