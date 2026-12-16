@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Joona's reading shelf — Sparky Reads — LoveSpark</title>
-  <meta name="description" content="What Joona is reading, has read and wants to read, kept in Sparky Reads, LoveSpark's private reading tracker.">
+  <meta name="description" content="A book of what Joona is reading, has read and wants to read, kept in Sparky Reads, LoveSpark's private reading tracker.">
   <meta property="og:title" content="Joona's reading shelf">
   <meta property="og:description" content="Currently reading, finished, and next up, from Sparky Reads.">
   <meta property="og:image" content="../og.png">
@@ -14,48 +14,139 @@
   <link rel="preload" href="../assets/fonts/OpenDyslexic-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <script>if(document.documentElement.classList.contains('theme-retro'))document.write('<link rel="stylesheet" href="../archive/styles-retro.min.css?v=2026-12-12-vroom2">');</script>
   <style>
-    /* Page-local layout only; colours come from the site theme through the card and ink tokens. */
-    .shelf { max-width: 1060px; margin: 0 auto; padding: 0 16px 48px; display: grid; gap: 24px; }
-    .shelf-lede { text-align: center; max-width: 640px; margin: 0 auto; color: var(--ink); }
-    .shelf-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    .shelf-tabs button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid currentColor; background: transparent; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
-    /* Pressed keeps the ink text (its contrast is the theme's own) and adds a tint, a thicker ring and a mark. */
-    .shelf-tabs button[aria-pressed="true"] { background: color-mix(in srgb, var(--ink) 16%, transparent); box-shadow: inset 0 0 0 2px currentColor; }
-    .shelf-tabs button[aria-pressed="true"]::before { content: "✓ "; }
-    .shelf-tabs button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-    .shelf-group { display: grid; gap: 12px; }
-    .shelf-group[hidden] { display: none; }
-    .shelf-group h2 { margin: 0; text-align: center; font-size: 1.25rem; color: var(--ink); }
-    .shelf-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-    .book.win98-card { max-width: none; margin: 0; display: flex; flex-direction: column; min-width: 0; }
-    .book .card-body { padding: 10px; display: grid; gap: 6px; align-content: start; }
-    .book-cover { aspect-ratio: 2 / 3; width: 100%; border-radius: 6px; overflow: hidden; display: grid; place-items: center; background: rgba(127,127,127,.18); }
-    .book-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .book-cover .ph { padding: 10px; text-align: center; font-weight: 700; font-size: .9rem; line-height: 1.3; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
-    .book-title { margin: 0; font-size: .95rem; line-height: 1.3; font-weight: 700; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-    .book-meta { margin: 0; font-size: .82rem; line-height: 1.35; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
-    .book-bar { height: 8px; border-radius: 4px; background: rgba(127,127,127,.25); overflow: hidden; }
-    .book-bar span { display: block; height: 100%; background: currentColor; }
-    .shelf-note { text-align: center; font-size: .85rem; color: var(--ink); max-width: 640px; margin: 0 auto; }
-    .section-header .section-title { min-width: 0; text-align: center; }
-    /* The scroll: a Glyph Grid Studio render (glyph-art-pieces/scroll-parchment) of pale ink on a 0.87-luminance ground.
-       Each filter keeps alpha = 6 x (0.865 - luminance) x source alpha (the home page's maths, gated by alpha and clipped to
-       the element: without that the filter's 10% margin of transparent black came out as a solid frame), so the ground goes
-       transparent and the ink takes one colour per theme. */
-    .reads-hero { display: grid; justify-items: center; gap: 4px; padding: 8px 16px 0; }
-    .reads-mark { display: block; width: min(280px, 62vw); height: auto; aspect-ratio: 640 / 602; filter: url(#reads-mark-teal); opacity: .82; }
-    html.theme-kr.theme-kr-gingham .reads-mark { filter: url(#reads-mark-berry); opacity: .92; }
-    html.theme-kr.theme-kr-neon .reads-mark { filter: url(#reads-mark-neon); opacity: .9; }
-    html.theme-basalt .reads-mark { filter: url(#reads-mark-beige); opacity: .9; }
-    html.theme-parchment .reads-mark { filter: url(#reads-mark-ink); opacity: .85; }
+    /* The shelf as a book. Page-local: the site theme only lends the ink and fonts; paper, cover and foil are set here
+       per theme (--bk-paper is the sheet, --bk-page-ink its ink, --bk-board the cover cloth, --bk-foil the stamping on it). */
+    html { --bk-paper: #fff8f0; --bk-paper-2: #f6e7dc; --bk-page-ink: #3a2a3a; --bk-page-soft: #6b4a66; --bk-rule: #d9b9c6; --bk-board: #8f1244; --bk-board-2: #6d0b33; --bk-foil: #ffe3c4; --bk-mark: #a3104a; }
+    html.theme-kr.theme-kr-gingham { --bk-paper: #fffaf6; --bk-paper-2: #fbe6ec; --bk-page-ink: #2a1824; --bk-page-soft: #6e3a57; --bk-rule: #e3b3c5; --bk-board: #a3104a; --bk-board-2: #7d0a38; --bk-foil: #ffeadb; }
+    html.theme-kr.theme-kr-holo { --bk-paper: #fcfaff; --bk-paper-2: #ebe1fb; --bk-page-ink: #2b1b4a; --bk-page-soft: #54447a; --bk-rule: #cbb9ec; --bk-board: #4f2a9c; --bk-board-2: #3a1d78; --bk-foil: #f3e6ff; --bk-mark: #5a2fb0; }
+    html.theme-kr.theme-kr-neon { --bk-paper: #25153c; --bk-paper-2: #1a0e2c; --bk-page-ink: #f3eaf2; --bk-page-soft: #c9b3dc; --bk-rule: #5b3a86; --bk-board: #541878; --bk-board-2: #360d50; --bk-foil: #5ff3e0; --bk-mark: #5ff3e0; }
+    html.theme-basalt { --bk-paper: #24272d; --bk-paper-2: #191b1f; --bk-page-ink: #dfe2e6; --bk-page-soft: #aeb4bc; --bk-rule: #454a53; --bk-board: #453821; --bk-board-2: #2d2414; --bk-foil: #e3b45a; --bk-mark: #e6d6ad; }
+    html.theme-parchment { --bk-paper: #f9f2de; --bk-paper-2: #eadfc0; --bk-page-ink: #232220; --bk-page-soft: #4b463b; --bk-rule: #c9b98f; --bk-board: #56361a; --bk-board-2: #3d2510; --bk-foil: #efd79e; --bk-mark: #5a3d18; }
+    html.theme-retro { --bk-paper: #fff4f9; --bk-paper-2: #f3d6e5; --bk-page-ink: #2a0a18; --bk-page-soft: #6b2a48; --bk-rule: #dca4c0; --bk-board: #7a1f4a; --bk-board-2: #571033; --bk-foil: #ffd9ea; --bk-mark: #7a1f4a; }
+
+    .reads { padding: 20px 16px 48px; overflow-x: clip; }
+    .reads-head { display: flex; justify-content: center; margin: 0 0 14px; }
+    .reads-head .section-header { margin: 0; }
     /* The title is set in the ankh's serif in every theme, never the cursive display face (Joona, 2026-12-05). */
-    .reads-title.section-title { font-family: "Cinzel", Georgia, "Times New Roman", serif; font-style: normal; font-weight: 600; letter-spacing: .06em; margin: 0; text-align: center; }
-    @media (prefers-reduced-motion: reduce) { .reads-mark { animation: none; } }
-    @media (max-width: 420px) {
-      .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-      .section-header { gap: 8px; padding: 0 12px; }
-      .section-header .section-title { font-size: clamp(1.5rem, 8.5vw, 2.2rem); }
+    .reads-title.section-title { font-family: "Cinzel", Georgia, "Times New Roman", serif; font-style: normal; font-weight: 600; letter-spacing: .06em; margin: 0; min-width: 0; text-align: center; }
+
+    /* Ribbons: one per shelf, tucked into the top of the book. */
+    .ribbons { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 auto; padding: 0; max-width: 1240px; }
+    .ribbons button { min-height: 44px; padding: 4px 16px; border: 2px solid var(--bk-board); border-bottom-width: 0; border-radius: 10px 10px 0 0; background: var(--bk-paper); color: var(--bk-page-ink); font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    .ribbons button[aria-pressed="true"] { background: var(--bk-board); color: var(--bk-foil); }
+    .ribbons button:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .reads :is(button, h2, .book):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    .reads .page button:focus-visible, .reads .page h2:focus-visible { outline-color: var(--bk-page-ink); }
+
+    .book { --l: 0; --r: 1; position: relative; scroll-margin-top: 110px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-width: 1420px; margin: 0 auto; perspective: 2600px; touch-action: pan-y pinch-zoom; transition: transform .95s cubic-bezier(.45,.05,.3,1); }
+    .board, .page, .cover { grid-row: 1; min-width: 0; }
+    .board { background: linear-gradient(135deg, var(--bk-board), var(--bk-board-2)); box-shadow: 0 18px 34px -12px rgba(0,0,0,.5); }
+    .board-l, .page.is-left { grid-column: 1; transform-origin: 100% 50%; }
+    .board-r, .page.is-right, .cover { grid-column: 2; transform-origin: 0 50%; }
+    .board-l { border-radius: 12px 0 0 12px; }
+    .board-r { border-radius: 0 12px 12px 0; }
+    .board, .page, .cover { visibility: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .book > .is-on { visibility: visible; }
+    /* The site's reduced-motion rule gives every element a 0.01ms transition, which delays visibility by a frame per
+       level and drops focus on a page that has just opened. Pages never transition; turns are animated in shelf.js. */
+    .book * { transition-property: none; }
+    .book > .is-turning { z-index: 5; will-change: transform; }
+
+    /* Every page sits in the same grid cell, so the book is as tall as its fullest page in any font or width. */
+    .page { position: relative; display: flex; flex-direction: column; margin: 14px; padding: 26px 30px 14px; color: var(--bk-page-ink); background-color: var(--bk-paper); z-index: 1; }
+    .page.is-left { margin-right: 0; border-radius: 4px 0 0 4px; background-image: linear-gradient(to left, rgba(0,0,0,.2), rgba(0,0,0,.05) 3%, transparent 9%);
+      box-shadow: calc(-3px * var(--l)) 0 0 var(--bk-paper-2), calc(-4px * var(--l)) 0 0 var(--bk-rule), calc(-7px * var(--l)) 0 0 var(--bk-paper-2), calc(-8px * var(--l)) 0 0 var(--bk-rule); }
+    .page.is-right { margin-left: 0; border-radius: 0 4px 4px 0; background-image: linear-gradient(to right, rgba(0,0,0,.2), rgba(0,0,0,.05) 3%, transparent 9%);
+      box-shadow: calc(3px * var(--r)) 0 0 var(--bk-paper-2), calc(4px * var(--r)) 0 0 var(--bk-rule), calc(7px * var(--r)) 0 0 var(--bk-paper-2), calc(8px * var(--r)) 0 0 var(--bk-rule); }
+    .page::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+    .page h2 { margin: 0 0 4px; font-family: "Cinzel", Georgia, "Times New Roman", serif; font-size: 1.5rem; font-weight: 600; letter-spacing: .05em; line-height: 1.25; text-align: center; color: var(--bk-page-ink); background: none; -webkit-text-fill-color: currentColor; text-shadow: none; }
+    .page h2.is-cont { font-size: 1.05rem; color: var(--bk-page-soft); }
+    .page-sub { margin: 0; text-align: center; font-size: .95rem; color: var(--bk-page-soft); }
+    .page-rule { height: 1px; margin: 10px 0 16px; border: 0; background: var(--bk-rule); }
+    .folio { margin: auto 0 0; padding-top: 10px; font-family: "Cinzel", Georgia, serif; font-size: .95rem; color: var(--bk-page-soft); }
+    .page.is-right .folio { text-align: right; }
+
+    .shelf-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; align-content: start; }
+    .entry { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: start; min-width: 0; }
+    .entry-cover { aspect-ratio: 2 / 3; border-radius: 2px 5px 5px 2px; overflow: hidden; display: grid; place-items: center; background: var(--bk-paper-2); border: 1px solid var(--bk-rule); box-shadow: 2px 3px 7px rgba(0,0,0,.28); }
+    .entry-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .entry-cover .ph { font-family: "Cinzel", Georgia, serif; font-size: 2.2rem; color: var(--bk-page-soft); }
+    .entry-title { margin: 0; font-family: inherit; font-size: 1rem; line-height: 1.35; font-weight: 700; color: var(--bk-page-ink); overflow-wrap: break-word; }
+    .entry-title .sub { display: block; margin-top: 2px; font-size: .82rem; font-weight: 400; line-height: 1.4; }
+    .entry p { margin: 5px 0 0; font-size: .86rem; line-height: 1.4; color: var(--bk-page-soft); overflow-wrap: break-word; }
+    .entry-bar { height: 8px; margin-top: 8px; border-radius: 4px; background: var(--bk-paper-2); border: 1px solid var(--bk-rule); overflow: hidden; }
+    .entry-bar span { display: block; height: 100%; background: var(--bk-mark); }
+
+    /* The cover: cloth, a foil frame and the parchment scroll stamped in foil. */
+    .cover { position: relative; display: grid; align-content: center; justify-items: center; gap: 18px; padding: 48px 30px; border-radius: 4px 12px 12px 4px; text-align: center; color: var(--bk-foil); z-index: 2;
+      background: linear-gradient(to right, rgba(0,0,0,.35), transparent 4%, rgba(255,255,255,.08) 5.5%, transparent 8%), linear-gradient(135deg, var(--bk-board), var(--bk-board-2)); box-shadow: 0 18px 34px -12px rgba(0,0,0,.5); cursor: pointer; }
+    .cover::before { content: ""; position: absolute; inset: 22px 22px 22px 40px; border: 2px solid var(--bk-foil); outline: 1px solid var(--bk-foil); outline-offset: -7px; border-radius: 4px; opacity: .75; }
+    .cover p { margin: 0; max-width: 80%; font-family: "Cinzel", Georgia, serif; color: var(--bk-foil); }
+    .cover-title { font-size: 2.1rem; font-weight: 600; line-height: 1.25; letter-spacing: .05em; }
+    .cover-by { font-size: 1.1rem; letter-spacing: .08em; }
+    .scroll-mark { width: min(300px, 62%); aspect-ratio: 320 / 301; background: currentColor; -webkit-mask: url(reads-scroll-mask-still.webp) center / contain no-repeat; mask: url(reads-scroll-mask-still.webp) center / contain no-repeat; }
+
+    /* Bookplate and contents. */
+    .plate { display: grid; justify-items: center; align-content: center; gap: 14px; flex: 1; text-align: center; }
+    .plate .scroll-mark { width: min(230px, 56%); color: var(--bk-mark); }
+    .plate p { margin: 0; max-width: 34em; font-size: 1rem; line-height: 1.6; color: var(--bk-page-ink); }
+    .plate .small { font-size: .88rem; color: var(--bk-page-soft); }
+    .plate img { width: 84px; height: 84px; }
+    .toc { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 4px; }
+    .toc button { width: 100%; min-height: 48px; display: flex; align-items: baseline; gap: 10px; padding: 8px 6px; border: 0; border-radius: 6px; background: none; color: var(--bk-page-ink); font: inherit; font-size: 1.1rem; text-align: left; cursor: pointer; }
+    .toc button:hover { background: var(--bk-paper-2); }
+    .toc .dots { flex: 1; min-width: 16px; border-bottom: 2px dotted var(--bk-page-soft); }
+    .toc .num { font-family: "Cinzel", Georgia, serif; }
+    .toc-note { margin: 18px 0 0; font-size: .95rem; line-height: 1.6; color: var(--bk-page-soft); }
+
+    .turner { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 18px auto 0; max-width: 760px; color: var(--ink); }
+    .turner button { flex: none; min-height: 46px; padding: 0 18px; border-radius: 999px; border: 2px solid var(--bk-board); background: var(--bk-board); color: var(--bk-foil); font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+    html:is(.theme-kr-neon, .theme-basalt) .turner button { border-color: var(--bk-foil); }
+    .turner button[aria-disabled="true"] { background: transparent; color: var(--ink); border-color: currentColor; border-style: dashed; cursor: default; }
+    .turner p { flex: 1; margin: 0; text-align: center; font-size: .95rem; line-height: 1.45; }
+    .reads-status { margin: 24px auto; text-align: center; color: var(--ink); }
+    .reads [hidden] { display: none; }
+
+    /* "All": the book opened out flat, one sheet per shelf. */
+    .flat { max-width: 1420px; margin: 0 auto; padding: 14px; border-radius: 12px; background: linear-gradient(135deg, var(--bk-board), var(--bk-board-2)); display: grid; gap: 14px; }
+    .flat .page { grid-row: auto; margin: 0; border-radius: 4px; visibility: visible; }
+    .flat .shelf-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+
+    /* Closed, a two-page book shows only its front, centred. */
+    @media (min-width: 1024px) { .book.is-closed { transform: translateX(-25%); } }
+    /* Tablets and phones: one page at a time, hinged on the left. */
+    @media (max-width: 1023px) {
+      .book { grid-template-columns: minmax(0, 1fr); max-width: 660px; perspective: 1800px; }
+      .board-l { display: none; }
+      .board-r, .cover, .page.is-left, .page.is-right { grid-column: 1; transform-origin: 0 50%; }
+      .page.is-left, .page.is-right { margin: 12px 14px 12px 0; border-radius: 0 4px 4px 0; background-image: linear-gradient(to right, rgba(0,0,0,.2), rgba(0,0,0,.05) 3%, transparent 8%);
+        box-shadow: calc(3px * var(--r)) 0 0 var(--bk-paper-2), calc(4px * var(--r)) 0 0 var(--bk-rule), calc(7px * var(--r)) 0 0 var(--bk-paper-2), calc(8px * var(--r)) 0 0 var(--bk-rule); }
+      .page.is-left .folio { text-align: right; }
+      .flat { max-width: 660px; }
+      .ribbons { gap: 6px; }
+      .ribbons button { padding: 4px 10px; font-size: .9rem; letter-spacing: 0; }
+      .flat .page.is-left { margin: 0; }
     }
+    @media (max-width: 599px) {
+      .reads { padding: 12px 8px 36px; }
+      .reads-head .section-header { gap: 8px; padding: 0; }
+      .reads-head .section-title { font-size: clamp(1.4rem, 8vw, 2rem); }
+      .ribbons { margin-bottom: 10px; }
+      .ribbons .count { display: none; }   /* each shelf's first page says it */
+      .ribbons button { padding: 4px 8px; font-size: .82rem; border-bottom-width: 2px; border-radius: 10px; }
+      .page { padding: 18px 12px 10px 18px; }
+      .shelf-list { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .entry { grid-template-columns: 68px minmax(0, 1fr); gap: 12px; }
+      .entry-title { font-size: .95rem; }
+      .cover-title { font-size: 1.6rem; }
+      .turner { gap: 8px; }
+      .turner button { padding: 0 12px; font-size: .9rem; }
+      .turner p { font-size: .82rem; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .plate .scroll-mark { -webkit-mask-image: url(reads-scroll-mask.webp); mask-image: url(reads-scroll-mask.webp); }
+    }
+    @media (prefers-reduced-motion: reduce) { .book { transition: none; } }
   </style>
 </head>
 <body>
@@ -103,13 +194,10 @@
   </header>
 
   <canvas id="glyphField" aria-hidden="true"></canvas>
-  <svg class="mark-filters" width="0" height="0" aria-hidden="true" focusable="false"><defs><filter id="reads-mark-teal" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.059  0 0 0 0 0.710  0 0 0 0 0.647  -1.2756 -4.2912 -0.4332 5.1900 0"/></filter><filter id="reads-mark-berry" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.639  0 0 0 0 0.063  0 0 0 0 0.290  -1.2756 -4.2912 -0.4332 5.1900 0"/></filter><filter id="reads-mark-neon" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.243  0 0 0 0 0.941  0 0 0 0 0.863  -1.2756 -4.2912 -0.4332 5.1900 0"/></filter><filter id="reads-mark-beige" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.902  0 0 0 0 0.839  0 0 0 0 0.678  -1.2756 -4.2912 -0.4332 5.1900 0"/></filter><filter id="reads-mark-ink" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.137  0 0 0 0 0.133  0 0 0 0 0.125  -1.2756 -4.2912 -0.4332 5.1900 0"/></filter></defs></svg>
 
   <main id="main">
-  <section class="tools-section" aria-labelledby="page-title">
-    <div class="reads-hero">
-      <video class="reads-mark" src="reads-scroll.mp4" poster="reads-scroll.webp" width="640" height="602"
-             autoplay loop muted playsinline preload="metadata" aria-hidden="true"></video>
+  <section class="reads" aria-labelledby="page-title">
+    <div class="reads-head">
       <div class="section-header">
         <span class="section-deco" aria-hidden="true">✦</span>
         <h1 class="section-title reads-title" id="page-title">Sparky Reads</h1>
@@ -117,22 +205,26 @@
       </div>
     </div>
 
-    <div class="shelf">
-      <p class="card-desc shelf-lede">My reading shelf: what I'm reading now, what I've finished and what's next. I keep it in <strong>Sparky Reads</strong>, the private reading tracker in the LoveSpark suite. This page is a read-only copy; my notes and quotes stay on my own machine.</p>
+    <p class="reads-status" id="shelf-status" role="status">Opening the book…</p>
+    <noscript><p class="reads-status">The book needs JavaScript to turn its pages. The same list is in <a href="shelf.json">shelf.json</a>.</p></noscript>
 
-      <div class="shelf-tabs" role="group" aria-label="Show shelf">
-        <button type="button" data-show="reading" aria-pressed="false">Reading <span data-count="reading"></span></button>
-        <button type="button" data-show="want" aria-pressed="false">Up next <span data-count="want"></span></button>
-        <button type="button" data-show="finished" aria-pressed="false">Finished <span data-count="finished"></span></button>
-        <button type="button" data-show="all" aria-pressed="true">All <span data-count="all"></span></button>
+    <div id="reads-body" hidden>
+      <ul class="ribbons" aria-label="Shelves" id="ribbons"></ul>
+      <div class="book is-closed" id="book" role="group" aria-label="Joona's reading shelf, a book with pages to turn">
+        <div class="board board-l" aria-hidden="true"></div>
+        <div class="board board-r" aria-hidden="true"></div>
+        <div class="cover is-on" id="cover">
+          <div class="scroll-mark" aria-hidden="true"></div>
+          <p class="cover-title">Joona's Reading Shelf</p>
+          <p class="cover-by">kept in Sparky Reads</p>
+        </div>
       </div>
-
-      <section class="shelf-group" data-group="reading" aria-labelledby="h-reading"><h2 id="h-reading">Currently reading</h2><ul class="shelf-grid"></ul></section>
-      <section class="shelf-group" data-group="want" aria-labelledby="h-want"><h2 id="h-want">Up next</h2><ul class="shelf-grid"></ul></section>
-      <section class="shelf-group" data-group="finished" aria-labelledby="h-finished"><h2 id="h-finished">Finished</h2><ul class="shelf-grid"></ul></section>
-      <section class="shelf-group" data-group="dnf" aria-labelledby="h-dnf"><h2 id="h-dnf">Set aside</h2><ul class="shelf-grid"></ul></section>
-
-      <p class="shelf-note" id="shelf-status" role="status">Loading the shelf…</p>
+      <div class="flat" id="flat" hidden></div>
+      <div class="turner" id="turner">
+        <button type="button" id="prev"><span aria-hidden="true">◂ </span>Back</button>
+        <p id="where" aria-live="polite" aria-atomic="true"></p>
+        <button type="button" id="next"><span id="next-label">Open</span><span aria-hidden="true"> ▸</span></button>
+      </div>
     </div>
   </section>
   </main>
@@ -150,6 +242,6 @@
 
   <script src="../script.min.js?v=2026-12-12-vroom2" defer></script>
   <script src="../assets/glyph-field.min.js?v=2026-12-12-vroom2" defer></script>
-  <script src="shelf.js?v=2026-12-05" defer></script>
+  <script src="shelf.js?v=2026-12-16-book" defer></script>
 </body>
 </html>
