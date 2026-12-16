@@ -1,0 +1,229 @@
+/* LoveSpark Studio: a white room with one piece of live silk. One family (Gowun Dodum 400), one ink, one pink. */
+@font-face {
+  font-family: "Gowun Dodum";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/GowunDodum-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+  --room: #FFFDFE;
+  --ink: #3B1A33;
+  --quiet: #765069;
+  --hair: #EBDDE7;
+  --pink: #D6338A;
+  --pad: 6vw;
+  --head: 96px;
+  --gap: clamp(24px, 3vw, 48px);
+  --n: 3;                                       /* stores; set by the build so a new store keeps the first view whole */
+  --silk: min(52vw, calc(100svh - var(--head) - 104px), 880px);
+  --ease: cubic-bezier(.4, 0, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--room); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-width: 0;
+  background: var(--tint, var(--room));
+  color: var(--ink);
+  font: 400 1.0625rem/1.6 "Gowun Dodum", "Hiragino Maru Gothic ProN", "Zen Maru Gothic", "Kosugi Maru", "BIZ UDPGothic", "Yu Gothic UI", sans-serif;
+  font-synthesis: none;
+  font-kerning: normal;
+  letter-spacing: .005em;
+  transition: background-color 900ms var(--ease);
+  -webkit-font-smoothing: antialiased;
+}
+:lang(ja) body, body:lang(ja) { line-break: strict; letter-spacing: .02em; }
+:lang(ja) h1, :lang(ja) .store-line, :lang(ja) .silk-note, :lang(ja) .work-line, :lang(ja) .item-name { word-break: auto-phrase; }
+:lang(ja) .item-name { text-wrap: balance; }      /* "韓国ワンルーム / セット", never a lone "ト" */
+img { display: block; max-width: 100%; height: auto; }
+[hidden] { display: none !important; }
+h1, h2, p, ul, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+b, strong, h1, h2 { font-weight: 400; }        /* Gowun has one weight; a bold h2 would be a lie the canvas believes */
+
+a { color: inherit; text-decoration-line: underline; text-decoration-color: var(--pink); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; border-radius: 2px; }
+
+.skip {
+  position: absolute; left: var(--pad); top: 12px; z-index: 100;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+  background: var(--room); color: var(--ink); transform: translateY(-160%);
+}
+.skip:focus-visible { transform: none; }
+
+/* ---------------------------------------------------------------- header */
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  height: var(--head); padding: 0 var(--pad);
+}
+.brand { display: flex; align-items: center; min-height: 48px; border-radius: 4px; text-decoration: none; }
+.brand img { width: 150px; }
+.nav { display: flex; align-items: center; gap: 8px; margin-right: -12px; }
+.nav a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+  text-decoration-color: transparent;
+}
+.nav a:hover { text-decoration-color: var(--pink); text-decoration-thickness: 1px; }
+
+/* ---------------------------------------------------------------- first view */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--silk);
+  grid-template-areas: "intro silk" "stores silk";
+  grid-template-rows: auto auto;
+  align-content: center;
+  column-gap: var(--gap);
+  row-gap: clamp(28px, 5.4svh, 56px);
+  min-height: calc(100svh - var(--head));
+  padding: 0 calc(var(--pad) * .5) clamp(24px, 4svh, 48px) var(--pad);
+}
+.hero h1 {
+  grid-area: intro; align-self: end;
+  max-width: 24em;
+  font-size: clamp(1.375rem, 1.1rem + .55vw, 1.75rem); line-height: 1.42; letter-spacing: 0;
+  text-wrap: pretty;
+}
+:lang(ja) .hero h1 { line-height: 1.6; }
+
+.stores { grid-area: stores; align-self: start; display: grid; gap: clamp(10px, calc(9svh / var(--n)), 34px); }
+/* Names: big enough to read as links with no resting line. The active one (and a focused one) gets a 2 px pink line
+   close under the baseline. studio.js measures each first and last glyph (--sb, --sbr) so the stem and the line start
+   on the page's one left edge, the same as the logo, the sentence and the descriptions. */
+.store-name {
+  font-size: clamp(min(3.5rem, 7svh), min(8vw, calc(30svh / var(--n))), 8rem); line-height: 1; letter-spacing: -.02em;
+}
+.store-name a, .store-soon {
+  display: inline-block; color: var(--ink); text-decoration: none; border-radius: 2px;
+  margin-left: calc(var(--sb, .04em) * -1);
+  /* the name's letter-spacing (-.02em) pulls its box in past the last letter's ink; give it back, so the line can
+     run to the end of the letter (the margin keeps the layout where it was) */
+  padding-right: .02em; margin-right: -.02em;
+  background: linear-gradient(var(--pink), var(--pink)) no-repeat;
+  background-position: var(--sb, .04em) calc(100% - .05em);     /* about .07em (8 px at 8rem) under the baseline */
+  background-size: 0 2px;
+  transition: background-size 400ms var(--ease);
+}
+.store-soon { cursor: default; }
+.store.is-on .store-name a, .store.is-on .store-soon, .store-name a:focus-visible, .store-soon:focus-visible {
+  background-size: calc(100% - var(--sb, .04em) - var(--sbr, .02em)) 2px;
+}
+.store-line, .store-more { max-width: 26em; color: var(--quiet); text-wrap: balance; }
+.store-line { margin-top: clamp(10px, 2svh, 18px); }
+.store-more { margin-top: 2px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
+.store-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+.hero h1, .store-line { text-indent: calc(var(--sb, 0px) * -1); }
+.store-more a { margin-left: calc(var(--sb, 0px) * -1); }
+
+.silk { grid-area: silk; align-self: center; width: var(--silk); }
+.silk-box { position: relative; width: 100%; aspect-ratio: 1; touch-action: pan-y; }
+.silk-still, .silk-view { position: absolute; inset: 0; width: 100%; height: 100%; }
+.silk-view { cursor: grab; touch-action: pan-y; }
+.silk-view:active { cursor: grabbing; }
+.silk-note {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 44px; margin-top: 4px; color: var(--quiet); text-align: center; text-wrap: balance;
+}
+.silk-play {
+  flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--hair); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer;
+  transition: border-color 200ms var(--ease);
+}
+.silk-play:hover { border-color: var(--pink); }
+.silk-play svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.silk-play .i-play { display: none; fill: currentColor; stroke: none; }
+.silk-play.is-paused .i-play { display: block; }
+.silk-play.is-paused .i-pause { display: none; }
+.silk-play[hidden] { display: none; }
+
+/* ---------------------------------------------------------------- below */
+.shelf { padding: 7rem var(--pad) 0; }
+.section-title { font-size: clamp(1.375rem, 1.1rem + .55vw, 1.75rem); line-height: 1.3; margin-bottom: clamp(24px, 2.8vw, 40px); }
+
+/* From the shops: the pieces stand on the page with no box, a row to a floor line. Every row uses the same four
+   columns; a picture box per row has one height, so the names below share a baseline. */
+.row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(16px, 2.2vw, 32px); row-gap: 40px; }
+.row + .row { margin-top: clamp(40px, 4vw, 56px); }
+.item a { display: flex; flex-direction: column; height: 100%; text-decoration: none; border-radius: 2px; }
+.item-pic { display: flex; align-items: flex-end; justify-content: center; }
+.row-floor .item-pic { aspect-ratio: var(--box); aspect-ratio: calc(var(--box) / .85); }
+.row-floor .item-pic { padding: 0 7.5%; }          /* the byobu, the widest, at 85% of its column */
+.row-floor .item-pic img { width: var(--w); }
+.row-goods .item-pic img { width: 100%; }
+.item-text { display: block; margin-top: 12px; }
+.item-name { display: block; }
+.item-sub { display: block; color: var(--quiet); font-size: .9375rem; }
+.item a:hover .item-name { text-decoration: underline; text-decoration-color: var(--pink); text-decoration-thickness: 1px; text-underline-offset: .22em; }
+/* the Boutique, eight of twelve columns, and the headscarf beside it on the same floor */
+.row-wide { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto; row-gap: 0; }
+.row-wide .item { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.row-wide .item a { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+.row-wide .item-pic { align-self: end; justify-content: flex-start; }
+.item-wide { grid-column: 1 / span 8; }
+.item-side { grid-column: 10 / span 3; }       /* starts on the fourth column of the rows above */
+.item-wide img { width: 100%; border-radius: 4px; }
+.item-side img { width: min(100%, 220px); }        /* a 420 px thumbnail: never shown past 300 css px */
+.free { margin-top: clamp(40px, 4vw, 56px); color: var(--quiet); }
+.free-list { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 4px; }
+.free-list a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
+
+.work { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 6vw, 96px); row-gap: 20px; max-width: 1180px; }
+.work a {
+  display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 20px; align-content: center;
+  min-height: 72px; text-decoration: none; border-radius: 2px;
+}
+.work img { grid-row: 1 / span 2; width: 72px; height: 72px; border-radius: 6px; align-self: center; }
+.work-name { align-self: end; }
+.work-line { align-self: start; color: var(--quiet); font-size: .9375rem; line-height: 1.5; }
+.work a:hover .work-name { text-decoration: underline; text-decoration-color: var(--pink); text-underline-offset: .22em; }
+
+.foot {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px;
+  margin-top: 7rem; padding: 32px var(--pad) 48px; border-top: 1px solid var(--hair);
+}
+.sparky { display: block; border-radius: 50%; }
+.sparky img { width: 56px; height: 56px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 28px; }
+.foot-links a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; text-decoration-color: transparent; }
+.foot-links a:hover { text-decoration-color: var(--pink); }
+.foot-links a.short { margin-inline: -17px; }          /* "X": a 44 px target centred on 10 px of ink, ink on the edge */
+
+/* ---------------------------------------------------------------- narrower */
+/* portrait tablets and phones: one column, the silk under the sentence */
+@media (max-width: 899px), (orientation: portrait) and (max-width: 1100px) {
+  :root { --head: 80px; --silk: min(100%, 46svh, 560px); }
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "silk" "stores"; min-height: 0; padding: 8px var(--pad) 0; row-gap: 0; }
+  .hero h1 { align-self: start; }
+  .silk { justify-self: center; margin-top: 16px; }
+  .stores { margin-top: 40px; gap: 32px; }
+  .store-name { font-size: clamp(3.5rem, 8vw, 4.5rem); }
+  .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto auto; row-gap: 0; }
+  .item-wide { grid-column: 1 / -1; }
+  .item-side { grid-column: 1 / span 1; margin-top: 40px; }
+  .work { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 599px) {
+  :root { --pad: 24px; --head: 72px; }
+  .brand img { width: 128px; }
+  .nav .nav-section { display: none; }
+  .nav { margin-right: -12px; }
+  .silk-note { justify-content: space-between; gap: 8px; text-align: left; text-wrap: pretty; letter-spacing: 0; }
+  .shelf { padding-top: 4.5rem; }
+  .foot { margin-top: 4.5rem; }
+}
+@media (max-width: 359px) {
+  :root { --pad: 20px; }
+  .brand img { width: 120px; }
+  .work a { column-gap: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body, .store-name a, .store-soon, .silk-play { transition: none; }
+}
