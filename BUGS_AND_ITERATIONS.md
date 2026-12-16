@@ -1,5 +1,15 @@
 # Bugs & Iterations
 
+## 2026-12-16: FIX: wrong covers and author names on the public shelf
+Joona: "Fix them". All 58 books were looked at, cover against title and author: 15 authors were wrong or missing and 7
+covers showed another book, edition or language (Spinoza, The Art of Clear Thinking, The Reptile Room and How to Win
+Friends in French, Nudge, The Way of the Superior Man, the Nicomachean Ethics showing only its fifth book). Root cause:
+the automatic catalogue match took the first hit, so paid-summary sellers (Whizbooks, BriskReads, Goldmine Reads) and
+translators became authors. Fixed in the Sparky Reads library (backed up first, 20 `book_edited` events), republished,
+all 58 looked at again. The King James Bible has no author now. The panel picture on the homepage was retaken, under a
+new name because the service worker keeps images for good.
+- RSI: one pass -> nothing compares a matched cover with its title -> none built here: the match lives in the app.
+
 ## 2026-12-16: ITER: /reads/ is a book, a Sparky Reads panel on the homepage, Managing Oneself on the shelf
 Joona: "I just got managing oneself by Peter F. Drucker ... add that to my Sparky Reads web page", "put the Sparky
 Reads web page into a book", and a panel "with a book emoji in the front ... down below the latest panels ... before
