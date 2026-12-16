@@ -11,7 +11,8 @@ whole page (so lazy images load) and fails when:
      (2026-11-22: the Claudio conga bar was only filled to ~1100 px; at 1920 px its right 795 px were empty).
 Every theme and font is read from the page, so a new one is covered without editing this file.
 
-Usage: python3 scripts/check_page_layout.py [path-under-repo, default bvby-ash/] [--shots DIR] [--quick]
+Usage: python3 scripts/check_page_layout.py [path-under-repo, default bvby-ash/] [--shots DIR] [--quick] [--chrome]
+  --chrome uses the installed Chrome, for a machine without Playwright's own Chromium.
 Needs Playwright (the framework Python 3.13 on the MacBook has it).
 """
 import functools, http.server, sys, threading
@@ -127,7 +128,7 @@ MENU = r"""() => {
 
 fails, combos = [], 0
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = p.chromium.launch(channel="chrome" if "--chrome" in sys.argv else None)
     probe = browser.new_page(); probe.goto(URL)
     themes = probe.eval_on_selector_all("[data-set-theme]", "els => els.map(e => e.dataset.setTheme)") or [""]
     # The home page's theme dropdown (#theme-toggle opens #theme-menu of .theme-option[data-theme]) counts too.

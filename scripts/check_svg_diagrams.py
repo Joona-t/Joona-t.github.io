@@ -89,7 +89,7 @@ APPLY = r"""([theme, font]) => { const r = document.documentElement;
 
 problems, combos = {}, 0
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(channel="chrome" if "--chrome" in sys.argv else None)
     for vw in WIDTHS:
         pg = b.new_page(viewport={"width": vw, "height": 900})
         pg.goto(url, wait_until="networkidle")
