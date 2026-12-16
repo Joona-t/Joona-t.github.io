@@ -24,6 +24,9 @@
     html.theme-parchment { --bk-paper: #f9f2de; --bk-paper-2: #eadfc0; --bk-page-ink: #232220; --bk-page-soft: #4b463b; --bk-rule: #c9b98f; --bk-board: #56361a; --bk-board-2: #3d2510; --bk-foil: #efd79e; --bk-mark: #5a3d18; }
     html.theme-retro { --bk-paper: #fff4f9; --bk-paper-2: #f3d6e5; --bk-page-ink: #2a0a18; --bk-page-soft: #6b2a48; --bk-rule: #dca4c0; --bk-board: #7a1f4a; --bk-board-2: #571033; --bk-foil: #ffd9ea; --bk-mark: #7a1f4a; }
 
+    /* The site's reduced-motion rule gives every element a 0.01ms transition, which delays visibility by a frame per
+       level and drops focus on a page that has just opened. Pages never transition; turns are animated in shelf.js. */
+    .reads * { transition-property: none; }
     .reads { padding: 20px 16px 48px; overflow-x: clip; }
     .reads-head { display: flex; justify-content: center; margin: 0 0 14px; }
     .reads-head .section-header { margin: 0; }
@@ -47,9 +50,6 @@
     .board-r { border-radius: 0 12px 12px 0; }
     .board, .page, .cover { visibility: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
     .book > .is-on { visibility: visible; }
-    /* The site's reduced-motion rule gives every element a 0.01ms transition, which delays visibility by a frame per
-       level and drops focus on a page that has just opened. Pages never transition; turns are animated in shelf.js. */
-    .book * { transition-property: none; }
     .book > .is-turning { z-index: 5; will-change: transform; }
 
     /* Every page sits in the same grid cell, so the book is as tall as its fullest page in any font or width. */
