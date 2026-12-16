@@ -7,7 +7,7 @@ window.OPENAI_WATCH = {
     "status": "https://status.openai.com/"
   },
   "statusSnapshot": {
-    "label": "Two incidents active",
+    "label": "All systems operational",
     "source": "https://status.openai.com/",
     "window": "As of the last check",
     "uptime": [
@@ -17,7 +17,7 @@ window.OPENAI_WATCH = {
       },
       {
         "name": "ChatGPT",
-        "value": "Degraded performance"
+        "value": "Operational"
       },
       {
         "name": "Codex",
