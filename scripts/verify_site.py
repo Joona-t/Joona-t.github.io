@@ -169,7 +169,7 @@ with sync_playwright() as p:
     b.close()
 
 if not blocks:
-    d = subprocess.run([sys.executable, str(ROOT / "scripts/check_svg_diagrams.py"), BASE + "/forge-notebook/"],
+    d = subprocess.run([sys.executable, str(ROOT / "scripts/check_svg_diagrams.py"), BASE + "/forge-notebook/"] + (["--chrome"] if use_chrome else []),
                        capture_output=True, text=True)
     report["diagrams"] = d.stdout.strip().splitlines()[-1] if d.stdout.strip() else d.stderr[-200:]
     if d.returncode: fails.append("diagrams: " + report["diagrams"])
