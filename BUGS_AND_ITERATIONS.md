@@ -14,6 +14,8 @@ virtual stores so booth, roblox marketplace, and then fab and other places where
   pointer, keyboard and touch, reduced motion, pause, left edge, cutout fringe and cutout edges. It failed on seeded or
   real defects for overlap, contrast, alignment, fringe and cut shadows (9 of 9 cutouts). Now 14 page loads, 0 problems;
   `check_page_layout.py` 0 problems at seven widths in both languages.
+- **Homepage:** Joona: "Add a new button and add a new card as well". A LoveSpark Studio button first in the hero group and a
+  Studio section with its card before Music; layout check 0 problems in seven themes.
 - RSI: two rounds, 108 min -> most of it was the first gallery, briefed before the transparent renders were found -> look
   at every source picture before writing the brief.
 
