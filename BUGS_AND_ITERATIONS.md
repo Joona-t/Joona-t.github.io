@@ -1,5 +1,33 @@
 # Bugs & Iterations
 
+## 2026-12-16: ITER: /reads/ is a book, a Sparky Reads panel on the homepage, Managing Oneself on the shelf
+Joona: "I just got managing oneself by Peter F. Drucker ... add that to my Sparky Reads web page", "put the Sparky
+Reads web page into a book", and a panel "with a book emoji in the front ... down below the latest panels ... before
+the sneak peeks".
+- **Book added** at the source (Sparky Reads library backed up first, the app's own `add_book`, event 159), on Up next:
+  HBR Classics paperback, 2008, 72 pages, ISBN 9781422123126, Open Library cover 2815162 (looked at: the right book).
+  `publish_reads_shelf.py`: 58 books, 21 reading, 13 up next, 24 finished; the only change in `shelf.json` is this book.
+- **The book** (`reads/index.html`, `reads/shelf.js`): a cloth cover with the parchment scroll stamped in foil opens by
+  itself on arrival, then a bookplate, contents, the shelves and an endpaper. Two pages from 1024 px, one below; four
+  books a page on phones. Turns by button, arrow key, click and swipe; `/reads/#want` style links open at a shelf.
+  Tabs: Contents, Reading, Up next, Finished, All (last, his 2026-12-07 order); All lays every book out flat. Paper, cloth
+  and foil are set per theme. Titles are no longer cut at three lines.
+- **Accessibility:** closed pages are `visibility: hidden`, so they are neither read out nor focusable; each page has a
+  heading and a list; the place in the book is a polite live region; reduced motion opens straight to page 1 and
+  never animates. Sources read: WAI-ARIA APG carousel pattern (native previous/next buttons that keep focus, polite
+  announcements) and StPageFlip's README (one page in portrait, swipe; it documents no keyboard or reduced motion).
+- **Fixed on the way:** the scroll was a visible `<video>` with an SVG filter, the construction that paints an opaque
+  box in Safari and Firefox (2026-12-12). It is now an alpha mask coloured by CSS (`make_reads_scroll_mask.py`).
+  In retro, card text was white on white; the book has its own ink there.
+- **Panel:** section "Reading", card "📖 Sparky Reads", after Learning and before Sneak Peeks. In basalt and cream the
+  site turns every emoji into a hieroglyph, so the book shows as the papyrus roll there.
+- **New check** `scripts/check_reads_book.py`: turns every page in every theme at five widths (overlap, clipping,
+  contrast, targets, sideways scroll mid-turn) and tests keys, clicks, swipe, focus, deep links, rotation and reduced
+  motion. It failed 32 times on the first build: the site's reduced-motion rule gives everything a 0.01 ms transition,
+  which delayed `visibility` and dropped focus on a freshly opened page. Fixed at the source; now 0.
+- Checks take `--chrome` everywhere (Playwright's own Chromium had been cleaned off the MacBook).
+- RSI: slow part was Open Library's cover host -> covers are answered locally in the new check -> fixed.
+
 ## 2026-12-12: FIX: Eliminated opaque hero video boxes across Firefox, Safari, and all 7 themes
 Joona reported solid opaque rectangular boxes around the hero heart and `LoveSpark` wordmark in Firefox and Safari across all themes.
 - Root cause: real GUI macOS Safari (`AVSampleBufferDisplayLayer`) and macOS Firefox (`WebRender CoreAnimation`) promote visible `<video>` elements into OS hardware video layers, bypassing CSS SVG `filter: url(#mark-*)`, `mask-image`, and `mix-blend-mode` (especially under `html { zoom: 0.75 }`). Headless Chromium missed this because it uses software compositing.
