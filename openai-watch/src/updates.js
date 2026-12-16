@@ -254,7 +254,7 @@ window.OPENAI_WATCH = {
       "date": "2026-12-09",
       "status": "Press reports and community reaction",
       "title": "Subscribers say the shared allowance runs out far faster",
-      "summary": "After ChatGPT and Codex moved to one usage pool, TechRadar reported on December 1 that Plus users were using up five-hour allowances within minutes. On the OpenAI forum, a request to keep the limits separate has 939 posts, 28,121 views and 3,363 likes, a December 7 thread on faster depletion grew to 24 posts, 2,739 views and 95 likes, and a December 10 follow-up thread on quality and limits reached 13 posts, 1,032 views and 33 likes. Some Pro and Business subscribers report the same, and several people say they are cancelling or looking at Claude or Gemini. A staff reply on December 9 said feedback would be passed to the team. OpenAI has said it expects most users will not wait for resets more often than before, and not every account has been moved yet. The posts do not show how many people are affected.",
+      "summary": "After ChatGPT and Codex moved to one usage pool, TechRadar reported on December 1 that Plus users were using up five-hour allowances within minutes. On the OpenAI forum, a request to keep the limits separate has 939 posts, 28,121 views and 3,363 likes, a December 7 thread on faster depletion grew to 24 posts, 2,739 views and 95 likes, and a December 10 follow-up thread on quality and limits reached 13 posts, 1,032 views and 33 likes. A December 15 Hacker News thread on the Chat, Work and Codex limit merge also drew 155 points and 109 comments. Some Pro and Business subscribers report the same, and several people say they are cancelling or looking at Claude or Gemini. A staff reply on December 9 said feedback would be passed to the team. OpenAI has said it expects most users will not wait for resets more often than before, and not every account has been moved yet. The posts do not show how many people are affected.",
       "tags": [
         "usage limits",
         "shared allowance",
@@ -277,6 +277,10 @@ window.OPENAI_WATCH = {
         {
           "label": "OpenAI: how the shared allowance works",
           "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits"
+        },
+        {
+          "label": "Hacker News: shared limits (Dec 15)",
+          "url": "https://news.ycombinator.com/item?id=50906936"
         }
       ]
     },
@@ -593,6 +597,49 @@ window.OPENAI_WATCH = {
   ],
   "updates": [
     {
+      "id": "api-self-serve-fine-tuning-shutdown",
+      "date": "2026-12-15",
+      "type": "deprecation",
+      "channel": "API",
+      "title": "Self-serve fine-tuning API shuts down",
+      "summary": "OpenAI shut down the self-serve fine-tuning API on December 15, ending new job creation and job history retrieval under /v1/fine_tuning. Existing fine-tuned models remain listed via GET /v1/models and usable for inference until their base model shuts down.",
+      "tags": [
+        "fine-tuning",
+        "deprecation",
+        "shutdown",
+        "api"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        },
+        {
+          "label": "API deprecations",
+          "url": "https://developers.openai.com/api/docs/deprecations"
+        }
+      ]
+    },
+    {
+      "id": "api-admin-organization-webhooks",
+      "date": "2026-12-15",
+      "type": "release",
+      "channel": "API",
+      "title": "Admin API adds organization webhook management and test events",
+      "summary": "Organization admins can now use an Admin API key to list available webhook event types, create webhook endpoints and send test events via /v1/organization/webhook_endpoints. OpenAI notes that test calls can return success: true even when the receiving server responds with HTTP 500, so callers should check status_code.",
+      "tags": [
+        "admin api",
+        "webhooks",
+        "api"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
       "id": "chatgpt-dot-email-plus-and-outbound",
       "date": "2026-12-15",
       "type": "release",
@@ -630,6 +677,26 @@ window.OPENAI_WATCH = {
         {
           "label": "ChatGPT release notes",
           "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
+      "id": "api-agents-session-outcome-evaluator",
+      "date": "2026-12-14",
+      "type": "release",
+      "channel": "API",
+      "title": "Agents API beta adds outcome evaluators and revision loops",
+      "summary": "In the Agents API public beta, developers can send agent.session.input.set_outcome to have a separate evaluator check an agent's work against custom criteria. Setting outcome.max_iterations lets the agent attempt revisions and re-checks when the evaluator returns needs_revision.",
+      "tags": [
+        "agents api",
+        "evaluators",
+        "beta",
+        "api"
+      ],
+      "links": [
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
         }
       ]
     },
