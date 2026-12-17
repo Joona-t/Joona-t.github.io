@@ -1,12 +1,14 @@
 """Every Bvby Ash video card must play the song it names (Joona, 2026-11-30: "You have Slowlight in place of Aura. You have Aura
 in place of Slowlight"). Asks YouTube's oEmbed endpoint for each card's video title; exit 1 when the card's own title is not in it.
 A card whose title can't be read (offline, private) is a failure too: an unchecked embed is not a checked one.
+The exception is a card with data-live still in the future: it must be hidden, and it is checked from that moment on.
   python3 scripts/check_embeds.py [bvby-ash/index.html]"""
 import html
 import json
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 
 
 def key(t):
@@ -23,14 +25,22 @@ def yt_title(vid):
         return None
 
 
-def problems(page, lookup=yt_title):
-    out = []
-    for card in re.findall(r'<article class="set-card">(.*?)</article>', page, re.S):
+def problems(page, lookup=yt_title, now=None):
+    out, now = [], now or datetime.now(timezone.utc)
+    for attrs, card in re.findall(r'<article class="set-card"([^>]*)>(.*?)</article>', page, re.S):
+        live = re.search(r'data-live="([^"]+)"', attrs)
+        waiting = live and datetime.fromisoformat(live.group(1).replace("Z", "+00:00")) > now
         vid, title = re.search(r'data-yt="([^"]+)"', card), re.search(r"<h3[^>]*>(.*?)</h3>", card, re.S)
         if not vid or not title:
             out.append("a card has no video id or no title")
             continue
-        name, real = re.sub(r"<[^>]+>", "", title.group(1)).strip(), lookup(vid.group(1))
+        name = re.sub(r"<[^>]+>", "", title.group(1)).strip()
+        if waiting:
+            if " hidden" not in attrs:
+                out.append(f"{name}: shown before YouTube publishes it")
+            real = name
+        else:
+            real = lookup(vid.group(1))
         if real is None:
             out.append(f"{name}: {vid.group(1)} could not be read from YouTube")
         elif key(name) not in key(real):
