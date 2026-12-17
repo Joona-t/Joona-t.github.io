@@ -1,0 +1,396 @@
+{
+ "_note": "Source of lovespark.love/studio/ (en) and /studio/ja/. Edit here, then run: python3 scripts/build_studio.py. Opening a store is one entry in stores: id, name, url or \"soon\": true, print (a 1024 px square under studio/, or ../assets/...), tint, en and ja. Paths are relative to studio/.",
+ "site": "https://lovespark.love/studio/",
+ "page": {
+  "en": {
+   "title": "LoveSpark Studio",
+   "description": "LoveSpark Studio makes clothes, prints and small rooms for 3D worlds, on BOOTH and Roblox.",
+   "h1": "LoveSpark Studio makes clothes, prints and small rooms for 3D worlds.",
+   "skip": "Skip to the stores",
+   "home": "LoveSpark home",
+   "nav": {
+    "pieces": "Pieces",
+    "work": "Work"
+   },
+   "lang": {
+    "label": "日本語",
+    "href": "ja/",
+    "hreflang": "ja"
+   },
+   "stores_label": "Stores",
+   "pause": "Pause the silk",
+   "play": "Play the silk",
+   "pieces_title": "From the shops",
+   "free_lead": "Three sample packs on BOOTH are free:",
+   "work_title": "More from the studio",
+   "footer_label": "Elsewhere",
+   "sparky_alt": "Sparky, the LoveSpark mascot",
+   "email_label": "Email"
+  },
+  "ja": {
+   "title": "LoveSpark Studio",
+   "description": "LoveSpark Studioは、3Dの世界のための服と柄、小さな部屋をつくっています。BOOTHとRobloxで。",
+   "h1": "LoveSpark Studioは、3Dの世界のための服と柄、小さな部屋をつくっています。",
+   "skip": "ストアへ移動",
+   "home": "LoveSparkのホーム",
+   "nav": {
+    "pieces": "アイテム",
+    "work": "作品"
+   },
+   "lang": {
+    "label": "English",
+    "href": "../",
+    "hreflang": "en"
+   },
+   "stores_label": "ストア",
+   "pause": "シルクを止める",
+   "play": "シルクを動かす",
+   "pieces_title": "ショップから",
+   "free_lead": "BOOTHのサンプルパック3つは無料です：",
+   "work_title": "スタジオのほかの作品",
+   "footer_label": "そのほか",
+   "sparky_alt": "LoveSparkのマスコット、Sparky",
+   "email_label": "メール"
+  }
+ },
+ "stores": [
+  {
+   "id": "booth",
+   "name": "BOOTH",
+   "url": "https://lovespark-studio.booth.pm/",
+   "print": "prints/booth.webp",
+   "tint": "#FEF5F9",
+   "en": {
+    "line": "Textures, furniture, jewellery and eyes for VRoid, VRChat and your own scenes",
+    "caption": "Sakura, from the free sample on BOOTH",
+    "alt": "A pink silk scarf printed with cherry blossoms"
+   },
+   "ja": {
+    "line": "VRoidやVRChatで使えるテクスチャ、家具、ジュエリー、瞳",
+    "caption": "桜、BOOTHの無料サンプルより",
+    "alt": "桜の柄のピンクのシルクスカーフ"
+   }
+  },
+  {
+   "id": "roblox",
+   "name": "Roblox",
+   "url": "https://www.roblox.com/catalog?Category=1&CreatorName=LoveSparkLab&CreatorType=User",
+   "print": "../assets/silk/03.webp",
+   "tint": "#F3F8F4",
+   "en": {
+    "line": "Pajamas and a silk scarf for your avatar",
+    "caption": "Jardin de Nuit, on sale on Roblox",
+    "alt": "A green silk scarf printed with a leopard under a golden moon",
+    "more": {
+     "url": "https://www.roblox.com/games/104797890862837",
+     "label": "Visit the Boutique",
+     "note": "ages 16+ for now"
+    }
+   },
+   "ja": {
+    "line": "アバターのためのパジャマとシルクスカーフ",
+    "caption": "Jardin de Nuit、Robloxで販売中",
+    "alt": "金色の月と豹を描いた緑のシルクスカーフ",
+    "more": {
+     "url": "https://www.roblox.com/games/104797890862837",
+     "label": "ブティックに入る",
+     "note": "現在は16歳以上"
+    }
+   }
+  },
+  {
+   "id": "fab",
+   "name": "Fab",
+   "soon": true,
+   "print": "prints/undyed.webp",
+   "tint": "#F4F5FD",
+   "en": {
+    "line": "Opening soon",
+    "caption": "Undyed silk, for now",
+    "alt": "A plain silk scarf, not yet dyed"
+   },
+   "ja": {
+    "line": "準備中",
+    "caption": "まだ染めていないシルク",
+    "alt": "まだ染めていない無地のシルクスカーフ"
+   }
+  }
+ ],
+ "free": [
+  {
+   "url": "https://lovespark-studio.booth.pm/items/9151562",
+   "en": "Pastel Wagara",
+   "ja": "パステル和柄"
+  },
+  {
+   "url": "https://lovespark-studio.booth.pm/items/9351269",
+   "en": "Edo Aizome",
+   "ja": "江戸藍"
+  },
+  {
+   "url": "https://lovespark-studio.booth.pm/items/9409286",
+   "en": "Hongdae Neon",
+   "ja": "弘大ネオン"
+  }
+ ],
+ "work": [
+  {
+   "url": "/#silk",
+   "img": "work/fabric-lab.webp",
+   "en": {
+    "name": "Fabric Lab",
+    "line": "Ten silk scarves you can pull in the wind"
+   },
+   "ja": {
+    "name": "Fabric Lab",
+    "line": "風の中で引っぱれる10枚のシルクスカーフ"
+   }
+  },
+  {
+   "url": "/#walking-atlas",
+   "img": "work/walking-atlas.webp",
+   "en": {
+    "name": "Walking Atlas",
+    "line": "A history lesson you can walk through"
+   },
+   "ja": {
+    "name": "Walking Atlas",
+    "line": "歩いて巡る歴史の授業"
+   }
+  },
+  {
+   "url": "/lovespark-games/#steezy-skate",
+   "img": "work/steezy-skate.webp",
+   "en": {
+    "name": "Steezy Skate",
+    "line": "An anime-style skateboarding game, in progress"
+   },
+   "ja": {
+    "name": "Steezy Skate",
+    "line": "アニメ風のスケートボードゲーム（制作中）"
+   }
+  },
+  {
+   "url": "/robotics-atelier/",
+   "img": "work/robotics-atelier.webp",
+   "en": {
+    "name": "Robotics Atelier",
+    "line": "A cozy robotics game with robots you can print"
+   },
+   "ja": {
+    "name": "Robotics Atelier",
+    "line": "3Dプリントできるロボットと遊ぶロボット工学ゲーム"
+   }
+  },
+  {
+   "url": "/glyph-grid-studio/",
+   "img": "work/glyph-grid.webp",
+   "en": {
+    "name": "Glyph Grid Studio",
+    "line": "Glyph art for macOS, free and open source"
+   },
+   "ja": {
+    "name": "Glyph Grid Studio",
+    "line": "macOSのグリフアートアプリ、無料でオープンソース"
+   }
+  },
+  {
+   "url": "/3d-agentic-studio/",
+   "img": "work/3d-agentic-studio.webp",
+   "en": {
+    "name": "3D Agentic Studio",
+    "line": "A first guide to 3D printing, with real prints"
+   },
+   "ja": {
+    "name": "3D Agentic Studio",
+    "line": "はじめての3Dプリントのガイドと実際の作品"
+   }
+  },
+  {
+   "url": "/bvby-ash/",
+   "img": "work/bvby-ash.webp",
+   "en": {
+    "name": "Bvby Ash",
+    "line": "Music live-coded in Strudel, sent from Cyber Space"
+   },
+   "ja": {
+    "name": "Bvby Ash",
+    "line": "Strudelでライブコーディングする、サイバースペースの音楽"
+   }
+  },
+  {
+   "url": "/#tools",
+   "img": "work/extensions.webp",
+   "en": {
+    "name": "Browser extensions",
+    "line": "Free, private tools for neurodivergent people"
+   },
+   "ja": {
+    "name": "ブラウザ拡張機能",
+    "line": "ニューロダイバージェントのための無料でプライベートなツール"
+   }
+  }
+ ],
+ "footer": [
+  {
+   "url": "https://x.com/LoveSpark_JP",
+   "label": "X"
+  },
+  {
+   "url": "https://github.com/Joona-t",
+   "label": "GitHub"
+  },
+  {
+   "url": "mailto:joona@lovespark.love",
+   "label": "joona@lovespark.love"
+  }
+ ],
+ "shelf": {
+  "floor": [
+   {
+    "id": "seoul-cafe",
+    "url": "https://lovespark-studio.booth.pm/items/9245629",
+    "store": "BOOTH",
+    "img": "shelf/seoul-cafe.webp",
+    "en": {
+     "name": "Seoul Cafe Corner",
+     "alt": "A bentwood cafe chair with a sage green seat"
+    },
+    "ja": {
+     "name": "ソウルのカフェコーナー​セット",
+     "alt": "セージグリーンの座面の曲木カフェチェア"
+    }
+   },
+   {
+    "id": "rio-beach",
+    "url": "https://lovespark-studio.booth.pm/items/9245595",
+    "store": "BOOTH",
+    "img": "shelf/rio-beach.webp",
+    "en": {
+     "name": "Rio Beach House",
+     "alt": "A round rattan armchair with a white seat and a blue cushion"
+    },
+    "ja": {
+     "name": "リオのビーチハウス​セット",
+     "alt": "白い座面と青いクッションの丸い籐のアームチェア"
+    }
+   },
+   {
+    "id": "edo-tatami",
+    "url": "https://lovespark-studio.booth.pm/items/9245620",
+    "store": "BOOTH",
+    "img": "shelf/edo-tatami.webp",
+    "en": {
+     "name": "Edo Tatami Room",
+     "alt": "A four-panel gold leaf folding screen with green hills and a red sun"
+    },
+    "ja": {
+     "name": "江戸の和室セット",
+     "alt": "緑の山と赤い太陽を描いた四曲の金箔屏風"
+    }
+   },
+   {
+    "id": "kr-oneroom",
+    "url": "https://lovespark-studio.booth.pm/items/9245608",
+    "store": "BOOTH",
+    "img": "shelf/kr-oneroom.webp",
+    "en": {
+     "name": "Korean One-Room",
+     "alt": "A potted plant in a white pot on a small wooden stand"
+    },
+    "ja": {
+     "name": "韓国ワンルーム​セット",
+     "alt": "小さな木の台にのせた白い鉢の観葉植物"
+    }
+   }
+  ],
+  "goods": [
+   {
+    "id": "emerald-clover",
+    "url": "https://lovespark-studio.booth.pm/items/9412489",
+    "store": "BOOTH",
+    "img": "shelf/emerald-clover.webp",
+    "en": {
+     "name": "Emerald Clover jewellery",
+     "alt": "A gold bangle and ring set with green four-leaf clovers"
+    },
+    "ja": {
+     "name": "四つ葉のジュエリー",
+     "alt": "緑の四つ葉をあしらった金のバングルと指輪"
+    }
+   },
+   {
+    "id": "sweets-eyes",
+    "url": "https://lovespark-studio.booth.pm/items/9354983",
+    "store": "BOOTH",
+    "img": "shelf/sweets-eyes.webp",
+    "en": {
+     "name": "Sweets Eyes",
+     "alt": "Six eye textures like sweets: caramel, chocolate swirl, strawberry, waffle, orange and mint chocolate"
+    },
+    "ja": {
+     "name": "スイーツの瞳",
+     "alt": "キャラメル、チョコの渦、いちご、ワッフル、オレンジ、チョコミントのお菓子のような瞳6つ"
+    }
+   },
+   {
+    "id": "pastel-wagara",
+    "url": "https://lovespark-studio.booth.pm/items/9150810",
+    "store": "BOOTH",
+    "img": "shelf/pastel-wagara.webp",
+    "en": {
+     "name": "Pastel Wagara prints",
+     "alt": "Three squares of pastel Japanese prints: cherry blossom, waves and hemp leaf"
+    },
+    "ja": {
+     "name": "パステル和柄​パック",
+     "alt": "桜、青海波、麻の葉のパステル和柄の布3枚"
+    }
+   },
+   {
+    "id": "edo-aizome",
+    "url": "https://lovespark-studio.booth.pm/items/9351310",
+    "store": "BOOTH",
+    "img": "shelf/edo-aizome.webp",
+    "en": {
+     "name": "Edo Aizome prints",
+     "alt": "Three squares of indigo prints: snowflake, tie-dye dots and stripes"
+    },
+    "ja": {
+     "name": "江戸藍​パック",
+     "alt": "雪華、鹿の子絞り、縞の藍染の布3枚"
+    }
+   }
+  ],
+  "wide": {
+   "id": "boutique",
+   "url": "https://www.roblox.com/games/104797890862837",
+   "store": "Roblox",
+   "img": "shelf/boutique.webp",
+   "en": {
+    "name": "LoveSpark Boutique",
+    "line": "A shop you can walk into, on Roblox",
+    "alt": "Three avatars in pajamas in a shop with red curtains, Christmas trees and silk headscarves on stands"
+   },
+   "ja": {
+    "name": "LoveSpark Boutique",
+    "line": "歩いて入れるお店、Robloxで",
+    "alt": "赤いカーテンとクリスマスツリー、台に並ぶシルクのスカーフのお店に立つ、パジャマ姿のアバター3人"
+   }
+  },
+  "side": {
+   "id": "jardin-de-nuit",
+   "url": "https://www.roblox.com/catalog/130754908405150",
+   "store": "Roblox",
+   "img": "shelf/jardin-de-nuit.webp",
+   "en": {
+    "name": "Jardin de Nuit silk scarf",
+    "alt": "A silk headscarf printed with a leopard under a golden moon"
+   },
+   "ja": {
+    "name": "Jardin de Nuit シルクスカーフ",
+    "alt": "金色の月の下のヒョウを描いたシルクのスカーフ"
+   }
+  }
+ }
+}

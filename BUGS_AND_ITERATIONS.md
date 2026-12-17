@@ -1,5 +1,24 @@
 # Bugs & Iterations
 
+## 2026-12-17: ITER: LoveSpark Studio page (`/studio/`, Japanese at `/studio/ja/`)
+Joona: "design a beautiful minimalistic aesthetic site for my lovespark studio where i will have links to all my work and
+virtual stores so booth, roblox marketplace, and then fab and other places where we will open up stores".
+- **Idea:** a white room with one live silk (the Fabric Lab cloth). Each store's name dyes the silk with a print that store
+  really has: sakura (BOOTH free sample), Jardin de Nuit (Roblox). A store that is not open hangs as undyed silk (Fab).
+- **Data:** `data/studio.json` -> `python3 scripts/build_studio.py` writes both languages (`--check` for sync). A new store
+  is one entry; a fourth was tried and the first view still held at 1280x720.
+- **Round 1 rejected in review:** scattered gallery with grey render boxes, grey fold shadows on pale silk, underlines
+  against the text, names 5 px off the left edge. Fixed at the source: transparent renders on one floor line, shade tinted
+  by the cloth's own colour in the shader, one measured left edge.
+- **New check** `scripts/check_studio.py`: silk against text, targets, contrast on every tint, first view fit, the dye by
+  pointer, keyboard and touch, reduced motion, pause, left edge, cutout fringe and cutout edges. It failed on seeded or
+  real defects for overlap, contrast, alignment, fringe and cut shadows (9 of 9 cutouts). Now 14 page loads, 0 problems;
+  `check_page_layout.py` 0 problems at seven widths in both languages.
+- **Homepage:** Joona: "Add a new button and add a new card as well". A LoveSpark Studio button first in the hero group and a
+  Studio section with its card before Music; layout check 0 problems in seven themes.
+- RSI: two rounds, 108 min -> most of it was the first gallery, briefed before the transparent renders were found -> look
+  at every source picture before writing the brief.
+
 ## 2026-12-16: FIX: wrong covers and author names on the public shelf
 Joona: "Fix them". All 58 books were looked at, cover against title and author: 15 authors were wrong or missing and 7
 covers showed another book, edition or language (Spinoza, The Art of Clear Thinking, The Reptile Room and How to Win
