@@ -1,5 +1,15 @@
 # Bugs & Iterations
 
+## 2026-12-17: ITER: Kotoba Village sneak peek now shows the native Unity build
+Joona: "use the current Unity pictures for the site now". The six shots were from the web build (2026-12-11); the game
+now runs as a native Unity build. Six Unity captures at 1920x1080, cropped to 16:10 (centre for the four scenes; from
+the left edge for the two dialogue shots, so their to-do panels stay whole) and saved at the panel's existing size and
+format: 1600x1000 WebP, quality 82, method 6 (the setting that reproduces the old files byte-size exactly; 87-158 KB).
+Same file names; only the six `alt` texts, captions and the date line in `#gal-kotoba-village` changed. 01 the Great gate
+at night, 02 the plaza under the cherry trees and the Word Cliff, 03 the west avenue by the bath house under lanterns,
+04 the hall in front of the Word Cliff, 05 Hana-sensei teaching いち (one), 06 paying three coins at the dango shop.
+`scripts/check_gallery_panel.py` already reads the themes from the live switcher (no dead theme names), so it needed no fix.
+
 ## 2026-12-17: FIX: Raw Thought is first again in the homepage buttons, LoveSpark Studio last
 
 Joona: "put LoveSpark Studio last. In the LoveSpark.love panel, put it last. Raw thought and Aaron always comes first."
