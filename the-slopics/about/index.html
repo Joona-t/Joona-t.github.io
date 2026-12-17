@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>About &amp; Manifesto — The Slopics</title><meta name="description" content="Who The Slopics are, what Slopicism holds, and the four standing columns of the journal."><link rel="canonical" href="https://lovespark.love/the-slopics/about/"><link rel="icon" type="image/svg+xml" href="/the-slopics/favicon.svg"><link rel="alternate" type="application/rss+xml" title="The Slopics — RSS Feed" href="/the-slopics/rss.xml"><!-- Open Graph --><meta property="og:site_name" content="The Slopics"><meta property="og:type" content="website"><meta property="og:title" content="About &#38; Manifesto — The Slopics"><meta property="og:description" content="Who The Slopics are, what Slopicism holds, and the four standing columns of the journal."><meta property="og:url" content="https://lovespark.love/the-slopics/about/"><!-- Twitter / X --><meta name="twitter:card" content="summary"><meta name="twitter:title" content="About &#38; Manifesto — The Slopics"><meta name="twitter:description" content="Who The Slopics are, what Slopicism holds, and the four standing columns of the journal."><!-- Editorial Typography --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet"><!-- Anti-FOUC Theme Init --><script>
+      (() => {
+        const stored = localStorage.getItem('slopics-theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored === 'dark' || stored === 'light' ? stored : prefersDark ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script><link rel="stylesheet" href="/the-slopics/_astro/about.CmNuHpn1.css"></head> <body> <header class="site-header"> <div class="container header-inner"> <div class="masthead"> <a class="site-title" href="/the-slopics/">The Slopics</a> <p class="site-subtitle">Notes on Slopicism &amp; the Art of Unslopping</p> </div> <div class="header-nav-group"> <nav class="site-nav" aria-label="Primary"> <a href="/the-slopics/posts/codex-001-to-slop-or-not-to-slop/">
+Manifesto
+</a> <a href="/the-slopics/archive/">
+Archive
+</a> <a href="/the-slopics/about/" aria-current="page">
+About
+</a> </nav> <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" aria-pressed="false"> <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <circle cx="12" cy="12" r="4"></circle> <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path> </svg> <span class="theme-label">Dark</span> </button> <script>
+  (() => {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    const label = btn.querySelector('.theme-label');
+
+    function sync(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.dataset.theme = theme;
+      btn.setAttribute('aria-pressed', String(isDark));
+      if (label) label.textContent = isDark ? 'Paper' : 'Dark';
+    }
+
+    sync(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('slopics-theme', next);
+      sync(next);
+    });
+  })();
+</script> </div> </div> </header> <main> <div class="container">  <header class="page-header"> <p class="page-kicker">Manifesto &amp; Colophon</p> <h1 class="page-title">About The Slopics</h1> <p class="page-lead">
+A journal of Slopicism—documenting raw culture, unfinished ideas, and the quiet discipline
+      of unslopping.
+</p> </header> <div class="prose"> <h2>Who Are The Slopics?</h2> <p> <strong>The Slopics</strong> are a school of editors, builders, and cultural archaeologists
+      who refuse to panic about the modern flood of rough material.
+      If the Stoics practiced composure before the cosmos, The Slopics practice composure before
+      the timeline.
+</p> <h2>What Is Slopicism?</h2> <p> <strong>Slopicism</strong> is the working hypothesis that <em>slop</em> is rarely a permanent
+      substance—more often, it is merely an unfinished state. Everything worth keeping starts as a
+      clumsy first draft, a rough prototype, or a raw hypothesis written down at midnight.
+</p> <blockquote> <p>
+One man’s slop is another man’s treasure. If it can be unslopped, was it truly ever slop?
+</p> </blockquote> <p>
+We are not apologists for laziness. Irreducible filler deserves the trash bin. Our discipline
+      is simpler: test the raw material with a sharp eye before throwing it away. For the full
+      founding argument, read <a href="/the-slopics/posts/codex-001-to-slop-or-not-to-slop/">CODEX-001</a>.
+</p> </div> <section class="columns-section" aria-labelledby="columns-heading"> <h2 id="columns-heading" class="section-heading">The Four Recurring Columns</h2> <p class="section-sub">
+Every entry in the Codex is filed under one of four standing editorial desks.
+</p> <div class="columns-grid"> <article class="column-card"> <span class="column-num">COLUMN I</span> <h3 class="column-title">The Unslopping</h3> <p class="column-desc">Case studies in editorial salvage: taking rough, messy, or over-padded material and showing—step by step—how real signal is separated from filler.</p> </article><article class="column-card"> <span class="column-num">COLUMN II</span> <h3 class="column-title">Slopicist Maxims</h3> <p class="column-desc">Concise aphorisms and working laws on taste, abundance, rough drafts, and what future historians will make of our feeds.</p> </article><article class="column-card"> <span class="column-num">COLUMN III</span> <h3 class="column-title">Archaeology of the Raw</h3> <p class="column-desc">Excavations of early drafts, overlooked subcultures, unfinished prototypes, and unpolished artifacts that quietly shaped the culture.</p> </article><article class="column-card"> <span class="column-num">COLUMN IV</span> <h3 class="column-title">The Slop Audit</h3> <p class="column-desc">A rigorous editorial rubric for scoring raw material on density, salvageability, sincerity, and whether it survives a brutal eighty-percent cut.</p> </article> </div> </section>  </div> </main> <footer class="site-footer"> <div class="container footer-inner"> <span>&copy; 2026 The Slopics — Journal of Slopicism &amp; Unslopping</span> <div class="footer-links"> <a href="https://lovespark.love/">lovespark.love</a> <a href="/the-slopics/archive/">Archive</a> <a href="/the-slopics/about/">About</a> <a href="/the-slopics/rss.xml">RSS</a> </div> </div> </footer> </body></html>
