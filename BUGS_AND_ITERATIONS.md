@@ -1311,3 +1311,6 @@ Added a separate Sneak Peeks panel with the original Steezy Skate cover and a di
 - One song a day is scheduled on YouTube until 25 December. A card with `data-live` stays `hidden` until that moment and `app.js` shows it, so nine daily pull requests are not needed. `check_embeds.py` treats a waiting card as fine only while hidden, and checks it against YouTube from its moment on; a card shown early and a private video past its time both fail (tested).
 - Layout: 42 of 42 combinations clean as the page is today, and 42 of 42 with all ten cards shown.
 - RSI: 1 section -> the first build used ten near-identical stills, seen on the first contact sheet -> look at the images side by side before building the cards.
+
+## 2026-12-17 · Studio last on the home page
+- Joona: "have the studio be last down here". The Studio section moved from first under the hero to the last section, above the footer. Same markup, same length in bytes; the hero's Studio button is unchanged.
