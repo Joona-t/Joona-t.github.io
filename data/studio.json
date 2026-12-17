@@ -25,7 +25,9 @@
    "work_title": "More from the studio",
    "footer_label": "Elsewhere",
    "sparky_alt": "Sparky, the LoveSpark mascot",
-   "email_label": "Email"
+   "email_label": "Email",
+   "scarves_label": "Choose a scarf",
+   "scarf_alt": "{name}, a digital silk scarf, moving"
   },
   "ja": {
    "title": "LoveSpark Studio",
@@ -50,7 +52,9 @@
    "work_title": "スタジオのほかの作品",
    "footer_label": "そのほか",
    "sparky_alt": "LoveSparkのマスコット、Sparky",
-   "email_label": "メール"
+   "email_label": "メール",
+   "scarves_label": "スカーフを選ぶ",
+   "scarf_alt": "{name}のデジタルシルクスカーフ"
   }
  },
  "stores": [
@@ -392,5 +396,57 @@
     "alt": "金色の月の下のヒョウを描いたシルクのスカーフ"
    }
   }
- }
+ },
+ "scarves": [
+  {
+   "id": "01",
+   "en": "Selvedge",
+   "ja": "Selvedge"
+  },
+  {
+   "id": "02",
+   "en": "Tiger Nocturne",
+   "ja": "Tiger Nocturne"
+  },
+  {
+   "id": "03",
+   "en": "Jardin de Nuit",
+   "ja": "Jardin de Nuit"
+  },
+  {
+   "id": "04",
+   "en": "Midnight in Kyoto",
+   "ja": "Midnight in Kyoto"
+  },
+  {
+   "id": "05",
+   "en": "Two Currents",
+   "ja": "Two Currents"
+  },
+  {
+   "id": "06",
+   "en": "Atlas of Hours",
+   "ja": "Atlas of Hours"
+  },
+  {
+   "id": "07",
+   "en": "Spring Herbarium",
+   "ja": "Spring Herbarium"
+  },
+  {
+   "id": "08",
+   "en": "Daybreak Runner",
+   "ja": "Daybreak Runner"
+  },
+  {
+   "id": "09",
+   "en": "Ember Stripes",
+   "ja": "Ember Stripes"
+  },
+  {
+   "id": "10",
+   "en": "Rosette d’Or",
+   "ja": "Rosette d’Or"
+  }
+ ]
 }
