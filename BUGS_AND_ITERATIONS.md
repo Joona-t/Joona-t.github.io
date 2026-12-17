@@ -1,5 +1,11 @@
 # Bugs & Iterations
 
+## 2026-12-17: ITER: Kotoba Village sneak peek says why it moved from Three.js to Unity
+Joona asked for a note that the game was started in Three.js and then ported to Unity, and why. One paragraph added after
+the date line in `#gal-kotoba-village`, in his first-person voice; nothing else in the panel changed. The numbers are measured:
+Chrome on Ashley PC at world x2, 24 fps, and the tab crash at 56 villagers (`kotoba/engine-measure` `ENGINE_COMPARISON.md`,
+12 Dec); Unity on the same PC (RTX 5060 Ti) at x2, avenue walk p50 11.7 ms, about 85 fps (draft build, 17 Dec).
+
 ## 2026-12-17: ITER: Kotoba Village sneak peek now shows the native Unity build
 Joona: "use the current Unity pictures for the site now". The six shots were from the web build (2026-12-11); the game
 now runs as a native Unity build. Six Unity captures at 1920x1080, cropped to 16:10 (centre for the four scenes; from
