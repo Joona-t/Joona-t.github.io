@@ -1,5 +1,5 @@
 window.OPENAI_WATCH = {
-  "verifiedAt": "2026-12-16",
+  "verifiedAt": "2026-12-17",
   "sources": {
     "chatgpt": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
     "api": "https://developers.openai.com/api/docs/changelog",
@@ -187,6 +187,29 @@ window.OPENAI_WATCH = {
     ]
   },
   "communityReports": [
+    {
+      "id": "december-2026-legacy-read-aloud-backlash",
+      "date": "2026-12-15",
+      "status": "Community campaign",
+      "title": "Users push back against retiring legacy Read Aloud voices",
+      "summary": "After ChatGPT rolled out updated Read Aloud voices on December 15 and set a January 5, 2027 retirement date for the legacy model, an OpenAI forum thread asking to preserve legacy Read Aloud permanently reached 383 posts, 2,192 views and 1,511 likes. Subscribers describe the replacement voices as flatter and more robotic, noting the change also affected older conversations. OpenAI currently provides a 21-day web-only toggle back to Legacy, and no staff reply appears in the thread; forum posts do not measure broader user preference.",
+      "tags": [
+        "read aloud",
+        "voice",
+        "retirement",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "OpenAI forum: preserve legacy Read Aloud",
+          "url": "https://community.openai.com/t/1432257"
+        },
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
     {
       "id": "december-2026-skydive-hn-reactions",
       "date": "2026-12-14",
@@ -596,6 +619,27 @@ window.OPENAI_WATCH = {
     }
   ],
   "updates": [
+    {
+      "id": "enterprise-multi-idp-sso",
+      "date": "2026-12-16",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Admin Console adds multiple identity providers for SSO",
+      "summary": "Global admins in tenants with an active ChatGPT Enterprise, Healthcare or Edu workspace can now configure multiple single sign-on identity providers in Admin Console. Admins can set separate defaults for ChatGPT and the API Platform and choose which providers are available per workspace or linked API organization, while members select from allowed providers at sign-in.",
+      "tags": [
+        "enterprise",
+        "sso",
+        "identity",
+        "admin",
+        "chatgpt"
+      ],
+      "links": [
+        {
+          "label": "Enterprise and Edu release notes",
+          "url": "https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes"
+        }
+      ]
+    },
     {
       "id": "api-self-serve-fine-tuning-shutdown",
       "date": "2026-12-15",
