@@ -1,5 +1,12 @@
 # Bugs & Iterations
 
+## 2026-12-17: ITER: Kotoba Village preview video is the first thing in the Music section
+Joona: "embed that video into ... lovespark.love page ... put it actually as the first thing." New card `#kotoba-promo-card`
+above Bvby Ash's card in `#music`, the first section after the header. It uses the Fleet Dashboard's click-to-play pattern:
+a `.video-facade` poster (AVIF/WebP at 768 and 1024, lazy, made from the video's cover) and nothing loads from YouTube until
+the visitor presses play, then a youtube-nocookie iframe (yewBsPhnB5U on The Null Path). `#kotoba-promo-card` has a 26 px
+bottom margin, like `#walking-atlas-card`'s gap. The homepage button order is unchanged (check_hero_order OK).
+
 ## 2026-12-17: ITER: Kotoba Village sneak peek says why it moved from Three.js to Unity
 Joona asked for a note that the game was started in Three.js and then ported to Unity, and why. One paragraph added after
 the date line in `#gal-kotoba-village`, in his first-person voice; nothing else in the panel changed. The numbers are measured:
