@@ -110,6 +110,10 @@ main { overflow-x: clip; } /* the floating Claudios swing past the stage edge on
 /* ── sections ── */
 .sets, .crew, .art { max-width: var(--page-w); margin: 0 auto; padding: 40px 16px 8px; }
 .section-title { margin: 0 0 6px; font: 400 clamp(1.9rem, 5vw, 2.8rem)/1.1 var(--display); }
+#cozy .facade, #cozy .set-card iframe { aspect-ratio: 1; }   /* each song shows its square cover */
+.set-card[hidden] { display: none; }
+.cozy-note { max-width: 46rem; margin: 16px 5px 26px; }
+.cozy-note p:last-child { margin: 0; }
 .section-kana { font: 400 .55em/1 var(--hand); color: var(--accent-ink); vertical-align: middle; margin-right: .3em; }
 .section-sub { margin: 0 0 22px; color: var(--muted); max-width: 46rem; background: var(--paper); display: inline-block; padding: 2px 6px; border-radius: 6px; text-wrap: pretty; }
 

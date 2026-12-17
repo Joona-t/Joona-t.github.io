@@ -1298,3 +1298,9 @@ RSI: about 30 min, of which about 20 were the two full layout runs -> top loss: 
 
 ## 2026-12-15 · Steezy Skate preview
 Added a separate Sneak Peeks panel with the original Steezy Skate cover and a direct link to the gameplay player. Updated the Games card through data/gallery.json. The snowboarding gallery keeps its own anchor. The panel passed all 21 theme and viewport checks.
+
+## 2026-12-17 · Bvby Ash: the cozy music section
+- New section above Transmissions with Joona's note on why he makes music with Gemini (games need hours of background music) and ten song cards. The stills all show one scene, so each card carries the song's own square cover.
+- One song a day is scheduled on YouTube until 25 December. A card with `data-live` stays `hidden` until that moment and `app.js` shows it, so nine daily pull requests are not needed. `check_embeds.py` treats a waiting card as fine only while hidden, and checks it against YouTube from its moment on; a card shown early and a private video past its time both fail (tested).
+- Layout: 42 of 42 combinations clean as the page is today, and 42 of 42 with all ten cards shown.
+- RSI: 1 section -> the first build used ten near-identical stills, seen on the first contact sheet -> look at the images side by side before building the cards.
