@@ -5,7 +5,7 @@ import re, sys
 from datetime import datetime
 p = sys.argv[1] if len(sys.argv) > 1 else "bvby-ash/index.html"
 html = open(p, encoding="utf-8").read()
-cards = re.findall(r'<article class="set-card">.*?<h3[^>]*>(.*?)</h3>.*?</article>', html, re.S) or []
+cards = re.findall(r'<article class="set-card"[^>]*>.*?<h3[^>]*>(.*?)</h3>.*?</article>', html, re.S) or []
 metas = re.findall(r'<p class="set-meta">.*?(\d{1,2} [A-Z][a-z]{2} \d{4})', html)
 dates = [datetime.strptime(m, "%d %b %Y") for m in metas]
 bad = [f"{metas[i]} card above the newer {metas[i+1]} card" for i in range(len(dates) - 1) if dates[i] < dates[i + 1]]
