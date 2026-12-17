@@ -5,10 +5,10 @@
 
   // theme
   const pills = document.querySelectorAll("[data-set-theme]");
-  const showTheme = () => pills.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.setTheme === root.dataset.theme)));
-  pills.forEach((b) => b.addEventListener("click", () => {
+  const showTheme = () => pills.forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.setTheme === root.dataset.theme)); });
+  for (const b of pills) b.addEventListener("click", () => {
     root.dataset.theme = b.dataset.setTheme; store("bvby-theme", b.dataset.setTheme); showTheme(); rain.recolor();
-  }));
+  });
   showTheme();
 
   // font
@@ -18,6 +18,9 @@
     if (pick.value) root.dataset.font = pick.value; else delete root.dataset.font;
     store("bvby-font", pick.value || null);
   });
+
+  // a scheduled song's card appears once YouTube has published it
+  document.querySelectorAll("[data-live][hidden]").forEach((card) => { if (Date.now() >= Date.parse(card.dataset.live)) card.hidden = false; });
 
   // YouTube loads only when the visitor presses play (privacy-enhanced domain)
   document.querySelectorAll(".facade[data-yt]").forEach((btn) => {
@@ -100,7 +103,7 @@
   }
   function paint(t) {
     const w = Math.ceil(CW * dpr), h = Math.ceil(CH * dpr), words = new Map();
-    for (const d of drops) d.word.forEach((ch, j) => words.set(d.c + cols * (Math.floor(d.y) + j), RAMP.length + KANA.indexOf(ch)));
+    for (const d of drops) d.word.forEach((ch, j) => { words.set(d.c + cols * (Math.floor(d.y) + j), RAMP.length + KANA.indexOf(ch)); });
     const mid = cols / 2, half = Math.min(590, W / 2 - 16) / CW;
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const i = x + cols * y;
