@@ -192,7 +192,7 @@ window.OPENAI_WATCH = {
       "date": "2026-12-15",
       "status": "Community campaign",
       "title": "Users push back against retiring legacy Read Aloud voices",
-      "summary": "After ChatGPT rolled out updated Read Aloud voices on December 15 and set a January 5, 2027 retirement date for the legacy model, an OpenAI forum thread asking to preserve legacy Read Aloud permanently reached 383 posts, 2,192 views and 1,511 likes. Subscribers describe the replacement voices as flatter and more robotic, noting the change also affected older conversations. OpenAI currently provides a 21-day web-only toggle back to Legacy, and no staff reply appears in the thread; forum posts do not measure broader user preference.",
+      "summary": "After ChatGPT rolled out updated Read Aloud voices on December 15 and set a January 5, 2027 retirement date for the legacy model, an OpenAI forum thread asking to preserve legacy Read Aloud permanently reached 496 posts, 2,977 views and 1,938 likes. Subscribers describe the replacement voices as flatter and more robotic, noting the change also affected older conversations. OpenAI currently provides a 21-day web-only toggle back to Legacy, and no staff reply appears in the thread; forum posts do not measure broader user preference.",
       "tags": [
         "read aloud",
         "voice",
@@ -619,6 +619,35 @@ window.OPENAI_WATCH = {
     }
   ],
   "updates": [
+    {
+      "id": "chatgpt-sheets-in-space",
+      "date": "2026-12-17",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "ChatGPT Sheets rolls out for collaborative spreadsheets in Space",
+      "summary": "OpenAI began rolling out ChatGPT Sheets in Space to eligible Plus, Pro, Business and Enterprise accounts on the web and desktop app, with mobile view-only at launch. Teams can edit cells and formulas directly, ask ChatGPT to update a sheet, collaborate in real time and leave comments on individual cells.",
+      "tags": [
+        "chatgpt sheets",
+        "space",
+        "collaboration",
+        "chatgpt",
+        "enterprise"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        },
+        {
+          "label": "Enterprise and Edu release notes",
+          "url": "https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes"
+        },
+        {
+          "label": "Business release notes",
+          "url": "https://help.openai.com/en/articles/11391654-chatgpt-business-release-notes"
+        }
+      ]
+    },
     {
       "id": "enterprise-multi-idp-sso",
       "date": "2026-12-16",
