@@ -19,7 +19,10 @@
   --head: 96px;
   --gap: clamp(24px, 3vw, 48px);
   --n: 3;                                       /* stores; set by the build so a new store keeps the first view whole */
-  --silk: min(52vw, calc(100svh - var(--head) - 104px), 880px);
+  --silk: min(52vw, calc(100svh - var(--head) - 160px), 880px);   /* caption and the row of scarves below it */
+  --tgap: clamp(8px, calc(var(--silk) / 60), 12px);
+  --tile: clamp(44px, calc((var(--silk) - 9 * var(--tgap)) / 10), 52px);
+  --row: calc(10 * var(--tile) + 9 * var(--tgap));
   --ease: cubic-bezier(.4, 0, .2, 1);
 }
 
@@ -75,14 +78,14 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---------------------------------------------------------------- first view */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--silk);
+  grid-template-columns: minmax(0, 1fr) max(var(--silk), var(--row));
   grid-template-areas: "intro silk" "stores silk";
   grid-template-rows: auto auto;
   align-content: center;
   column-gap: var(--gap);
   row-gap: clamp(28px, 5.4svh, 56px);
   min-height: calc(100svh - var(--head));
-  padding: 0 calc(var(--pad) * .5) clamp(24px, 4svh, 48px) var(--pad);
+  padding: 0 calc(var(--pad) * .5) clamp(16px, 2.4svh, 32px) var(--pad);
 }
 .hero h1 {
   grid-area: intro; align-self: end;
@@ -121,7 +124,22 @@ a:hover { text-decoration-thickness: 2px; }
 .hero h1, .store-line { text-indent: calc(var(--sb, 0px) * -1); }
 .store-more a { margin-left: calc(var(--sb, 0px) * -1); }
 
-.silk { grid-area: silk; align-self: center; width: var(--silk); }
+.silk { grid-area: silk; align-self: center; justify-self: center; width: max(var(--silk), var(--row)); }
+.silk-box { width: var(--silk); margin-inline: auto; }
+.silk-note { width: var(--silk); margin-inline: auto; }
+/* the ten Fabric Lab scarves: small squares, the chosen one with a thin ring set off from it; no box behind */
+.silk-tiles { display: grid; grid-template-columns: repeat(10, var(--tile)); gap: var(--tgap); justify-content: center; margin-top: 10px; }
+.silk-tiles[data-off] { visibility: hidden; }   /* no JS yet: keep the room so nothing jumps when they wake */
+.silk-tiles[hidden] { display: none; }
+.silk-tile {
+  display: block; width: var(--tile); height: var(--tile); padding: 0; border: 0; border-radius: 6px; background: none;
+  cursor: pointer; outline-offset: 3px; box-shadow: 0 0 0 0 transparent; transition: box-shadow 200ms var(--ease);
+}
+.silk-tile img { width: 100%; height: 100%; border-radius: 6px; object-fit: cover; }
+.silk-tile:hover { box-shadow: 0 0 0 2px var(--room), 0 0 0 3px var(--hair); }
+.silk-tile[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--room), 0 0 0 3.5px var(--pink); }
+.silk-tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+.silk-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .silk-box { position: relative; width: 100%; aspect-ratio: 1; touch-action: pan-y; }
 .silk-still, .silk-view { position: absolute; inset: 0; width: 100%; height: 100%; }
 .silk-view { cursor: grab; touch-action: pan-y; }
@@ -197,10 +215,12 @@ a:hover { text-decoration-thickness: 2px; }
 /* ---------------------------------------------------------------- narrower */
 /* portrait tablets and phones: one column, the silk under the sentence */
 @media (max-width: 899px), (orientation: portrait) and (max-width: 1100px) {
-  :root { --head: 80px; --silk: min(100%, 46svh, 560px); }
+  :root { --head: 80px; --silk: min(100%, 46svh, 560px); --row: 0px; }
   .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "silk" "stores"; min-height: 0; padding: 8px var(--pad) 0; row-gap: 0; }
   .hero h1 { align-self: start; }
-  .silk { justify-self: center; margin-top: 16px; }
+  .silk { justify-self: center; margin-top: 16px; width: var(--silk); }
+  .silk-tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+  .silk-tile { width: 100%; height: auto; aspect-ratio: 1; }
   .stores { margin-top: 40px; gap: 32px; }
   .store-name { font-size: clamp(3.5rem, 8vw, 4.5rem); }
   .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -225,5 +245,5 @@ a:hover { text-decoration-thickness: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body, .store-name a, .store-soon, .silk-play { transition: none; }
+  body, .store-name a, .store-soon, .silk-play, .silk-tile { transition: none; }
 }
