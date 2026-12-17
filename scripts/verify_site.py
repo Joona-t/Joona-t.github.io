@@ -13,6 +13,7 @@ What it does, the way a visitor would:
   3. runs the diagram geometry check (scripts/check_svg_diagrams.py) on the notebook,
      and the Bvby Ash card-order check (scripts/check_set_order.py: newest video first)
      and embed check (scripts/check_embeds.py: every card plays the song it names).
+     and the homepage button order (scripts/check_hero_order.py: Raw Thought first, LoveSpark Studio last).
 Fails when a switch has a frame gap over --max-gap ms (default 120) or a long task over --max-task ms (default 100),
 a non-retro switch takes over --max-apply ms (default 250) to apply, any theme art downloads late, or any theme ends
 in the wrong state. Writes .verify/<commit>.json with the numbers.
@@ -178,6 +179,11 @@ o = subprocess.run([sys.executable, str(ROOT / "scripts/check_set_order.py"), st
                    capture_output=True, text=True)
 report["set_order"] = o.stdout.strip()
 if o.returncode: fails.append("bvby-ash card order: " + report["set_order"])
+
+h = subprocess.run([sys.executable, str(ROOT / "scripts/check_hero_order.py"), str(ROOT / "index.html")],
+                   capture_output=True, text=True)
+report["hero_order"] = h.stdout.strip() or h.stderr[-200:]
+if h.returncode: fails.append("homepage button order: " + report["hero_order"])
 
 e = subprocess.run([sys.executable, str(ROOT / "scripts/check_embeds.py"), str(ROOT / "bvby-ash/index.html")],
                    capture_output=True, text=True)
