@@ -1,5 +1,12 @@
 # Bugs & Iterations
 
+## 2026-12-17: FIX: Raw Thought is first again in the homepage buttons, LoveSpark Studio last
+
+Joona: "put LoveSpark Studio last. In the LoveSpark.love panel, put it last. Raw thought and Aaron always comes first."
+- **Root cause:** the new Studio button was inserted at the top of the panel without asking what the order meant; nothing checked it.
+- **Rule:** Aaron Swartz · Raw Thought is always the first button and LoveSpark Studio the last; new buttons go between.
+- **Check:** `scripts/check_hero_order.py`, run by `verify_site.py`, so the merge gate refuses a wrong order. It failed on the live order first.
+
 ## 2026-12-17: ITER: scarf selector under the studio silk
 
 Joona: "I want you to have the selector for the scarves that we have in the front page of LoveSpark.love."
