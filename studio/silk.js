@@ -6,7 +6,7 @@
  *
  *   const poses = await LoveSparkSilk.load(url)          // Float32Array, throws on a bad file
  *   const silk = LoveSparkSilk.create(canvas, poses)      // throws without WebGL
- *   silk.dye(image, instant)  silk.frame(dt, moving)  silk.busy()  silk.reset()  silk.onwake = fn
+ *   silk.dye(image, instant)  silk.swap(image)  silk.frame(dt, moving)  silk.busy()  silk.reset()  silk.onwake = fn
  */
 (() => {
   'use strict';
@@ -27,7 +27,7 @@
 
   async function load(url) {
     const res = await fetch(url, {priority: 'low'});
-    if (!res.ok) throw Error('folds: ' + res.status);
+    if (!res.ok) throw Error(`folds: ${res.status}`);
     return unpack(await res.arrayBuffer());
   }
 
@@ -333,7 +333,15 @@
       render();
     }
 
+    // swap(img): the same print at full size replaces the tile picture it was dyed with; no new dye, no flash
+    function swap(img) {
+      if (!ready || !img.complete || !img.naturalWidth) return;
+      g.activeTexture(g.TEXTURE0);
+      upload(B, img);
+    }
+
     return {
+      swap,
       dye, frame,
       busy: () => hold !== null || fade > 0 || t < 1,
       reset() { tick = fade = 0; fit = 0; hold = null; delta.fill(0); speed.fill(0); t = 1; },

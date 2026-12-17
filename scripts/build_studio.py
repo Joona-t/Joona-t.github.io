@@ -93,7 +93,11 @@ def page(d, lang):
       <img class="silk-still" src="{src(still(first))}" width="{STILL}" height="{STILL}" alt="{e(first[lang]['alt'])}" fetchpriority="high">
       <canvas class="silk-view" hidden role="img" aria-label="{e(first[lang]['alt'])}"></canvas>
     </div>
-    <figcaption class="silk-note"><span class="silk-caption">{e(first[lang]['caption'])}</span><button class="silk-play" type="button" hidden aria-label="{e(t['pause'])}" data-pause="{e(t['pause'])}" data-play="{e(t['play'])}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="i-pause" d="M9 6.5v11M15 6.5v11"/><path class="i-play" d="M9 6.2v11.6L18 12z"/></svg></button></figcaption>
+    <figcaption class="silk-cap"><div class="silk-note"><span class="silk-caption">{e(first[lang]['caption'])}</span><button class="silk-play" type="button" hidden aria-label="{e(t['pause'])}" data-pause="{e(t['pause'])}" data-play="{e(t['play'])}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="i-pause" d="M9 6.5v11M15 6.5v11"/><path class="i-play" d="M9 6.2v11.6L18 12z"/></svg></button></div>
+    <div class="silk-tiles" role="group" aria-label="{e(t['scarves_label'])}" data-off>"""
+    + "".join(f"""<button class="silk-tile" type="button" aria-pressed="false" tabindex="-1" aria-label="{e(c[lang])}" data-name="{e(c[lang])}" data-alt="{e(t['scarf_alt'].format(name=c[lang]))}" data-print="{e(src('../assets/silk/' + c['id'] + '.webp'))}"><img data-src="{src('../assets/silk/' + c['id'] + '-tile.webp')}" width="144" height="144" alt=""></button>""" for c in d["scarves"])
+    + f"""</div>
+    <p class="silk-say" aria-live="polite" aria-atomic="true"></p></figcaption>
   </figure>
   <ul class="stores" id="stores" aria-label="{e(t['stores_label'])}">""")
     for i, s in enumerate(d["stores"]):
