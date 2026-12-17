@@ -1,5 +1,10 @@
 # Bugs & Iterations
 
+## 2026-12-17: ITER: Kotoba Village preview card credits both models
+Joona: "Claude Code & Qwen 3.8 27B Because that's how we actually made the original village". The card's
+"Made with Claude Code" now reads "Made with Claude Code & Qwen 3.8 27B", matching the video's new titles and description
+on YouTube. Nothing else changed.
+
 ## 2026-12-17: ITER: Kotoba Village preview video is the first thing in the Music section
 Joona: "embed that video into ... lovespark.love page ... put it actually as the first thing." New card `#kotoba-promo-card`
 above Bvby Ash's card in `#music`, the first section after the header. It uses the Fleet Dashboard's click-to-play pattern:
