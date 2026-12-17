@@ -24,12 +24,13 @@ For both languages at 1440x900, 1280x720, 1024x768, 768x1024, 390x844, 360x740 a
   python3 scripts/check_studio.py --seed contrast # proof: a quiet ink that fails on the tints; must FAIL
   python3 scripts/check_studio.py --seed align    # proof: the round 1 names (no side-bearing pull); must FAIL
   python3 scripts/check_studio.py --seed fringe   # proof: a 2 px white halo on every cutout; must FAIL
+  python3 scripts/check_studio.py --seed scarves  # proof: cramped tiles, and the last five do nothing; must FAIL
   python3 scripts/check_studio.py --stills        # capture studio/prints/<id>-still.webp from the live silk
   python3 scripts/check_studio.py --shots DIR     # also save screenshots
   --quick: 1440x900 and 390x844 only, English only. --size WxH: one size only.
 Uses the installed Chrome, headless (never a visible window). Needs Playwright and Pillow.
 """
-import functools, http.server, io, json, sys, threading
+import functools, http.server, io, json, re, sys, threading
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -45,7 +46,9 @@ LANGS = ("en", "ja")
 if "--quick" in argv: SIZES, LANGS = ((1440, 900), (390, 844)), ("en",)
 if "--size" in argv: SIZES = (tuple(int(v) for v in argv[argv.index("--size") + 1].split("x")),)
 FIRST_VIEW = {(1440, 900), (1280, 720)}
-TINTS = [s["tint"] for s in DATA["stores"]]
+ROOM = "#FFFDFE"                                # the room while a scarf is chosen
+TINTS = [s["tint"] for s in DATA["stores"]] + [ROOM]
+SCARVES = DATA["scarves"]
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
@@ -60,6 +63,11 @@ SEEDS = {  # real kinds of defect, injected to prove the checks catch them
     "contrast": ":root{--quiet:#A98BA0 !important}",
     "align": ".store-name a,.store-soon{margin-left:0 !important}",
     "fringe": "",
+    "scarves": ".silk-tiles{gap:3px!important}",
+}
+SEED_JS = {  # the last five tiles swallow their clicks and keys, as a broken handler would
+    "scarves": "addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.silk-tile').forEach((b,i)=>{if(i>4)"
+               "for(const k of ['click','keydown'])b.addEventListener(k,e=>{e.stopImmediatePropagation()},true)})})",
 }
 
 LIVE = "() => { const v = document.querySelector('.silk-view'); return !!v && !v.hidden && v.width > 0; }"
@@ -106,7 +114,7 @@ GEOMETRY = r"""(tints) => {
 
 FIRST = r"""() => {
   const out = [], vh = innerHeight, vw = document.documentElement.clientWidth;
-  for (const el of document.querySelectorAll('.hero h1, .store-name, .store-line, .store-more, .silk-box, .silk-note, .top')) {
+  for (const el of document.querySelectorAll('.hero h1, .store-name, .store-line, .store-more, .silk-box, .silk-note, .silk-tiles, .top')) {
     const r = el.getBoundingClientRect();
     if (r.bottom > vh + .5 || r.top < -.5 || r.right > vw + .5) out.push(`not in the first view: ${el.className || el.tagName} (bottom ${Math.round(r.bottom)} of ${vh})`);
   }
@@ -207,7 +215,10 @@ def json_hrefs():
 
 def cloth(page):
     """The silk box as an image, and the mean colour of its cloth (pixels clearly not the room)."""
-    png = page.locator(".silk-box").screenshot(animations="allow")
+    box = page.locator(".silk-box")
+    if not page.evaluate("() => { const r = document.querySelector('.silk-box').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }"):
+        box.scroll_into_view_if_needed(); page.wait_for_timeout(300)   # off screen the cloth rests; look at it first
+    png = box.screenshot(animations="allow")
     im = Image.open(io.BytesIO(png)).convert("RGB")
     bg = page.evaluate("getComputedStyle(document.body).backgroundColor")
     bgc = [int(v) for v in bg[bg.index("(") + 1:bg.index(")")].split(",")[:3]]
@@ -232,7 +243,7 @@ def stills():
         page = browser.new_page(viewport={"width": 1600, "height": 1400}, reduced_motion="reduce")
         page.goto(URL["en"], wait_until="networkidle")
         page.add_style_tag(content="html,body{background:transparent!important;transition:none!important}"
-                                   ".top,.hero h1,.silk-note{display:none!important}.stores{position:absolute!important;left:-9999px}"
+                                   ".top,.hero h1,.silk-note,.silk-tiles{display:none!important}.stores{position:absolute!important;left:-9999px}"
                                    ".hero{display:block!important;padding:0!important;min-height:0!important}"
                                    ".silk{width:1100px!important;margin:0!important}")
         page.wait_for_function(LIVE, timeout=15000)
@@ -249,6 +260,128 @@ def stills():
         browser.close()
 
 
+# 11. the scarf tiles: where they sit and how big; [problems]
+TILE_GEOM = r"""([w, h]) => {
+  const out = [], t = [...document.querySelectorAll('.silk-tile')].map((b) => b.getBoundingClientRect());
+  if (t.length !== 10) return [`${t.length} scarf tiles, want 10`];
+  const rows = [...new Set(t.map((r) => Math.round(r.top)))], size = Math.min(...t.map((r) => Math.min(r.width, r.height)));
+  const gaps = t.slice(1).map((r, i) => [t[i], r]).filter(([a, b]) => Math.round(a.top) === Math.round(b.top)).map(([a, b]) => b.left - a.right);
+  const gap = Math.min(...gaps);
+  // stacked layout (phones, portrait tablets): the silk sits under the sentence, the tiles in 5 x 2 under the caption
+  const phone = document.querySelector('.silk-box').getBoundingClientRect().top > document.querySelector('.hero h1').getBoundingClientRect().bottom;
+  if (size < 43.5) out.push(`scarf tiles ${size.toFixed(1)}px, under 44`);
+  if (gap < 7.5) out.push(`scarf tiles ${gap.toFixed(1)}px apart, under 8`);
+  if (phone && rows.length !== 2) out.push(`scarf tiles in ${rows.length} rows on a phone, want 5 x 2`);
+  if (!phone && rows.length !== 1) out.push(`scarf tiles in ${rows.length} rows, want one`);
+  if (w === 1440 && (size < 47.5 || size > 52.5 || gap < 9.5 || gap > 12.5)) out.push(`scarf tiles ${size.toFixed(1)}px with ${gap.toFixed(1)}px gaps at 1440, want 48-52 and 10-12`);
+  const L = Math.min(...t.map((r) => r.left)), R = Math.max(...t.map((r) => r.right));
+  if (phone) {   // aligned to the caption's edges, which on a phone are the page edges (the sentence's left)
+    const page = document.querySelector('.hero h1').getBoundingClientRect(), cap = document.querySelector('.silk-note').getBoundingClientRect();
+    if (Math.abs(L - cap.left) > 1.5 || Math.abs(R - cap.right) > 1.5) out.push(`scarf tiles ${L.toFixed(1)}-${R.toFixed(1)}, caption ${cap.left.toFixed(1)}-${cap.right.toFixed(1)}`);
+    if (w < 600 && Math.abs(L - page.left) > 1.5) out.push(`scarf tiles start at ${L.toFixed(1)}, the page edge is ${page.left.toFixed(1)}`);
+  } else {       // centred under the silk, as the caption is
+    const box = document.querySelector('.silk-box').getBoundingClientRect();
+    if (Math.abs((L + R) / 2 - (box.left + box.right) / 2) > 1.5) out.push(`scarf tiles not centred under the silk (${((L + R) / 2).toFixed(1)} vs ${((box.left + box.right) / 2).toFixed(1)})`);
+  }
+  // never over the cloth (the canvas holds every pose, pulled or in the wind) nor over text
+  const keep = [document.querySelector('.silk-box'), ...document.querySelectorAll('.silk-note, .silk-play, .hero h1, .store')];
+  for (const r of t) for (const el of keep) { const q = el.getBoundingClientRect();
+    if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > .5 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > .5) { out.push(`a scarf tile overlaps ${el.className || el.tagName}`); return out; } }
+  return out;
+}"""
+STATE = """() => ({caption: document.querySelector('.silk-caption').textContent, say: document.querySelector('.silk-say').textContent,
+  pressed: [...document.querySelectorAll('.silk-tile')].map((b, i) => b.getAttribute('aria-pressed') === 'true' ? i : -1).filter((i) => i >= 0),
+  tabbable: [...document.querySelectorAll('.silk-tile')].map((b, i) => b.tabIndex === 0 ? i : -1).filter((i) => i >= 0),
+  on: [...document.querySelectorAll('.store')].findIndex((li) => li.classList.contains('is-on')),
+  tint: document.body.style.getPropertyValue('--tint').trim().toUpperCase(), focus: document.activeElement.className,
+  label: document.querySelector('.silk-view').getAttribute('aria-label')})"""
+FULL = re.compile(r"/assets/silk/(\d\d)\.webp")
+
+
+def scarves(page, tag, phone, w, h, got):
+    """Each tile dyes the silk and names it (click or tap at every size, arrow keys at 1440 and 390); pressed state;
+    full prints fetched only when chosen; stores win afterwards; a touch pick survives scrolling."""
+    fails = [f"{tag} {m}" for m in page.evaluate(TILE_GEOM, [w, h])]
+    page.wait_for_function("[...document.querySelectorAll('.silk-tile img')].every((i) => i.complete && i.naturalWidth)", timeout=8000)
+    store03 = {c["id"] for c in SCARVES if any(s["print"].endswith(f"/{c['id']}.webp") for s in DATA["stores"])}
+    early = {n for n in got if n not in store03}
+    if early: fails.append(f"{tag} full scarf prints fetched before any was chosen: {sorted(early)}")
+    page.evaluate("scrollTo({top: 0, behavior: 'instant'})")
+    page.locator(".silk-play").click()           # hold the cloth: a change of picture is then the print alone
+    page.wait_for_timeout(300)
+    chosen = set(store03)
+    def pick_ok(i, how, before):
+        page.wait_for_timeout(450)
+        st, (a, _) = page.evaluate(STATE), cloth(page)
+        name = SCARVES[i]["ja" if tag.startswith("[ja") else "en"]
+        out = []
+        if st["caption"] != name or st["say"] != name: out.append(f"{how} scarf {i + 1}: caption {st['caption']!r}, spoken {st['say']!r}, want {name!r}")
+        if name not in st["label"]: out.append(f"{how} scarf {i + 1}: the canvas label stayed {st['label']!r}")
+        if st["pressed"] != [i] or st["tabbable"] != [i]: out.append(f"{how} scarf {i + 1}: pressed {st['pressed']}, tabbable {st['tabbable']}")
+        if st["on"] != -1: out.append(f"{how} scarf {i + 1}: store {st['on'] + 1} keeps its underline")
+        if st["tint"] != ROOM: out.append(f"{how} scarf {i + 1}: room tint {st['tint']}, want {ROOM}")
+        if before is not None and diff(before, a) < 2: out.append(f"{how} scarf {i + 1}: the silk did not change (diff {diff(before, a):.2f})")
+        chosen.add(SCARVES[i]["id"])
+        extra = {n for n in got if n not in chosen}
+        if extra: out.append(f"{how} scarf {i + 1}: full prints fetched without being chosen: {sorted(extra)}")
+        return [f"{tag} {m}" for m in out], a
+    before, _ = cloth(page)
+    for i in list(range(1, 10)) + [0]:        # start away from Selvedge's neighbour order, end on 01
+        tile = page.locator(".silk-tile").nth(i)
+        if phone: tile.tap()
+        else: tile.click()
+        f, before = pick_ok(i, "tap" if phone else "click", before)
+        fails += f
+    if w in (1440, 390):                      # keyboard: arrows walk the row (down jumps a row of five on phones), Home and End
+        page.locator(".silk-tile").nth(0).focus()
+        for i in range(1, 10):
+            page.keyboard.press("ArrowRight")
+            f, before = pick_ok(i, "ArrowRight to", before); fails += f
+        page.keyboard.press("Home"); f, before = pick_ok(0, "Home to", before); fails += f
+        page.keyboard.press("ArrowDown"); f, before = pick_ok(5 if phone else 1, "ArrowDown to", before); fails += f
+        page.keyboard.press("End"); f, before = pick_ok(9, "End to", before); fails += f
+        if "silk-tile" not in page.evaluate(STATE)["focus"]: fails.append(f"{tag} focus left the tiles while arrowing")
+    said = page.evaluate(STATE)["say"]
+    # stores win afterwards; the spoken line stays quiet while stores are merely pointed at
+    for k, s in enumerate(DATA["stores"]):
+        if phone: break
+        page.locator(".store").nth(k).locator(".store-name > *").hover()
+        page.wait_for_timeout(450)
+        st, (a, _) = page.evaluate(STATE), cloth(page)
+        want = [int(c["id"]) - 1 for c in SCARVES if s["print"].endswith(f"/{c['id']}.webp")]
+        if st["on"] != k: fails.append(f"{tag} after a scarf, pointing at {s['name']} does not choose it")
+        if st["pressed"] != want: fails.append(f"{tag} {s['name']} on show, but tiles {st['pressed']} are pressed (want {want})")
+        if st["tint"] != s["tint"].upper(): fails.append(f"{tag} {s['name']} on show, room tint {st['tint']}")
+        if k == 0 and diff(before, a) < 2: fails.append(f"{tag} after a scarf, {s['name']} does not dye the silk")
+        if st["say"] != said: fails.append(f"{tag} pointing at {s['name']} changed the spoken line to {st['say']!r}")
+        before = a
+    if phone:                                  # a tapped scarf survives scrolling the stores past the middle
+        page.locator(".silk-tile").nth(1).tap(); page.wait_for_timeout(450)
+        for k in range(len(DATA["stores"])):
+            page.evaluate("(i) => { const r = document.querySelectorAll('.store')[i].getBoundingClientRect();"
+                          " scrollTo({top: scrollY + r.top + r.height / 2 - innerHeight / 2, behavior: 'instant'}); }", k)
+            page.wait_for_timeout(350)
+        st = page.evaluate(STATE)
+        if st["on"] != -1 or st["pressed"] != [1]: fails.append(f"{tag} scrolling past the stores undid the tapped scarf (store {st['on'] + 1} on, pressed {st['pressed']})")
+        page.evaluate("scrollTo({top: 0, behavior: 'instant'})")
+    page.locator(".silk-play").click()
+    return fails
+
+
+def no_webgl(browser_type):
+    """With JS but no WebGL the tiles can do nothing, so they are hidden."""
+    b = browser_type.launch(channel="chrome", headless=True, args=["--disable-webgl", "--disable-3d-apis"])
+    out = []
+    for lang in LANGS:
+        page = b.new_page(viewport={"width": 1440, "height": 900})
+        page.goto(URL[lang], wait_until="networkidle"); page.wait_for_timeout(1200)
+        if page.evaluate("getComputedStyle(document.querySelector('.silk-tiles')).display !== 'none'"):
+            out.append(f"[{lang} no WebGL] the scarf tiles show but can do nothing")
+        page.close()
+    b.close()
+    return out
+
+
 def run():
     fails, combos, budget, fontnodes, edge_counts, lazies = [], 0, [], [], [], []
     f11, cutouts = fringe(SEED == "fringe")
@@ -263,15 +396,17 @@ def run():
                 ctx = browser.new_context(viewport={"width": w, "height": h}, has_touch=phone, is_mobile=phone,
                                           device_scale_factor=1, reduced_motion="no-preference")
                 page = ctx.new_page()
-                errors, failed, external, sizes = [], [], [], {}
+                errors, failed, external, sizes, fetched = [], [], [], {}, set()
                 page.on("console", lambda m: m.type == "error" and errors.append(m.text))
                 page.on("pageerror", lambda e: errors.append(str(e)))
                 page.on("requestfailed", lambda r: failed.append(f"{r.url} {r.failure}"))
                 def resp(r):
                     if r.status >= 400: failed.append(f"{r.status} {r.url}")
+                    if (m := FULL.search(r.url)): fetched.add(m.group(1))
                 page.on("response", resp)
                 page.on("request", lambda r: (not r.url.startswith(HOST) and not r.url.startswith("data:")) and external.append(r.url))
                 if SEEDS.get(SEED): page.add_init_script(f"addEventListener('DOMContentLoaded',()=>{{const s=document.createElement('style');s.textContent={json.dumps(SEEDS[SEED])};document.head.append(s)}})")
+                if SEED in SEED_JS: page.add_init_script(SEED_JS[SEED])
                 page.goto(URL[lang], wait_until="load")
                 # 9. budget: everything fetched by the load event, before the folds and full prints are asked for
                 # lazy pictures below the fold are fetched by Chrome's look-ahead at low priority; they are not the
@@ -337,6 +472,8 @@ def run():
                 page.wait_for_timeout(300)
                 a, _ = cloth(page); page.wait_for_timeout(500); b, _ = cloth(page)
                 if diff(a, b) < .05: fails.append(f"{tag} played again, but the cloth does not move")
+                # 11. the scarves (after the stores, so the store prints are already resident, as on a real visit)
+                fails += scarves(page, tag, phone, w, h, fetched)
                 fails += [f"{tag} console: {m}" for m in errors] + [f"{tag} request failed: {m}" for m in failed]
                 fails += [f"{tag} external request: {m}" for m in sorted(set(external))]
                 ctx.close()
@@ -344,6 +481,7 @@ def run():
             ctx = browser.new_context(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
             page = ctx.new_page()
             if SEEDS.get(SEED): page.add_init_script(f"addEventListener('DOMContentLoaded',()=>{{const s=document.createElement('style');s.textContent={json.dumps(SEEDS[SEED])};document.head.append(s)}})")
+            if SEED in SEED_JS: page.add_init_script(SEED_JS[SEED])
             page.goto(URL[lang], wait_until="networkidle")
             page.wait_for_function(LIVE, timeout=15000); page.wait_for_timeout(400)
             a, _ = cloth(page); page.wait_for_timeout(900); b, _ = cloth(page)
@@ -382,6 +520,7 @@ def run():
             if not seen: fails.append(f"[{lang} font] no text checked")
             page.close()
         browser.close()
+        fails += no_webgl(p.chromium)
     for m in fails: print("FAIL", m)
     print(f"first view before folds and prints: {min(budget):.0f}-{max(budget):.0f} KB (lazy pictures below the fold fetched early: {min(lazies):.0f}-{max(lazies):.0f} KB); text nodes font-checked: {fontnodes}")
     print(f"left edges measured: {sum(edge_counts)} in {len(edge_counts)} loads; cutouts fringe-checked: {cutouts} x {len(TINTS)} tints")

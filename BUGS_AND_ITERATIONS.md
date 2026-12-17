@@ -1,5 +1,14 @@
 # Bugs & Iterations
 
+## 2026-12-17: ITER: scarf selector under the studio silk
+
+Joona: "I want you to have the selector for the scarves that we have in the front page of LoveSpark.love."
+- The ten Fabric Lab scarves as tiles under the silk, from the homepage's own files (`assets/silk/`), names in
+  `data/studio.json`. The last action wins between a tile and a store. Full prints load only when chosen.
+- **Bug found:** on touch, a tap leaves a mouse position behind, so scrolling past a store name undid the chosen scarf.
+  Stores now ignore `pointerenter` when the device has no hover. `check_studio.py` taps a scarf and scrolls to prove it.
+- `check_studio.py` also tests every tile by click, tap and keys; its seeded defect (`--seed scarves`) fails as it should.
+
 ## 2026-12-17: ITER: LoveSpark Studio page (`/studio/`, Japanese at `/studio/ja/`)
 Joona: "design a beautiful minimalistic aesthetic site for my lovespark studio where i will have links to all my work and
 virtual stores so booth, roblox marketplace, and then fab and other places where we will open up stores".
