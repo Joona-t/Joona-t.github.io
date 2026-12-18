@@ -1,5 +1,19 @@
 # Bugs & Iterations
 
+## 2026-12-18: ITER: Low Light Transit album on the Bvby Ash page; add_bvby_video.py places cards by date and grid
+Joona: "publish the album on bvby ash then embed the album to her page". Low Light Transit (YouTube `e306rPTGzWM`, public,
+1:47:44, 35 jazz house songs) is a card in Cozy music, tagged Album like Horas de Brisa, with a clean film still from the
+album's loop (no track-name overlay) as its frame and the release cover first under "Cover art".
+- **Root cause of the script change:** `add_bvby_video.py` always put a new card first in the Transmissions grid with the
+  tag "New". The page now has a Cozy music grid whose first cards are dated through Christmas Day (hidden until their
+  `data-live` moment), so an album dated 18 Dec placed first would fail `check_set_order.py`, and it belongs with the
+  Cozy music albums, not her club sets.
+- **Fix:** card.json takes `"grid": "cozy"` (default `"sets"`) and `"tag"` (default "New", the old behaviour); the card goes
+  in date order (above cards of the same day), and only a Transmissions card is added to the home page's sentence.
+- **Checks:** check_embeds OK, check_set_order 18 cards newest first OK, check_hero_order 16 buttons OK,
+  check_page_layout bvby-ash/ 42 combinations 0 problems; new card shot in dark and light at 1280/768/390 px, cover
+  loads, the click loads the `e306rPTGzWM` embed, 0 px sideways scroll.
+
 ## 2026-12-18: FIX: Service worker no longer serves stale HTML after deploys (Kotoba Village in Learning)
 Joona reported that `lovespark.love` still showed the Kotoba Village preview card under Music over 10 hours after commit `a610489` moved `#kotoba-promo-card` into `#learning` and GitHub Pages built it.
 - **Root cause:** `sw.js` (`lovespark-2026-12-12-vroom2`) served HTML navigations `stale-while-revalidate` (`if (hit) return hit;`) without `cache: 'no-cache'`, so returning browsers always painted pre-deploy cached HTML on load #1 (and could re-cache stale HTML from the browser's 10-minute `max-age=600` HTTP cache). `script.js` also registered `sw.js` without `{ updateViaCache: 'none' }`, and unversioned images (like in-place Unity gallery reshoots) were treated as forever-immutable `cache-first`.
