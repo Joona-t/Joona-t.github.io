@@ -66,14 +66,19 @@ const themeWarm = (function () {
     if (imgs[src]) return imgs[src];
     const img = new Image();
     img.src = src;
-    return (imgs[src] = img.decode().catch(() => {}).then(() => img));
+    const p = img.decode().catch(() => {}).then(() => img);
+    imgs[src] = p;
+    return p;
   }
   function warm(theme) {
     const f = FILES[theme];
     if (!f) return Promise.resolve();
-    return (done[theme] ||= Promise.all([...(f.css || []).map(loadCss), ...(f.img || []).map(loadImg)])
-      .then(() => Promise.all((f.font || []).map(x => document.fonts.load(x).catch(() => {}))))
-      .then(() => {}));
+    if (!done[theme]) {
+      done[theme] = Promise.all([...(f.css || []).map(loadCss), ...(f.img || []).map(loadImg)])
+        .then(() => Promise.all((f.font || []).map(x => document.fonts.load(x).catch(() => {}))))
+        .then(() => {});
+    }
+    return done[theme];
   }
 
   // Idle prefetch of inactive theme art (basalt + cream + other Korean ink tiles): skipped on Save-Data or 2G.
@@ -125,8 +130,8 @@ const themeWarm = (function () {
     let current = DEFAULT;
     function sync(theme) {
       current = theme;
-      options.forEach(o => o.setAttribute('aria-checked', String(o.dataset.theme === theme)));
-      quick.forEach(q => q.setAttribute('aria-pressed', String(q.dataset.theme === theme)));
+      options.forEach(o => { o.setAttribute('aria-checked', String(o.dataset.theme === theme)); });
+      quick.forEach(q => { q.setAttribute('aria-pressed', String(q.dataset.theme === theme)); });
       nameEl.textContent = label(theme);
       if (shortEl) shortEl.textContent = label(theme).split(' ')[0];
       swatchEl.className = `theme-swatch theme-swatch--${theme}`;
@@ -202,7 +207,7 @@ const themeWarm = (function () {
     function open(focusLast) {
       menu.hidden = false;
       toggle.setAttribute('aria-expanded', 'true');
-      options.forEach(o => themeWarm(o.dataset.theme));   // retro's sheet + font start now
+      options.forEach(o => { themeWarm(o.dataset.theme); });   // retro's sheet + font start now
       const checked = options.find(o => o.getAttribute('aria-checked') === 'true');
       (focusLast ? options[options.length - 1] : checked || options[0]).focus();
     }
@@ -218,10 +223,12 @@ const themeWarm = (function () {
       if (e.key === 'ArrowDown') { e.preventDefault(); open(false); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); open(true); }
     });
-    options.forEach(o => o.addEventListener('click', () => {
-      close(true);
-      if (o.dataset.theme !== current) switchTheme(o.dataset.theme, toggle);
-    }));
+    options.forEach(o => {
+      o.addEventListener('click', () => {
+        close(true);
+        if (o.dataset.theme !== current) switchTheme(o.dataset.theme, toggle);
+      });
+    });
     menu.addEventListener('keydown', (e) => {
       const i = options.indexOf(document.activeElement);
       const go = (n) => { e.preventDefault(); options[(n + options.length) % options.length].focus(); };
@@ -258,7 +265,7 @@ const heroActivity = (function () {
   let inView = true;
   const hero = document.querySelector('.hero');
   const active = () => inView && !document.hidden;
-  const notify = () => subs.forEach(fn => fn(active()));
+  const notify = () => { subs.forEach(fn => { fn(active()); }); };
   if (hero && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; notify(); })
       .observe(hero);
@@ -342,7 +349,10 @@ const isMotionTheme = () => {
   let cols = [], docks = [], motes = [], riseBox = { x: 0, y: 0, w: 0, h: 0 };
   let rings = [], scale = 1, dpr = 1, raf = 0, last = 0, t = 0, colors = null, tones = [], riseTones = [];
   let rnd = 7;                                   // seeded: the same swarm on every visit
-  const rand = () => ((rnd = (rnd * 16807) % 2147483647) - 1) / 2147483646;
+  const rand = () => {
+    rnd = (rnd * 16807) % 2147483647;
+    return (rnd - 1) / 2147483646;
+  };
 
   const hex = (c) => {                           // '#rrggbb' or '#rgb' -> [r, g, b]; anything else -> null
     const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c);
@@ -764,7 +774,7 @@ const isMotionTheme = () => {
 
   function reset(card) {
     if (!card) return;
-    ['--mx', '--my', '--rx', '--ry'].forEach(k => card.style.removeProperty(k));
+    ['--mx', '--my', '--rx', '--ry'].forEach(k => { card.style.removeProperty(k); });
   }
 
   function frame() {
@@ -843,7 +853,10 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
   const visible = new Set();
   const order = [...links.keys()];
   const io = new IntersectionObserver(entries => {
-    entries.forEach(en => (en.isIntersecting ? visible.add(en.target) : visible.delete(en.target)));
+    entries.forEach(en => {
+      if (en.isIntersecting) visible.add(en.target);
+      else visible.delete(en.target);
+    });
     // The last section (document order) crossing the band wins.
     const current = order.filter(sec => visible.has(sec)).pop();
     links.forEach((a, sec) => {
@@ -851,7 +864,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
       else a.removeAttribute('aria-current');
     });
   }, { rootMargin: '-35% 0px -60% 0px' });
-  order.forEach(sec => io.observe(sec));
+  order.forEach(sec => { io.observe(sec); });
 })();
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -951,11 +964,11 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
       ffCanvas.addEventListener('webglcontextlost', e => {
         e.preventDefault();
         if (ffState) ffState.lost = true;
-        items.forEach(it => it.onContextLost());
+        items.forEach(it => { it.onContextLost(); });
       });
       ffCanvas.addEventListener('webglcontextrestored', () => {
         ffState = null;
-        items.forEach(it => it.onContextRestored());
+        items.forEach(it => { it.onContextRestored(); });
       });
     }
     ffState = buildGL(ffCanvas);
@@ -1145,7 +1158,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
   });
 
   let wipeRaf = 0;
-  function syncAll() { items.forEach(it => it.sync()); }
+  function syncAll() { items.forEach(it => { it.sync(); }); }
   function onWipeEnd() {
     cancelAnimationFrame(wipeRaf);
     wipeRaf = requestAnimationFrame(syncAll);
@@ -1204,7 +1217,7 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
     s.textContent = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
     s.style.cssText = `left:${x}px;top:${y}px;font-size:${(9 + Math.random() * 7).toFixed(1)}px;` +
       `color:${color};text-shadow:0 0 6px ${color};`;
-    s.getAnimations().forEach(a => a.cancel());
+    s.getAnimations().forEach(a => { a.cancel(); });
     s.animate([
       { transform: 'translate(0, 0) scale(0.6)', opacity: 1 },
       { transform: `translate(${((Math.random() - 0.5) * 50).toFixed(0)}px, ${(-(20 + Math.random() * 40)).toFixed(0)}px) scale(1.4)`, opacity: 0 },
@@ -1312,8 +1325,11 @@ document.querySelectorAll('.win-btn-close').forEach(btn => {
     // Optional U+FE0F variation selector rides along with the emoji it follows.
     const re = new RegExp('(' + Object.keys(ANCIENT).join('|') + ')️?', 'gu');
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-      acceptNode: n => n.parentElement.closest('script, style, .lore, .glyph-swap, #sparkle-field, #cursor-sparks') ? NodeFilter.FILTER_REJECT
-        : (re.lastIndex = 0, re.test(n.nodeValue)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP,
+      acceptNode: n => {
+        if (n.parentElement.closest('script, style, .lore, .glyph-swap, #sparkle-field, #cursor-sparks')) return NodeFilter.FILTER_REJECT;
+        re.lastIndex = 0;
+        return re.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+      },
     });
     const nodes = [];
     while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -1368,10 +1384,11 @@ document.querySelectorAll('.win-btn-close').forEach(btn => {
   });
 })();
 
-/* Service worker: cache-first for versioned assets (bypasses GitHub Pages' 10-min max-age=600)
-   and stale-while-revalidate for HTML pages on HTTPS, registered after load for 0 ms first-visit cost. */
+/* Service worker: cache-first for versioned assets (bypasses GitHub Pages' 10-min max-age=600),
+   stale-while-revalidate for unversioned images, and network-first for HTML pages on HTTPS,
+   registered after load for 0 ms first-visit cost. */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.search.includes('sw=1'))) {
   const swUrl = new URL('sw.js', (document.currentScript && document.currentScript.src) || location.href).href;
-  const reg = () => navigator.serviceWorker.register(swUrl).catch(() => {});
+  const reg = () => navigator.serviceWorker.register(swUrl, { updateViaCache: 'none' }).catch(() => {});
   if (document.readyState === 'complete') reg(); else addEventListener('load', reg, { once: true });
 }
