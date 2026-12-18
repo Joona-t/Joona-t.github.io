@@ -7,7 +7,7 @@ window.OPENAI_WATCH = {
     "status": "https://status.openai.com/"
   },
   "statusSnapshot": {
-    "label": "One incident being monitored",
+    "label": "All systems operational",
     "source": "https://status.openai.com/",
     "window": "As of the last check",
     "uptime": [
@@ -192,7 +192,7 @@ window.OPENAI_WATCH = {
       "date": "2026-12-15",
       "status": "Community campaign",
       "title": "Users push back against retiring legacy Read Aloud voices",
-      "summary": "After ChatGPT rolled out updated Read Aloud voices on December 15 and set a January 5, 2027 retirement date for the legacy model, an OpenAI forum thread asking to preserve legacy Read Aloud permanently reached 579 posts, 3,781 views and 2,239 likes. Subscribers describe the replacement voices as flatter and more robotic, noting the change also affected older conversations. OpenAI currently provides a 21-day web-only toggle back to Legacy, and no staff reply appears in the thread; forum posts do not measure broader user preference.",
+      "summary": "After ChatGPT rolled out updated Read Aloud voices on December 15 and set a January 5, 2027 retirement date for the legacy model, an OpenAI forum thread asking to preserve legacy Read Aloud permanently reached 656 posts, 4,533 views and 2,628 likes. Subscribers describe the replacement voices as flatter and more robotic, noting the change also affected older conversations. OpenAI currently provides a 21-day web-only toggle back to Legacy, and no staff reply appears in the thread; forum posts do not measure broader user preference.",
       "tags": [
         "read aloud",
         "voice",
@@ -619,6 +619,56 @@ window.OPENAI_WATCH = {
     }
   ],
   "updates": [
+    {
+      "id": "gpt-live-1-2-voice-and-api",
+      "date": "2026-12-18",
+      "type": "release",
+      "channel": "Models",
+      "title": "OpenAI launches GPT-Live-1.2 with live video in ChatGPT Voice and the API",
+      "summary": "OpenAI rolled out Live 1.2 in ChatGPT Voice with 15 new voices across Free, Go, Plus and Pro plus camera and screen sharing on iOS and Android for Plus and Pro without faster allowance burn, and launched gpt-live-1.2 in /v1/live/sessions. The API model accepts WebRTC live video input, adds 10 new built-in voices across six languages, supports passing caller audio during Responses delegation, and exposes session.speech_eagerness.",
+      "tags": [
+        "gpt-live-1.2",
+        "voice",
+        "video",
+        "api",
+        "chatgpt"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        },
+        {
+          "label": "API changelog",
+          "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "enterprise-business-managed-auth-plugins",
+      "date": "2026-12-17",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "Managed Authorization for plugins enters beta on Business and Enterprise",
+      "summary": "Workspace owners and admins on ChatGPT Business and Enterprise can now configure automatic sign-in for 21 supported plugins in beta using OpenAI-issued identity or Okta Cross App Access with eligible Okta SAML SSO. Automatic sign-in is off by default, excludes custom plugins, and supports role-based rollouts on Enterprise.",
+      "tags": [
+        "enterprise",
+        "business",
+        "plugins",
+        "sso",
+        "admin"
+      ],
+      "links": [
+        {
+          "label": "Enterprise and Edu release notes",
+          "url": "https://help.openai.com/en/articles/10128477-chatgpt-enterprise-and-edu-release-notes"
+        },
+        {
+          "label": "Business release notes",
+          "url": "https://help.openai.com/en/articles/11391654-chatgpt-business-release-notes"
+        }
+      ]
+    },
     {
       "id": "chatgpt-dot-apple-watch",
       "date": "2026-12-17",
