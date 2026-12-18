@@ -1,5 +1,5 @@
 window.OPENAI_WATCH = {
-  "verifiedAt": "2026-12-17",
+  "verifiedAt": "2026-12-18",
   "sources": {
     "chatgpt": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
     "api": "https://developers.openai.com/api/docs/changelog",
@@ -7,7 +7,7 @@ window.OPENAI_WATCH = {
     "status": "https://status.openai.com/"
   },
   "statusSnapshot": {
-    "label": "All systems operational",
+    "label": "One incident being monitored",
     "source": "https://status.openai.com/",
     "window": "As of the last check",
     "uptime": [
@@ -192,7 +192,7 @@ window.OPENAI_WATCH = {
       "date": "2026-12-15",
       "status": "Community campaign",
       "title": "Users push back against retiring legacy Read Aloud voices",
-      "summary": "After ChatGPT rolled out updated Read Aloud voices on December 15 and set a January 5, 2027 retirement date for the legacy model, an OpenAI forum thread asking to preserve legacy Read Aloud permanently reached 496 posts, 2,977 views and 1,938 likes. Subscribers describe the replacement voices as flatter and more robotic, noting the change also affected older conversations. OpenAI currently provides a 21-day web-only toggle back to Legacy, and no staff reply appears in the thread; forum posts do not measure broader user preference.",
+      "summary": "After ChatGPT rolled out updated Read Aloud voices on December 15 and set a January 5, 2027 retirement date for the legacy model, an OpenAI forum thread asking to preserve legacy Read Aloud permanently reached 579 posts, 3,781 views and 2,239 likes. Subscribers describe the replacement voices as flatter and more robotic, noting the change also affected older conversations. OpenAI currently provides a 21-day web-only toggle back to Legacy, and no staff reply appears in the thread; forum posts do not measure broader user preference.",
       "tags": [
         "read aloud",
         "voice",
@@ -619,6 +619,26 @@ window.OPENAI_WATCH = {
     }
   ],
   "updates": [
+    {
+      "id": "chatgpt-dot-apple-watch",
+      "date": "2026-12-17",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "ChatGPT launches Apple Watch app for dots",
+      "summary": "OpenAI released a ChatGPT app for Apple Watch (watchOS 26 or later) letting eligible Plus, Pro and Business users ages 18 and older read messages from their dot, reply by text or dictation, and start voice calls over Wi-Fi or cellular without an iPhone nearby. Regular ChatGPT conversations are not available on Apple Watch, and Enterprise, Edu, Healthcare and SSO-required workspaces are excluded.",
+      "tags": [
+        "apple watch",
+        "dots",
+        "voice",
+        "chatgpt"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
     {
       "id": "chatgpt-sheets-in-space",
       "date": "2026-12-17",
