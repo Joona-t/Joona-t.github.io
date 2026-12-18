@@ -1,5 +1,26 @@
 # Bugs & Iterations
 
+## 2026-12-18: ITER: Ciyu sneak peek now shows the Unity build, and no longer calls it a planet
+Same rule and method as the Seoul entry below. Ciyu's six site pictures were accepted on 2026-12-18 (kotoba-village
+`36a3e900`, branch `kotoba/unity-ciyu`); `7-talk-wu.jpg` was not accepted (the cast's eyes are half shut) and is not used.
+1600x900 captures, centre-cropped to 1440x900 WebP, quality 82, method 6 (98-175 KB), same file names. Ciyu is now a flat
+Chongqing-style river city, so the old little-planet captions ("the teahouse at the top of the world", "the far side of the
+planet") were wrong: all six `alt` texts and captions in `#gal-ciyu` were rewritten from the new pictures, the story's
+"a city wrapped round a tiny planet" now reads "a river city of stilt houses, teahouses and lanterns under a great bridge",
+and a line says the shots are from the Unity build, 18 December 2026. Order: 01 the 词语村 gate, 02 the teahouse street,
+03 the river district, 04 the market lane (火锅), 05 the temple (庙), 06 the riverside walk under the bridge.
+
+## 2026-12-18: ITER: LoveSpark Seoul sneak peek now shows the Unity build
+Joona (2026-12-17): each world's Sneak Peeks panel gets its final Unity pictures as soon as that world's six are accepted.
+Seoul's six were accepted on 2026-12-18 (kotoba-village `95342af6`, branch `kotoba/unity-seoul`, `unity/shots/seoul/site/`).
+Same method as the Kotoba Village swap (PR 130): 1600x900 Unity captures cropped to 16:10 and saved at the panel's
+existing size and format, 1440x900 WebP, quality 82, method 6 (116-142 KB). Crops: centre for four; 02 (the dialogue)
+from the left edge so the HUD and the OpenStreetMap / Copernicus credit stay whole; 06 (exit 9) 40 px from the left so
+the neighbour on the pavement is not cut. Same file names; only the six `alt` texts, captions and one new line in
+`#gal-kotoba-seoul` ("These shots are from its Unity build, 18 December 2026.") changed. 01 the Hongdae street mouth,
+02 수진 greeting you (어서 오세요! 저는 수진이에요.), 03 walking up past 스파크 마트, 04 the crossing by 홍대입구역 with
+the ginkgo trees, 05 the back street, 06 the quieter road by exit 9 (모찌 뷰티, 신발).
+
 ## 2026-12-17: ITER: Kotoba Village preview card credits both models
 Joona: "Claude Code & Qwen 3.8 27B Because that's how we actually made the original village". The card's
 "Made with Claude Code" now reads "Made with Claude Code & Qwen 3.8 27B", matching the video's new titles and description
