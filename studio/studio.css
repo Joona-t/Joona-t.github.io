@@ -83,7 +83,7 @@ a:hover { text-decoration-thickness: 2px; }
   grid-template-rows: auto auto;
   align-content: center;
   column-gap: var(--gap);
-  row-gap: clamp(28px, 5.4svh, 56px);
+  row-gap: clamp(18px, calc(16svh / var(--n)), 56px);
   min-height: calc(100svh - var(--head));
   padding: 0 calc(var(--pad) * .5) clamp(16px, 2.4svh, 32px) var(--pad);
 }
@@ -95,12 +95,12 @@ a:hover { text-decoration-thickness: 2px; }
 }
 :lang(ja) .hero h1 { line-height: 1.6; }
 
-.stores { grid-area: stores; align-self: start; display: grid; gap: clamp(10px, calc(9svh / var(--n)), 34px); }
+.stores { grid-area: stores; align-self: start; display: grid; gap: clamp(8px, calc(7svh / var(--n)), 34px); }
 /* Names: big enough to read as links with no resting line. The active one (and a focused one) gets a 2 px pink line
    close under the baseline. studio.js measures each first and last glyph (--sb, --sbr) so the stem and the line start
    on the page's one left edge, the same as the logo, the sentence and the descriptions. */
 .store-name {
-  font-size: clamp(min(3.5rem, 7svh), min(8vw, calc(30svh / var(--n))), 8rem); line-height: 1; letter-spacing: -.02em;
+  font-size: clamp(2.75rem, min(8vw, calc(24.5svh / var(--n))), 8rem); line-height: 1; letter-spacing: -.02em;
 }
 .store-name a, .store-soon {
   display: inline-block; color: var(--ink); text-decoration: none; border-radius: 2px;
@@ -118,7 +118,7 @@ a:hover { text-decoration-thickness: 2px; }
   background-size: calc(100% - var(--sb, .04em) - var(--sbr, .02em)) 2px;
 }
 .store-line, .store-more { max-width: 26em; color: var(--quiet); text-wrap: balance; }
-.store-line { margin-top: clamp(10px, 2svh, 18px); }
+.store-line { margin-top: clamp(4px, 1.1svh, 16px); }
 .store-more { margin-top: 2px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; }
 .store-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
 .hero h1, .store-line { text-indent: calc(var(--sb, 0px) * -1); }
