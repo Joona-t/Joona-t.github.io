@@ -4,7 +4,7 @@
  "page": {
   "en": {
    "title": "LoveSpark Studio",
-   "description": "LoveSpark Studio makes clothes, prints and small rooms for 3D worlds, on BOOTH and Roblox.",
+   "description": "LoveSpark Studio makes clothes, prints and small rooms for 3D worlds, on BOOTH, Jinxxy and Roblox.",
    "h1": "LoveSpark Studio makes clothes, prints and small rooms for 3D worlds.",
    "skip": "Skip to the stores",
    "home": "LoveSpark home",
@@ -31,7 +31,7 @@
   },
   "ja": {
    "title": "LoveSpark Studio",
-   "description": "LoveSpark Studioは、3Dの世界のための服と柄、小さな部屋をつくっています。BOOTHとRobloxで。",
+   "description": "LoveSpark Studioは、3Dの世界のための服と柄、小さな部屋をつくっています。BOOTH、Jinxxy、Robloxで。",
    "h1": "LoveSpark Studioは、3Dの世界のための服と柄、小さな部屋をつくっています。",
    "skip": "ストアへ移動",
    "home": "LoveSparkのホーム",
@@ -73,6 +73,23 @@
     "line": "VRoidやVRChatで使えるテクスチャ、家具、ジュエリー、瞳",
     "caption": "桜、BOOTHの無料サンプルより",
     "alt": "桜の柄のピンクのシルクスカーフ"
+   }
+  },
+  {
+   "id": "jinxxy",
+   "name": "Jinxxy",
+   "url": "https://jinxxy.com/LoveSpark",
+   "print": "../assets/silk/04.webp",
+   "tint": "#F8F6FE",
+   "en": {
+    "line": "VRChat rooms, jewellery, anime eyes and 2K seamless prints in USD",
+    "caption": "Midnight in Kyoto, from the LoveSpark silk collection",
+    "alt": "A deep indigo silk scarf printed with a night scene in Kyoto"
+   },
+   "ja": {
+    "line": "VRChat向けルーム、ジュエリー、瞳、2K和柄テクスチャ（USD対応）",
+    "caption": "Midnight in Kyoto、LoveSparkシルクコレクションより",
+    "alt": "京都の夜景を描いた深い藍色のシルクスカーフ"
    }
   },
   {
@@ -208,30 +225,6 @@
    "ja": {
     "name": "3D Agentic Studio",
     "line": "はじめての3Dプリントのガイドと実際の作品"
-   }
-  },
-  {
-   "url": "/bvby-ash/",
-   "img": "work/bvby-ash.webp",
-   "en": {
-    "name": "Bvby Ash",
-    "line": "Music live-coded in Strudel, sent from Cyber Space"
-   },
-   "ja": {
-    "name": "Bvby Ash",
-    "line": "Strudelでライブコーディングする、サイバースペースの音楽"
-   }
-  },
-  {
-   "url": "/#tools",
-   "img": "work/extensions.webp",
-   "en": {
-    "name": "Browser extensions",
-    "line": "Free, private tools for neurodivergent people"
-   },
-   "ja": {
-    "name": "ブラウザ拡張機能",
-    "line": "ニューロダイバージェントのための無料でプライベートなツール"
    }
   }
  ],
