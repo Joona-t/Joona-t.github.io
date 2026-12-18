@@ -9,14 +9,18 @@ card.json (paths are relative to the json file, or absolute):
    "desc": "One or two sentences for the card.",
    "frame": "thumbnail-A.jpg", "frame_alt": "What the still shows.",
    "cover": "cover.jpg", "cover_alt": "What the cover shows.",        (optional: adds the cover to "Cover art")
-   "retag_previous": "Brain"}             the tag the card that now says "New" gets instead
+   "retag_previous": "Brain",             the tag the card that now says "New" gets instead
+   "tag": "Album",                        (optional) the card's tag instead of "New"; then no other card is retagged
+   "grid": "cozy"}                        (optional) "cozy" = the Cozy music grid (albums and Gemini songs);
+                                          default "sets" = the Transmissions grid
 
 What it does:
   1. refuses if the video is not public on YouTube (asks YouTube's own oEmbed endpoint; no key needed);
   2. writes img/<slug>-frame.webp (1280 x 720) and img/<slug>-cover.webp (900 x 900) with Pillow;
-  3. puts the new card first in the video grid with the tag "New" and moves that tag off the card that had it;
+  3. puts the new card in its grid in date order (newest first, above cards of the same day; check_set_order.py)
+     with the tag "New" (moving that tag off the card that had it) or the card's own "tag";
   4. puts the cover first under "Cover art";
-  5. adds the title to the home page's "newest first" sentence.
+  5. for a Transmissions card, adds the title to the home page's "newest first" sentence (it lists her sets).
 Running it again for a video that is already on the page changes nothing (exit 0). It edits files only: the layout
 check, the commit, the pull request and the merge are separate steps (scripts/verify_site.py, scripts/merge_pr.sh).
 Needs Pillow (the framework Python 3.13 on the MacBook has it, as it has Playwright for the checks).
@@ -69,7 +73,8 @@ def main(card_path):
     stamp = f"{day.day} {day:%b %Y}"
 
     webp(rel(c["frame"]), IMG / f"{slug}-frame.webp", 1280, 720)
-    had_new = page.count('<span class="tag">New</span>')
+    tag = c.get("tag", "New")
+    had_new = page.count('<span class="tag">New</span>') if tag == "New" else 0
     if had_new:
         if not c.get("retag_previous"):
             sys.exit('a card already carries the "New" tag: give "retag_previous" (the tag it should get instead)')
@@ -81,16 +86,22 @@ def main(card_path):
             <span class="play" aria-hidden="true">▶</span>
           </button>
           <div class="set-body">
-            <p class="set-meta"><span class="tag">New</span> {stamp} · {esc(c["length"])}</p>
+            <p class="set-meta"><span class="tag">{esc(tag)}</span> {stamp} · {esc(c["length"])}</p>
             <h3>{esc(c["title"])}</h3>
             <p>{esc(c["desc"])}</p>
           </div>
         </article>
 
 '''
-    grid = '      <div class="set-grid">\n'
+    grid = {"sets": '      <div class="set-grid">\n', "cozy": '      <div class="set-grid" id="cozyGrid">\n'}[c.get("grid", "sets")]
     assert page.count(grid) == 1, "the video grid was not found exactly once"
-    page = page.replace(grid, grid + new_card)
+    start = page.index(grid) + len(grid)
+    end = page.index("\n      </div>\n", start)
+    at = end + 1  # no older card in the grid: the new one goes last
+    for m in re.finditer(r'        <article class="set-card"[^>]*>.*?<p class="set-meta">.*?(\d{1,2} [A-Z][a-z]{2} \d{4})', page[start:end], re.S):
+        if datetime.strptime(m.group(1), "%d %b %Y") <= day:
+            at = start + m.start(); break
+    page = page[:at] + new_card + page[at:]
     if c.get("cover"):
         webp(rel(c["cover"]), IMG / f"{slug}-cover.webp", 900, 900)
         art = '      <div class="art-grid">\n'
@@ -100,7 +111,9 @@ def main(card_path):
 
     home = HOME.read_text(encoding="utf-8")
     lead = "newest first: "
-    if home.count(lead) == 1 and c["title"] not in home.split(lead, 1)[1].split("</p>", 1)[0]:
+    if c.get("grid", "sets") != "sets":
+        print("home page sentence not changed (it lists her Transmissions, not Cozy music)")
+    elif home.count(lead) == 1 and c["title"] not in home.split(lead, 1)[1].split("</p>", 1)[0]:
         HOME.write_text(home.replace(lead, lead + esc(c["title"]) + ", "), encoding="utf-8")
     else:
         print("home page sentence not changed (not found once, or the title is already in it)")
