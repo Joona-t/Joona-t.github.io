@@ -185,6 +185,17 @@ h = subprocess.run([sys.executable, str(ROOT / "scripts/check_hero_order.py"), s
 report["hero_order"] = h.stdout.strip() or h.stderr[-200:]
 if h.returncode: fails.append("homepage button order: " + report["hero_order"])
 
+sc = subprocess.run([sys.executable, str(ROOT / "scripts/check_section_cards.py"), str(ROOT / "index.html")],
+                    capture_output=True, text=True)
+report["section_cards"] = sc.stdout.strip() or sc.stderr[-200:]
+if sc.returncode: fails.append("homepage section cards: " + report["section_cards"])
+
+if not blocks:
+    sw = subprocess.run([sys.executable, str(ROOT / "scripts/check_sw_freshness.py")] + (["--chrome"] if use_chrome else []),
+                        capture_output=True, text=True)
+    report["sw_freshness"] = sw.stdout.strip() or sw.stderr[-200:]
+    if sw.returncode: fails.append("sw freshness: " + report["sw_freshness"])
+
 e = subprocess.run([sys.executable, str(ROOT / "scripts/check_embeds.py"), str(ROOT / "bvby-ash/index.html")],
                    capture_output=True, text=True)
 report["embeds"] = e.stdout.strip() or e.stderr[-200:]

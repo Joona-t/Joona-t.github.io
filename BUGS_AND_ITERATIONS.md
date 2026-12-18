@@ -1,5 +1,11 @@
 # Bugs & Iterations
 
+## 2026-12-18: FIX: Service worker no longer serves stale HTML after deploys (Kotoba Village in Learning)
+Joona reported that `lovespark.love` still showed the Kotoba Village preview card under Music over 10 hours after commit `a610489` moved `#kotoba-promo-card` into `#learning` and GitHub Pages built it.
+- **Root cause:** `sw.js` (`lovespark-2026-12-12-vroom2`) served HTML navigations `stale-while-revalidate` (`if (hit) return hit;`) without `cache: 'no-cache'`, so returning browsers always painted pre-deploy cached HTML on load #1 (and could re-cache stale HTML from the browser's 10-minute `max-age=600` HTTP cache). `script.js` also registered `sw.js` without `{ updateViaCache: 'none' }`, and unversioned images (like in-place Unity gallery reshoots) were treated as forever-immutable `cache-first`.
+- **Fix:** Bumped `sw.js` `CACHE` to `lovespark-2026-12-18-fresh1` (purging `vroom2`), switched HTML navigations to network-first with `cache: 'no-cache'` and offline/5xx cache fallback (preserving `redirect: 'manual'` for browser navigations), kept `/assets/fonts/*.woff2` and `?v=` assets `cache-first`, moved unversioned images to `stale-while-revalidate` (`cache: 'no-cache'`), and registered `sw.js` with `{ updateViaCache: 'none' }` in `script.js` (bumped `script.min.js?v=2026-12-18-fresh1` in `index.html`, `reads/index.html`, `sparky-brain/index.html`).
+- **Checks:** `scripts/check_section_cards.py` (L2: `#kotoba-promo-card` in `#learning`, never `#music`; failed on `a610489~1`, passes on HEAD) and `scripts/check_sw_freshness.py` (L3 headless Chromium proof: failed on old `sw.js` serving stale `v1` on load #1 and 503 fallback, passes on new `sw.js` for fresh HTML on load #1, 301 redirect, and 503 fallback), both wired into `scripts/verify_site.py`.
+
 ## 2026-12-18: ITER: Ciyu sneak peek now shows the Unity build, and no longer calls it a planet
 Same rule and method as the Seoul entry below. Ciyu's six site pictures were accepted on 2026-12-18 (kotoba-village
 `36a3e900`, branch `kotoba/unity-ciyu`); `7-talk-wu.jpg` was not accepted (the cast's eyes are half shut) and is not used.
