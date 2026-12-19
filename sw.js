@@ -1,6 +1,6 @@
 /* LoveSpark low-latency service worker.
- * - Immutable/versioned assets (WOFF2 fonts, ?v= CSS/JS/images/bins): cache-first (0 ms local hit,
- *   bypassing GitHub Pages' Cache-Control: max-age=600 ceiling).
+ * - Immutable/versioned assets (WOFF2 fonts, hashed /reads/covers/*.webp, ?v= CSS/JS/images/bins):
+ *   cache-first (0 ms local hit, bypassing GitHub Pages' Cache-Control: max-age=600 ceiling).
  * - Unversioned images (WebP/AVIF/PNG/JPG/ICO/SVG without ?v=): stale-while-revalidate with
  *   cache: 'no-cache' so repeat paints stay 0 ms while in-place gallery reshoots still update.
  * - HTML navigations: network-first with cache: 'no-cache' (always renders fresh deploys on load #1,
@@ -9,7 +9,7 @@
  */
 'use strict';
 
-const CACHE = 'lovespark-2026-12-18-fresh1';
+const CACHE = 'lovespark-2026-12-19-covers1';
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -26,6 +26,7 @@ self.addEventListener('activate', (event) => {
 function isImmutableAsset(url) {
   const p = url.pathname;
   if (p.startsWith('/assets/fonts/') && p.endsWith('.woff2')) return true;
+  if (/^\/reads\/covers\/[a-f0-9]{12}\.webp$/i.test(p)) return true;
   if (url.searchParams.has('v') && /\.(?:css|js|webp|avif|png|jpe?g|ico|svg|bin)$/i.test(p)) return true;
   return false;
 }

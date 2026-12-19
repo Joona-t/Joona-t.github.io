@@ -10,6 +10,7 @@
 (function () {
   'use strict';
   let COVER_HOSTS = ['covers.openlibrary.org', 'books.google.com', 'books.googleusercontent.com'];
+  let LOCAL_COVER = /^covers\/[a-f0-9]{12}\.webp$/;
   let SHELVES = [
     { id: 'reading', tab: 'Reading', title: 'Currently reading' },
     { id: 'want', tab: 'Up next', title: 'Up next' },
@@ -27,7 +28,8 @@
   let bound = null;         // the books in the binding
   let at = 0;               // the open page (the left one of a spread)
   let asked = '';           // the shelf last picked from a tab: its tab stays lit on a spread two shelves share
-  let isFlat = false, running = null, openTimer = 0;
+  let isFlat = false, running = null, openTimer = 0, warmToken = 0;
+  let decodedRefs = Object.create(null); // retain decoded cover bitmaps in MemoryCache across turns
 
   function el(tag, cls, text) {
     let e = document.createElement(tag);
@@ -36,6 +38,8 @@
     return e;
   }
   function safeCover(url) {
+    if (typeof url !== 'string') return null;
+    if (LOCAL_COVER.test(url)) return url;
     try { let u = new URL(url); return u.protocol === 'https:' && COVER_HOSTS.indexOf(u.hostname) >= 0 ? u.href : null; }
     catch (e) { return null; }
   }
@@ -53,7 +57,8 @@
     let src = b.cover && safeCover(b.cover);
     if (src) {
       let img = document.createElement('img');
-      img.decoding = 'async'; img.referrerPolicy = 'no-referrer'; img.width = 200; img.height = 300;
+      img.decoding = 'async'; img.width = 200; img.height = 300;
+      if (src.indexOf('https://') === 0) img.referrerPolicy = 'no-referrer';
       img.alt = 'Cover of ' + b.title + (b.author ? ' by ' + b.author : '');
       img.dataset.src = src;   // fetched by loadCovers() when its page is near
       img.addEventListener('error', initial);
@@ -90,8 +95,79 @@
     return li;
   }
   function list(books) { let ul = el('ul', 'shelf-list'); books.forEach(function (b) { ul.append(entry(b)); }); return ul; }
-  function loadCovers(root) {
-    root.querySelectorAll('img[data-src]').forEach(function (i) { i.src = i.dataset.src; i.removeAttribute('data-src'); });
+  function loadCovers(root, priority) {
+    let started = [];
+    root.querySelectorAll('img[data-src]').forEach(function (i) {
+      if (priority) i.fetchPriority = priority;
+      i.src = i.dataset.src;
+      i.removeAttribute('data-src');
+      started.push(i);
+    });
+    return started;
+  }
+  function settleImgs(imgs) {
+    if (!imgs.length) return Promise.resolve();
+    return new Promise(function (resolve) {
+      let left = imgs.length, done = false;
+      let finish = function () { if (!done) { done = true; resolve(); } };
+      let step = function () { if (--left <= 0) finish(); };
+      imgs.forEach(function (i) {
+        if (i.complete) { step(); return; }
+        i.addEventListener('load', step, { once: true });
+        i.addEventListener('error', step, { once: true });
+      });
+      setTimeout(finish, 250);
+    });
+  }
+  function decodeLoaded(imgs) {
+    imgs.forEach(function (i) {
+      let key = i.currentSrc || i.src;
+      if (!key || decodedRefs[key]) return;
+      decodedRefs[key] = i;
+      if (i.decode) i.decode().catch(function () {});
+    });
+  }
+  function scheduleWarm(v) {
+    let token = ++warmToken;
+    let seen = Object.create(null);
+    v.forEach(function (n) { seen[n] = true; });
+    let near = [];
+    [v[0] - 1, v[v.length - 1] + 1, v[0] - 2, v[v.length - 1] + 2].forEach(function (n) {
+      if (pages[n] && !seen[n]) { seen[n] = true; near.push(n); }
+    });
+    let conn = navigator.connection;
+    let saveData = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '')));
+    let rest = [];
+    if (!saveData) {
+      for (let d = 1; d < pages.length; d++) {
+        [v[v.length - 1] + d, v[0] - d].forEach(function (n) {
+          if (pages[n] && !seen[n]) { seen[n] = true; rest.push(n); }
+        });
+      }
+    }
+    let visImgs = [];
+    v.forEach(function (n) {
+      if (pages[n]) pages[n].querySelectorAll('.entry-cover img').forEach(function (i) { visImgs.push(i); });
+    });
+    settleImgs(visImgs).then(function () {
+      if (token !== warmToken) return;
+      decodeLoaded(visImgs);
+      near.forEach(function (n) { decodeLoaded(loadCovers(pages[n], 'low')); });
+      if (!rest.length) return;
+      let idx = 0;
+      let pump = function () {
+        if (token !== warmToken || idx >= rest.length) return;
+        let imgs = loadCovers(pages[rest[idx++]], 'low');
+        settleImgs(imgs).then(function () {
+          decodeLoaded(imgs);
+          if (token !== warmToken || idx >= rest.length) return;
+          if (window.requestIdleCallback) window.requestIdleCallback(pump, { timeout: 250 });
+          else setTimeout(pump, 30);
+        });
+      };
+      if (window.requestIdleCallback) window.requestIdleCallback(pump, { timeout: 250 });
+      else setTimeout(pump, 50);
+    });
   }
 
   /* ── Binding the pages ── */
@@ -170,7 +246,10 @@
     $('next-label').textContent = open ? 'Next' : 'Open';
     where.textContent = !open ? 'Closed' : (s ? here.map(function (x) { return x.title; }).join(' and ') : key === 'contents' ? 'Contents' : 'The end') + ', ' +
       (v.length > 1 ? 'pages ' + v[0] + ' and ' + v[1] : 'page ' + v[0]) + ' of ' + last;
-    for (let i = v[0] - 2; i <= v[v.length - 1] + 2; i++) if (pages[i]) loadCovers(pages[i]);
+    if (!isFlat) {
+      v.forEach(function (i) { if (pages[i]) loadCovers(pages[i], 'high'); });
+      scheduleWarm(v);
+    }
     return v;
   }
   function settle() {           // only the open pages are visible, nothing mid-turn
@@ -228,20 +307,29 @@
     if (book.getBoundingClientRect().top < 0) book.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
   }
 
-  function go(id, focus) {
+  function go(id, focus, instant) {
     let s = shelves.filter(function (x) { return x.id === id; })[0];
     isFlat = id === 'all';
-    if (isFlat && !flat.firstChild) shelves.forEach(function (x, i) {
-      let p = el('section', 'page'), h = heading(x.title);
-      h.id = 'flat-' + x.id; p.setAttribute('aria-labelledby', h.id);
-      p.append(h, el('p', 'page-sub', plural(x.books.length)), el('hr', 'page-rule'), list(x.books));
-      p.querySelectorAll('img').forEach(function (im) { im.loading = 'lazy'; });
-      loadCovers(p); flat.append(p);
-    });
+    if (isFlat && !flat.firstChild) {
+      let eagerLeft = 12;
+      shelves.forEach(function (x) {
+        let p = el('section', 'page'), h = heading(x.title);
+        h.id = 'flat-' + x.id; p.setAttribute('aria-labelledby', h.id);
+        p.append(h, el('p', 'page-sub', plural(x.books.length)), el('hr', 'page-rule'), list(x.books));
+        p.querySelectorAll('img[data-src]').forEach(function (im) {
+          if (eagerLeft > 0) { im.fetchPriority = 'high'; eagerLeft--; }
+          else im.loading = 'lazy';
+          im.src = im.dataset.src; im.removeAttribute('data-src');
+        });
+        flat.append(p);
+      });
+    }
     if (isFlat) clearTimeout(openTimer);
     flat.hidden = !isFlat; book.hidden = isFlat; $('turner').hidden = isFlat;
     asked = id;
-    if (isFlat) paint(); else turn(s ? s.first : wide.matches ? 1 : 2);
+    if (isFlat) { paint(); }
+    else if (instant) { at = view(s ? s.first : wide.matches ? 1 : 2)[0]; paint(); settle(); }
+    else { turn(s ? s.first : wide.matches ? 1 : 2); }
     try { history.replaceState(null, '', id === 'contents' ? location.pathname : '#' + id); } catch (e) {}
     if (focus && !isFlat) { let h2 = pages[s ? s.first : 2].querySelector('h2'); h2.focus({ preventScroll: true }); }
   }
@@ -276,6 +364,7 @@
   phone.addEventListener('change', function () {   // other page size, so other pages: bind again and reopen at the same shelf
     if (!bound) return;
     if (running) running();
+    warmToken++;
     let s = shelvesAt(view(at))[0], open = at > 0;
     pages.splice(1).forEach(function (p) { p.remove(); });
     shelves = []; $('ribbons').replaceChildren(); flat.replaceChildren();
@@ -285,21 +374,33 @@
     paint(); settle();
   });
 
-  fetch('shelf.json', { cache: 'no-cache' })
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (shelf) {
-      let known = SHELVES.map(function (s) { return s.id; });
-      bound = (shelf.books || []).filter(function (b) { return known.indexOf(b.status) >= 0 && typeof b.title === 'string' && b.title; });
-      bind(bound);
+  function start(shelf) {
+    let known = SHELVES.map(function (s) { return s.id; });
+    bound = (shelf.books || []).filter(function (b) { return known.indexOf(b.status) >= 0 && typeof b.title === 'string' && b.title; });
+    bind(bound);
+    let want = location.hash.slice(1);
+    if (want === 'all' || shelves.some(function (s) { return s.id === want; })) {
       status.hidden = true; $('reads-body').hidden = false;
-      paint(); settle();
-      let want = location.hash.slice(1);
-      if (want === 'all' || shelves.some(function (s) { return s.id === want; })) { go(want); if (running) running(); return; }
-      if (calm.matches) { turn(1); return; }
-      // Arriving opens the book, once the visitor can see it happen; touching it first opens it sooner.
-      let open = function () { openTimer = setTimeout(function () { if (at === 0 && !isFlat) turn(1); }, 1100); };
-      if (document.visibilityState === 'visible') open();
-      else document.addEventListener('visibilitychange', open, { once: true });
-    })
-    .catch(function () { status.hidden = false; $('reads-body').hidden = true; status.textContent = 'The shelf could not be loaded. Please try again later.'; });
+      go(want, false, true);
+      return;
+    }
+    status.hidden = true; $('reads-body').hidden = false;
+    paint(); settle();
+    if (calm.matches) { turn(1); return; }
+    // Arriving opens the book, once the visitor can see it happen; touching it first opens it sooner.
+    let open = function () { openTimer = setTimeout(function () { if (at === 0 && !isFlat) turn(1); }, 1100); };
+    if (document.visibilityState === 'visible') open();
+    else document.addEventListener('visibilitychange', open, { once: true });
+  }
+
+  let inline = $('shelf-data'), initialShelf = null;
+  if (inline) { try { initialShelf = JSON.parse(inline.textContent); } catch (e) {} }
+  if (initialShelf) {
+    start(initialShelf);
+  } else {
+    fetch('shelf.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(start)
+      .catch(function () { status.hidden = false; $('reads-body').hidden = true; status.textContent = 'The shelf could not be loaded. Please try again later.'; });
+  }
 })();

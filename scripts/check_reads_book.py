@@ -13,9 +13,9 @@ links turn the book; every #shelf link opens at its shelf; reduced motion runs n
 
     python3 scripts/check_reads_book.py [--quick] [--chrome] [--shots DIR]
 --quick: three themes. --chrome: the installed Chrome instead of Playwright's Chromium.
-Covers are answered locally with a blank image, so the check needs no network.
+All covers must load from local same-origin WebP files (reads/covers/*.webp); any external request fails.
 """
-import base64, functools, http.server, json, sys, threading
+import functools, http.server, json, sys, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -23,7 +23,6 @@ ROOT = Path(__file__).resolve().parent.parent
 argv = sys.argv[1:]
 shots = Path(argv[argv.index("--shots") + 1]) if "--shots" in argv else None
 BOOKS = json.loads((ROOT / "reads/shelf.json").read_text())["books"]
-GIF = base64.b64decode("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7")
 WIDTHS = ((1440, 900), (1024, 768), (768, 1024), (390, 844), (360, 740))
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -31,7 +30,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 http.server.ThreadingHTTPServer.request_queue_size = 128
 httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
 threading.Thread(target=httpd.serve_forever, daemon=True).start()
-URL = f"http://127.0.0.1:{httpd.server_address[1]}/reads/"
+ORIGIN = f"http://127.0.0.1:{httpd.server_address[1]}"
+URL = f"{ORIGIN}/reads/"
 
 LAYOUT = r"""() => {
   const out = [], root = document.querySelector('.reads'), vw = document.documentElement.clientWidth;
@@ -86,9 +86,17 @@ with sync_playwright() as p:
     def load(w, h, theme=None, frag="", motion="reduce", wait=True):
         ctx = browser.new_context(viewport={"width": w, "height": h}, reduced_motion=motion, has_touch=w < 1024)
         pg = ctx.new_page()
-        for host in ("covers.openlibrary.org", "books.google.com", "books.googleusercontent.com"):
-            pg.route(f"**/{host}/**", lambda r: r.fulfill(body=GIF, content_type="image/gif"))
+        def guard_origin(route):
+            u = route.request.url
+            if u.startswith(ORIGIN + "/") or u.startswith("data:") or u.startswith("blob:"):
+                route.continue_()
+            else:
+                fails.append(f"[{w}px {frag}] external network request blocked: {u}")
+                route.abort()
+        pg.route("**/*", guard_origin)
         pg.on("pageerror", lambda e: fails.append(f"[{w}px] page error: {e}"))
+        pg.on("console", lambda m: fails.append(f"[{w}px {frag}] console {m.type}: {m.text}")
+              if m.type == "error" or (m.type == "warning" and "preloaded" in m.text) else None)
         if theme: pg.add_init_script(f"localStorage.setItem('lovespark-theme', '{theme}')")
         pg.goto(URL + frag); pg.wait_for_function(IDLE); pg.evaluate("document.fonts.ready")
         return pg
@@ -127,6 +135,14 @@ with sync_playwright() as p:
         for s in [x for x in tabs if x not in ("contents", "all")]:
             pg = load(w, h, frag="#" + s)
             want(pg.get_attribute(f"#ribbons [data-go={s}]", "aria-pressed") == "true", f"{tag} #{s} does not open at its shelf")
+            pg.wait_for_function("""() => {
+                const imgs = [...document.querySelectorAll('.page.is-on .entry-cover img')];
+                return imgs.every(i => i.complete && i.naturalWidth >= 50 && i.naturalHeight >= 50);
+            }""", timeout=5000)
+            bad_imgs = pg.evaluate("""() => [...document.querySelectorAll('.page.is-on .entry-cover img')]
+                .filter(i => !i.complete || i.naturalWidth < 50 || !i.currentSrc.includes('/reads/covers/'))
+                .map(i => i.currentSrc || i.src)""")
+            want(not bad_imgs, f"{tag} #{s} visible covers failed or non-local: {bad_imgs}")
             pg.context.close()
         pg = load(w, h)
         want(not pg.evaluate("document.querySelector('.book').getAnimations({subtree: true}).length"), f"{tag} reduced motion still animates")

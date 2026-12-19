@@ -9,7 +9,8 @@ This L3 check boots a local mutable server with the repo's real sw.js and proves
      Cache-Control: max-age=600 on the server, simulating GitHub Pages).
   2. Redirect navigations (/old-path -> /new-path/) succeed cleanly under the active service worker.
   3. Offline / 503 fallback still serves the last cached HTML when the origin is unreachable.
-  4. script.js registers sw.js with updateViaCache: 'none'.
+  4. Hashed /reads/covers/<12-hex>.webp assets are served cache-first (zero origin hit on repeat).
+  5. script.js registers sw.js with updateViaCache: 'none'.
 
 Usage: python3 scripts/check_sw_freshness.py [--chrome]
 """
@@ -32,7 +33,10 @@ def main() -> int:
     if not re.search(r"register\s*\([^)]*updateViaCache\s*:\s*['\"]none['\"]", script_src):
         fails.append("script.js must register sw.js with { updateViaCache: 'none' }")
 
-    state = {"ver": "v1", "status": 200}
+    state = {"ver": "v1", "status": 200, "cover_hits": 0}
+    sample_cover = next((ROOT / "reads" / "covers").glob("*.webp"))
+    sample_cover_bytes = sample_cover.read_bytes()
+    sample_cover_path = f"/reads/covers/{sample_cover.name}"
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -59,6 +63,14 @@ def main() -> int:
                 self.send_header("Cache-Control", "max-age=600")
                 self.end_headers()
                 self.wfile.write(body)
+                return
+            if path == sample_cover_path:
+                state["cover_hits"] += 1
+                self.send_response(200)
+                self.send_header("Content-Type", "image/webp")
+                self.send_header("Cache-Control", "max-age=600")
+                self.end_headers()
+                self.wfile.write(sample_cover_bytes)
                 return
             if path in ("/", "/index.html"):
                 if state["status"] != 200:
@@ -122,7 +134,13 @@ def main() -> int:
         except Exception as e:
             fails.append(f"redirect navigation failed under sw.js: {e}")
 
-        # 4. 503 origin outage must fall back cleanly to cached v2
+        # 4. Hashed /reads/covers/*.webp must be served cache-first (only 1 origin hit across 2 fetches)
+        s1 = pg.evaluate(f"async () => (await fetch({sample_cover_path!r})).status")
+        s2 = pg.evaluate(f"async () => (await fetch({sample_cover_path!r})).status")
+        if s1 != 200 or s2 != 200 or state["cover_hits"] != 1:
+            fails.append(f"hashed cover cache-first failed: statuses=({s1},{s2}), origin_hits={state['cover_hits']} (expected 1)")
+
+        # 5. 503 origin outage must fall back cleanly to cached v2
         state["status"] = 503
         try:
             pg.goto(base + "/", wait_until="networkidle")
@@ -138,7 +156,7 @@ def main() -> int:
     if fails:
         print("SW FRESHNESS FAIL: " + "; ".join(fails))
         return 1
-    print("sw.js HTML freshness, redirect, and 503 fallback: OK")
+    print("sw.js HTML freshness, hashed cover cache-first, redirect, and 503 fallback: OK")
     return 0
 
 

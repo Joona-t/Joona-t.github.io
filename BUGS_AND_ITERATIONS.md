@@ -1,5 +1,23 @@
 # Bugs & Iterations
 
+## 2026-12-19: PERF: /reads/ book covers load in ~242 ms cold / ~75 ms warm (down from ~3.8–6.5 s)
+Joona reported that `https://lovespark.love/reads/#want` took too long to load the book covers and wanted them instant.
+- **Root cause:** `scripts/publish_reads_shelf.py` exported raw external URLs (`covers.openlibrary.org` / `books.google.com`) into `reads/shelf.json`. Every cold visit hit a double-302 redirect chain (`covers.openlibrary.org` -> `archive.org/download/*.zip/*` -> `ia*.us.archive.org/view_archive.php?...`, taking `923–5,047 ms` per cover across 1.71 MB of unoptimized JPEGs), while `reads/index.html` delayed `shelf.js` behind `../script.min.js` (45 KB) and `../assets/glyph-field.min.js`, `shelf.js` then made an extra `fetch('shelf.json', { cache: 'no-cache' })` RTT and queued invisible previous pages (`v[0]-2`, `v[0]-1`) *before* the visible spread, `reads/index.html` eagerly loaded the 360 KB animated `reads-scroll-mask.webp` on hidden page 1, and `sw.js` skipped cross-origin images. Live baseline on `https://lovespark.love/reads/#want` (3 cold Chrome runs, 1440×900 2×): median `4,613 ms` (range `4,168–6,507 ms`) to paint the 10 visible covers, plus `5,862 ms` more on clicking `All`.
+- **Fix (L1 at the source):**
+  - `scripts/publish_reads_shelf.py` now fetches allowed external cover URLs once at publish time, validates each image (`>= 50×50`), Lanczos cover-fits to a `200×300` Retina box (no upscaling, capped at `320 px`), writes content/URL-hashed `reads/covers/<sha256_12>.webp` (`quality=82, method=6`; all 54 covers = `578.1 KB` total, avg `10.7 KB`), prunes orphan covers, writes local `covers/<hash12>.webp` paths into `reads/shelf.json`, and syncs compact inline `#shelf-data` JSON into `reads/index.html` (`<!-- SHELF-DATA:START -->`..`<!-- SHELF-DATA:END -->`, `9.6 KB` gz total).
+  - `reads/index.html` preloads `shelf.js?v=2026-12-19-covers1`, runs a tiny `<head>` hash-aware cover preloader that injects `<link rel="preload" as="image" fetchpriority="high">` for the exact initial visible spread (zero unused preloads), loads `shelf.js` *before* `../script.min.js`, and scopes the 360 KB `reads-scroll-mask.webp` to `.page.is-on .plate .scroll-mark`.
+  - `reads/shelf.js` reads `#shelf-data` synchronously (with `shelf.json` fallback), opens deep-linked shelves (`#want`, `#reading`, `#finished`, `#all`) without creating/cancelling a dummy flip animation, loads visible spread covers first (`fetchPriority = 'high'`), then decodes adjacent pages and idle-warms the rest of the shelf (respecting `Save-Data` / `2G`).
+  - `sw.js` (`lovespark-2026-12-19-covers1`) serves hashed `/reads/covers/<12-hex>.webp` cache-first (0 origin hits on repeat visits, naturally cache-busted when a cover URL changes).
+- **Benchmark (5 interleaved A/B cold runs, 1440×900 2× Chrome, 30 ms RTT / 50 Mbps emulated on both sides, 0 errors):**
+  - **Faster (~15.8× cold):** OLD median `3,813.7 ms` (range `3,428.5–4,649.0 ms`, bound by Open Library/Archive.org double-302 zip proxy) -> NEW median `241.6 ms` (range `236.7–246.9 ms`, only `+1.8 ms` after `#reads-body` ready, bound by single-origin 30 ms RTT).
+  - **Warm repeat reload (5 real `pg.reload()` runs under active SW, 30 ms RTT):** median `75.1 ms` (range `38.8–82.1 ms`, `+17.9 ms` post-DCL), `5/5` network-first HTML hits and `0` cover origin hits.
+- **Checks (L2 + L3):**
+  - New L2 gate `scripts/check_reads_covers.py` (failed on unmodified `main` with 10 problems; passes on HEAD, wired into `scripts/verify_site.py`).
+  - `scripts/check_reads_book.py` no longer mocks Open Library with a 1×1 GIF; it blocks any external request and verifies every visible cover loads from local `/reads/covers/` (`>= 50×50`, zero preload warnings): `546` book views across 7 themes × 5 widths, `0` problems.
+  - `scripts/check_sw_freshness.py` now also verifies `/reads/covers/<12-hex>.webp` serves cache-first (1 origin hit across 2 fetches).
+  - Visual screenshots inspected across Seoul Y2K, Basalt, Cream, Mobile 390 px, Reading, Up next, Finished, All, and Contents.
+- **RSI:** Pyramid L1+L2+L3 (source publisher + static drift/host gate + zero-external browser gate) — previous test mocked slow Open Library covers locally instead of self-hosting them at the publisher (`class_tag: third-party-hotlink-latency`, `rule_kind: domain-invariant`).
+
 ## 2026-12-18: ITER: Low Light Transit album on the Bvby Ash page; add_bvby_video.py places cards by date and grid
 Joona: "publish the album on bvby ash then embed the album to her page". Low Light Transit (YouTube `e306rPTGzWM`, public,
 1:47:44, 35 jazz house songs) is a card in Cozy music, tagged Album like Horas de Brisa, with a clean film still from the
