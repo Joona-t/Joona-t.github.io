@@ -190,6 +190,11 @@ sc = subprocess.run([sys.executable, str(ROOT / "scripts/check_section_cards.py"
 report["section_cards"] = sc.stdout.strip() or sc.stderr[-200:]
 if sc.returncode: fails.append("homepage section cards: " + report["section_cards"])
 
+rc = subprocess.run([sys.executable, str(ROOT / "scripts/check_reads_covers.py")],
+                    capture_output=True, text=True)
+report["reads_covers"] = rc.stdout.strip() or rc.stderr[-200:]
+if rc.returncode: fails.append("reads covers: " + report["reads_covers"])
+
 if not blocks:
     sw = subprocess.run([sys.executable, str(ROOT / "scripts/check_sw_freshness.py")] + (["--chrome"] if use_chrome else []),
                         capture_output=True, text=True)
