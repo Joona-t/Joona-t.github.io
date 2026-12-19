@@ -1,5 +1,5 @@
 window.OPENAI_WATCH = {
-  "verifiedAt": "2026-12-18",
+  "verifiedAt": "2026-12-19",
   "sources": {
     "chatgpt": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
     "api": "https://developers.openai.com/api/docs/changelog",
@@ -188,11 +188,39 @@ window.OPENAI_WATCH = {
   },
   "communityReports": [
     {
+      "id": "december-2026-chat-work-merger-plus-backlash",
+      "date": "2026-12-16",
+      "status": "Unconfirmed community signal",
+      "title": "Plus subscribers criticize the Chat and Work merger and tighter image limits",
+      "summary": "Following the December 14 Chat and Work merger and shared allowance rollout, three OpenAI forum threads gained traction: a December 16 post calling ChatGPT Plus \"practically unusable\" reached 44 posts, 2,349 views and 251 likes; a December 16 critique of the Chat and Work merger drew 25 posts, 1,155 views and 196 likes; and a December 15 complaint over Plus image generation limits reached 29 posts, 4,161 views and 114 likes. OpenAI_Support replied in the image-limits thread, while forum posts reflect self-selected complaints rather than overall subscriber sentiment.",
+      "tags": [
+        "chatgpt plus",
+        "usage limits",
+        "chat and work",
+        "images",
+        "community reports"
+      ],
+      "links": [
+        {
+          "label": "OpenAI forum: Plus workflow complaints",
+          "url": "https://community.openai.com/t/1434551"
+        },
+        {
+          "label": "OpenAI forum: Plus image generation limits",
+          "url": "https://community.openai.com/t/1431918"
+        },
+        {
+          "label": "OpenAI forum: Chat and Work merger critique",
+          "url": "https://community.openai.com/t/1433717"
+        }
+      ]
+    },
+    {
       "id": "december-2026-legacy-read-aloud-backlash",
       "date": "2026-12-15",
       "status": "Community campaign",
       "title": "Users push back against retiring legacy Read Aloud voices",
-      "summary": "After ChatGPT rolled out updated Read Aloud voices on December 15 and set a January 5, 2027 retirement date for the legacy model, an OpenAI forum thread asking to preserve legacy Read Aloud permanently reached 656 posts, 4,533 views and 2,628 likes. Subscribers describe the replacement voices as flatter and more robotic, noting the change also affected older conversations. OpenAI currently provides a 21-day web-only toggle back to Legacy, and no staff reply appears in the thread; forum posts do not measure broader user preference.",
+      "summary": "After ChatGPT rolled out updated Read Aloud voices on December 15 and set a January 5, 2027 retirement date for the legacy model, an OpenAI forum thread asking to preserve legacy Read Aloud permanently reached 714 posts, 5,364 views and 2,892 likes. Subscribers describe the replacement voices as flatter and more robotic, noting the change also affected older conversations. OpenAI currently provides a 21-day web-only toggle back to Legacy, and no staff reply appears in the thread; forum posts do not measure broader user preference.",
       "tags": [
         "read aloud",
         "voice",
@@ -620,6 +648,27 @@ window.OPENAI_WATCH = {
   ],
   "updates": [
     {
+      "id": "chatgpt-codex-intel-mac-support-ends",
+      "date": "2026-12-18",
+      "type": "deprecation",
+      "channel": "Codex",
+      "title": "ChatGPT desktop app and Codex end official Intel Mac support on January 15",
+      "summary": "OpenAI announced that official support for the ChatGPT desktop app, Codex CLI (including codex exec) and Codex IDE extension on Intel-based Macs ends on January 15, 2027. Existing installations will not be disabled, and Apple silicon users running Intel builds can switch to native versions.",
+      "tags": [
+        "macos",
+        "intel",
+        "codex",
+        "deprecation",
+        "chatgpt"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
+        }
+      ]
+    },
+    {
       "id": "gpt-live-1-2-voice-and-api",
       "date": "2026-12-18",
       "type": "release",
@@ -635,12 +684,37 @@ window.OPENAI_WATCH = {
       ],
       "links": [
         {
+          "label": "Introducing GPT-Live-1.2",
+          "url": "https://openai.com/index/introducing-gpt-live-1-2/"
+        },
+        {
           "label": "ChatGPT release notes",
           "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
         },
         {
           "label": "API changelog",
           "url": "https://developers.openai.com/api/docs/changelog"
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-iphone-reminders-contacts-home-alarms",
+      "date": "2026-12-17",
+      "type": "release",
+      "channel": "ChatGPT",
+      "title": "ChatGPT on iPhone adds Reminders, Contacts, Home and Alarms plugins",
+      "summary": "ChatGPT Plus and Pro users on iPhone can now connect Reminders, Contacts, Home and Alarms plugins so ChatGPT or their dot can look up contacts, create reminders, control smart home devices and manage alarms.",
+      "tags": [
+        "ios",
+        "iphone",
+        "plugins",
+        "dots",
+        "chatgpt"
+      ],
+      "links": [
+        {
+          "label": "ChatGPT release notes",
+          "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes"
         }
       ]
     },
