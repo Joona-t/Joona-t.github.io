@@ -196,11 +196,11 @@
    "img": "work/robotics-atelier.webp",
    "en": {
     "name": "Robotics Atelier",
-    "line": "A cozy robotics game with robots you can print"
+    "line": "A cozy 3D robotics workshop built around my real-life projects (WIP)"
    },
    "ja": {
     "name": "Robotics Atelier",
-    "line": "3Dプリントできるロボットと遊ぶロボット工学ゲーム"
+    "line": "実機ロボット制作の土台になる3Dロボティクス工房（制作中）"
    }
   },
   {
