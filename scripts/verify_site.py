@@ -201,6 +201,11 @@ if not blocks:
     report["sw_freshness"] = sw.stdout.strip() or sw.stderr[-200:]
     if sw.returncode: fails.append("sw freshness: " + report["sw_freshness"])
 
+    he = subprocess.run([sys.executable, str(ROOT / "scripts/check_home_efficiency.py")] + (["--chrome"] if use_chrome else []),
+                        capture_output=True, text=True)
+    report["home_efficiency"] = he.stdout.strip() or he.stderr[-200:]
+    if he.returncode: fails.append("home efficiency: " + report["home_efficiency"])
+
 e = subprocess.run([sys.executable, str(ROOT / "scripts/check_embeds.py"), str(ROOT / "bvby-ash/index.html")],
                    capture_output=True, text=True)
 report["embeds"] = e.stdout.strip() or e.stderr[-200:]

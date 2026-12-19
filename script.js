@@ -256,25 +256,57 @@ const themeWarm = (function () {
 })();
 
 // ══════════════════════════════════════════════════════════════════════════════
-// HERO VISIBILITY — one shared IntersectionObserver on the hero plus the page
-// visibilitychange. Continuous hero motion (swarm, videos) subscribes and
-// pauses while the hero is off-screen or the tab is hidden.
+// HERO VISIBILITY — one shared IntersectionObserver on the hero's visual stage
+// (heart, wordmark, CTA group — excluding below-the-fold #silk & hiatus note) plus
+// visibilitychange. Continuous hero motion (swarm, videos, specks) pauses the moment
+// those elements scroll off-screen or the tab is hidden.
 // ══════════════════════════════════════════════════════════════════════════════
 const heroActivity = (function () {
   const subs = [];
   let inView = true;
-  const hero = document.querySelector('.hero');
+  const targets = [...document.querySelectorAll('.hero .heart-orb, .hero .hero-mark, .hero .hero-cta-group')];
+  const fallback = !targets.length && document.querySelector('.hero');
+  if (fallback) targets.push(fallback);
   const active = () => inView && !document.hidden;
   const notify = () => { subs.forEach(fn => { fn(active()); }); };
-  if (hero && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; notify(); })
-      .observe(hero);
+  if (targets.length && 'IntersectionObserver' in window) {
+    const visible = new Set();
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      });
+      const next = visible.size > 0;
+      if (next !== inView) { inView = next; notify(); }
+    }, { rootMargin: '40px 0px' });
+    targets.forEach(el => { io.observe(el); });
   }
   document.addEventListener('visibilitychange', notify);
   return {
     active,
     subscribe(fn) { subs.push(fn); },
   };
+})();
+
+// ══════════════════════════════════════════════════════════════════════════════
+// AMBIENT MOTION GATE — pause infinite CSS animations (.section-deco, .heart-mark,
+// .gallery-mascot, .mission-sparkles, .heart-orb::after, .tagline) whenever they
+// are >80 px outside the viewport or the tab is hidden. Resumes before entering view
+// so nothing looks frozen while cutting scrolled idle CPU/GPU draw dramatically.
+// ══════════════════════════════════════════════════════════════════════════════
+(function initAmbientMotionGate() {
+  const syncTab = () => { document.documentElement.classList.toggle('is-tab-hidden', document.hidden); };
+  syncTab();
+  document.addEventListener('visibilitychange', syncTab);
+  if (!('IntersectionObserver' in window)) return;
+  const nodes = document.querySelectorAll('.section-deco, .mission-sparkles, .gallery-mascot, .heart-mark, .heart-orb, .tagline');
+  if (!nodes.length) return;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      entry.target.classList.toggle('is-anim-paused', !entry.isIntersecting);
+    });
+  }, { rootMargin: '80px 0px' });
+  nodes.forEach(el => { io.observe(el); });
 })();
 
 const isMotionTheme = () => {
@@ -347,7 +379,7 @@ const isMotionTheme = () => {
 
   let wrap = null, back = null, front = null, bctx = null, fctx = null, rise = null, rctx = null;
   let cols = [], docks = [], motes = [], riseBox = { x: 0, y: 0, w: 0, h: 0 };
-  let rings = [], scale = 1, dpr = 1, raf = 0, last = 0, t = 0, colors = null, tones = [], riseTones = [];
+  let rings = [], scale = 1, dpr = 1, raf = 0, timer = 0, last = 0, t = 0, colors = null, tones = [], riseTones = [];
   let rnd = 7;                                   // seeded: the same swarm on every visit
   const rand = () => {
     rnd = (rnd * 16807) % 2147483647;
@@ -674,11 +706,29 @@ const isMotionTheme = () => {
     drawRise(sw);
   }
 
+  function stopLoop() {
+    if (timer) { clearTimeout(timer); timer = 0; }
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+  function scheduleNext() {
+    if (timer || raf || !wrap || !isMotionTheme() || !heroActivity.active() || mqReduce.matches) return;
+    const wait = Math.max(16, Math.round(1000 / FPS - (performance.now() - last)));
+    timer = setTimeout(() => {
+      timer = 0;
+      if (!raf && wrap && isMotionTheme() && heroActivity.active() && !mqReduce.matches) {
+        raf = requestAnimationFrame(frame);
+      }
+    }, wait);
+  }
   function frame(now) {
     raf = 0;
     if (!wrap || !isMotionTheme() || !heroActivity.active() || mqReduce.matches) return;
-    if (!document.documentElement.classList.contains('is-theme-wipe') && now - last >= 1000 / FPS) { t += Math.min(now - last, 100) / 1000; last = now; draw(); }
-    raf = requestAnimationFrame(frame);
+    if (!document.documentElement.classList.contains('is-theme-wipe')) {
+      t += Math.min(now - last, 100) / 1000;
+      last = now;
+      draw();
+    }
+    scheduleNext();
   }
 
   let layoutDirty = false;
@@ -687,7 +737,7 @@ const isMotionTheme = () => {
     if (want && !wrap) build();
     if (!wrap) return;
     if (!want) {
-      cancelAnimationFrame(raf); raf = 0;
+      stopLoop();
       wrap.style.display = 'none';
       return;
     }
@@ -695,7 +745,11 @@ const isMotionTheme = () => {
     if (layoutDirty) { layoutDirty = false; layout(); }
     colors = readColors();
     draw();                                                          // reduced motion: this still frame only
-    if (!raf && heroActivity.active() && !mqReduce.matches) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    if (heroActivity.active() && !mqReduce.matches) {
+      if (!raf && !timer) { last = performance.now(); scheduleNext(); }
+    } else {
+      stopLoop();
+    }
   }
 
   // Let Frame 1 commit hero text & posters before building and painting the 3D swarm canvases.

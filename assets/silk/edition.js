@@ -13,8 +13,15 @@
   const wrap = i => (i + picks.length) % picks.length;
   const hint = $('hint'), controls = panel.querySelector('.silk-controls');
   let chosen = 1, active = false, started = false, stage, running = !media.matches;
-  let playing = 0, last = 0, loading = 0, pausedByUser = false;
+  let playing = 0, timer = 0, last = 0, loading = 0, pausedByUser = false;
+  const IDLE_FPS = 24;
   const palette = new Map();
+
+  function stop() {
+    if (timer) { clearTimeout(timer); timer = 0; }
+    if (playing) { cancelAnimationFrame(playing); playing = 0; }
+    last = 0;
+  }
 
   function transport() {
     play.classList.toggle('rest', !running);
@@ -24,22 +31,33 @@
   }
   function frame(now) {
     playing = 0;
-    if (!active || document.hidden || !stage || view.hidden) { last = 0; return; }
-    const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
+    if (!active || document.hidden || !stage || view.hidden) { stop(); return; }
+    const dt = last ? Math.min(.06, (now - last) / 1000) : 0;
     last = now;
     stage.frame(dt, running);
-    if (running || stage.busy()) wake();
-    else last = 0;
+    if (stage.busy()) {
+      playing = requestAnimationFrame(frame);
+    } else if (running) {
+      const wait = Math.max(16, Math.round(1000 / IDLE_FPS - (performance.now() - last)));
+      timer = setTimeout(() => {
+        timer = 0;
+        if (active && !document.hidden && !playing && stage && !view.hidden) playing = requestAnimationFrame(frame);
+      }, wait);
+    } else {
+      last = 0;
+    }
   }
   function wake() {
-    if (active && !document.hidden && !playing && stage && !view.hidden) playing = requestAnimationFrame(frame);
+    if (!active || document.hidden || !stage || view.hidden) { stop(); return; }
+    if (timer) { clearTimeout(timer); timer = 0; }
+    if (!playing) playing = requestAnimationFrame(frame);
   }
   function fallback() {
+    stop();
     view.hidden = true;
     controls.hidden = true;
     still.hidden = false;
     hint.textContent = 'Digital silk';
-    last = 0;
   }
   async function change() {
     if (!stage) return;
@@ -113,14 +131,14 @@
   media.addEventListener?.('change', () => {
     if (!pausedByUser) { running = !media.matches; transport(); wake(); }
   });
-  document.addEventListener('visibilitychange', () => { last = 0; wake(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else wake(); });
   window.addEventListener('pageshow', wake);
   if (typeof ResizeObserver === 'function') new ResizeObserver(wake).observe(panel);
   else window.addEventListener('resize', wake);
   transport();
   async function enter(value) {
     active = value;
-    if (!value) { last = 0; return; }
+    if (!value) { stop(); return; }
     if (started) { wake(); return; }
     started = true;
     if (location.protocol === 'file:' || navigator.connection?.saveData) return;
@@ -137,7 +155,11 @@
     } catch (_) { fallback(); }
   }
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => enter(entry.isIntersecting), {threshold:.025}).observe(panel);
+    // Observe the scarf display box itself (threshold 0.35 = right as the cloth itself enters
+    // view) so 1440x900 y=0 visits don't eagerly fetch folds.bin + 02.webp (1.01 MB) for a
+    // 72 px heading peek, while taller monitors or a slight scroll wake it immediately.
+    const watch = panel.querySelector('.silk-display') || panel;
+    new IntersectionObserver(([entry]) => enter(entry.isIntersecting), {threshold:.35}).observe(watch);
   } else enter(true);
 
   const side = 41, count = 192, rows = side * side, length = rows * 3;

@@ -726,9 +726,9 @@ html:not(.theme-retro) #cursor-sparks { display: none; }
   color: var(--hot-pink);
   text-shadow: 0 0 10px var(--shadow-hot);
 }
-.mission-sparkles span { animation: sparkleSpin 4s ease-in-out infinite; }
-.mission-sparkles span:nth-child(2) { animation-delay: 0.3s; color: var(--lemon); }
-.mission-sparkles span:nth-child(3) { animation-delay: 0.6s; color: var(--candy-mint); }
+.mission-sparkles > span { animation: sparkleSpin 4s ease-in-out infinite; }
+.mission-sparkles > span:nth-child(2) { animation-delay: 0.3s; color: var(--lemon); }
+.mission-sparkles > span:nth-child(3) { animation-delay: 0.6s; color: var(--candy-mint); }
 
 /* ════════════════════════════ SUPPORT SECTION ═══════════════════════════════ */
 .support-section {
@@ -2982,6 +2982,21 @@ html:root .hero-cta-group a.hero-cta.hero-cta--primary { overflow: visible; z-in
   animation-iteration-count: infinite;
 }
 .destiny-specks.is-paused > span { animation-play-state: paused; }
+/* Pause off-screen & hidden-tab infinite CSS animations (driven by script.js initAmbientMotionGate):
+   zero visual change in view while eliminating idle 60 fps compositor/GPU churn off-screen. */
+.is-anim-paused,
+.is-anim-paused::before,
+.is-anim-paused::after,
+.is-anim-paused span,
+html.is-tab-hidden .section-deco,
+html.is-tab-hidden .mission-sparkles span,
+html.is-tab-hidden .gallery-mascot,
+html.is-tab-hidden .heart-mark,
+html.is-tab-hidden .heart-orb::after,
+html.is-tab-hidden .tagline,
+html.is-tab-hidden .destiny-specks > span {
+  animation-play-state: paused !important;
+}
 @keyframes destinySpeck {
   0%   { opacity: 0; translate: 0 0; }
   40%  { opacity: 0.9; }

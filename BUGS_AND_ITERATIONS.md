@@ -4,6 +4,27 @@
 Joona: "update https://lovespark.love/reads/ i am currently reading managing oneself". Backed up `~/Library/Application Support/LoveSpark/Reads` to `~/Backups/sparky-reads-20261219-232553`, marked *Managing Oneself* (Peter F. Drucker) as `reading` via the Sparky Reads CLI (`READS_DATA_DIR="$HOME/Library/Application Support/LoveSpark/Reads" READS_AGENT_ID=antigravity reads status "Managing Oneself" reading`, event `180`, started `2026-12-19`), and republished `reads/shelf.json` + inline `#shelf-data` in `reads/index.html` with `scripts/publish_reads_shelf.py` (22 reading, 12 up next, 24 finished; 54 local WebP covers, 578.1 KB).
 - **Checks:** `publish_reads_shelf.py --check` OK; `check_reads_covers.py` OK (54 local WebP covers, inline shelf synced); `check_sw_freshness.py --chrome` OK; `check_reads_book.py --chrome` (`518` book views across 7 themes × 5 widths, `0` problems); visually verified Seoul Y2K, Basalt, Cream, and 390 px mobile spreads.
 - **RSI:** Pyramid L4 -> process isolation: another active agent switched branches in the shared `lovespark-live` checkout mid-run (caught immediately by the first screenshot pass), so work moved to a dedicated `git worktree` (`lovespark-reads-update`) before publishing and verifying.
+## 2026-12-19: PERF: Homepage SOTA efficiency — lazy Fabric Lab silk (-46% cold bytes), off-screen animation pause & timer-paced canvases (-24% to -60% CPU)
+Joona asked whether `https://lovespark.love/` was resource-heavy or lightweight and directed applying the SOTA optimizations uncovered by the live profile.
+- **Root causes (measured on live `https://lovespark.love/`, Chrome Metal on Apple M1 Pro, 1440×900 2×):**
+  1. `assets/silk/edition.js` observed outer `#silk` with `threshold: 0.025`, so at `y=0` (`1440×900` under `zoom: 0.75`) a 72 px heading peek eagerly downloaded `folds.bin?v=2` (`526 KB`) + `02.webp` (`489 KB`) and ran a 60 fps WebGL cloth mesh (`+1.01 MB` wire, `+5.5%` CPU) before the scarf itself entered view.
+  2. `heroActivity` in `script.js` observed the 1,591 px `<header class="hero">` (which wraps `#silk` and `.hiatus-note`), keeping the hero WebM videos, Dyson swarm, and 40 destiny specks burning `~20%` CPU even while scrolled down into `#silk`.
+  3. 26+ off-screen infinite CSS animations (`.section-deco` `sparkleSpin`, `.mission-sparkles`, `.gallery-mascot` `gallerySparkyBob`, `.heart-mark` `heartBeatGentle`, `.heart-orb::after` `ankhPool`, `.tagline` `holoFoil`) ran continuously at 60 fps out of view and in hidden tabs; `.mission-sparkles span` also triple-nested `sparkleSpin` onto `glyph-swap` / `glyph-orig` children.
+  4. `assets/glyph-field.js` (12 fps) and `initDysonSwarm()` (24 fps) busy-looped `requestAnimationFrame` at 60–120 Hz just to skip frames; `glyph-field.js` also recomputed row-invariant Y lattice noise 215× per row; `edition.js` ran 60 fps WebGL for a 24 fps pose table when idle.
+- **Fixes (L1 at the source):**
+  - `assets/silk/edition.js`: observes `.silk-display` at `threshold: 0.35` (loads right as the scarf itself enters view; crisp `02-still.webp` holds the slot until then), paces idle playback to native 24 fps via `setTimeout` → `rAF`, and switches immediately to full 60/120 fps `rAF` while dragging/gusting (`stage.busy()`).
+  - `script.js` + `styles.css`: scoped `heroActivity` to `.hero .heart-orb, .hero .hero-mark, .hero .hero-cta-group`; added shared `initAmbientMotionGate()` (`IntersectionObserver` with `80px` margin + `visibilitychange` `html.is-tab-hidden`) toggling `.is-anim-paused`; fixed `.mission-sparkles > span` direct-child selector; replaced Dyson swarm's 60 Hz rAF busy-loop with 24 fps `setTimeout` → `rAF`.
+  - `assets/glyph-field.js`: replaced 60 Hz rAF busy-loop with 12 fps `setTimeout` → `rAF` (immediate `rAF` wake on active scroll for smooth parallax), hoisted row-invariant Y-lattice noise and precomputed `colX1`/`colX2` per resize, deleted unused `hash`/`vnoise`/`field` helpers.
+  - Rebuilt `styles.min.css`, `script.min.js`, `assets/glyph-field.min.js`, and inline `index.html` CSS via `scripts/build_min.py`; bumped asset tags and `sw.js` cache to `2026-12-19-sota1`.
+- **Interleaved A/B benchmark (5 alternating runs per side, 1440×900 2× Chrome Metal, 0 errors):**
+  - **Above-the-fold transfer (`y=0`, raw localhost):** `3,126.6 KB` → `1,690.9 KB` (**-45.9%**, `-1.01 MB` wire).
+  - **Hero idle CPU (`y=0`):** `42.9%` (`40.2–44.2%`) → `32.7%` (`31.4–35.4%`, **-24%**).
+  - **At `#silk` CPU (hero off-screen, scarf live):** `39.1%` (`36.9–42.6%`) → `15.7%` (`14.4–16.9%`, **-60%**).
+  - **At bottom CPU:** `19.4%` (`17.3–20.2%`) → `12.8%` (`11.4–14.2%`, Renderer `10.1%` → `4.0%`, **-60% Renderer**; drops to `5.2%` when no visible header sparkle is in view).
+- **Checks (L3 gate + full suite):**
+  - New L3 gate `scripts/check_home_efficiency.py` (wired into `scripts/verify_site.py`): failed on unmodified `main` (`3` problems: eager silk download + 26/25 off-screen running CSS anims), passes on HEAD.
+  - Visual screenshots inspected across Seoul Y2K hero, `#silk` live scarf, and Basalt `glyphField`.
+- **RSI:** Pyramid L1+L3 (source-level visibility gates & timer-paced rAF + automated efficiency regression gate; `class_tag: offscreen-animation-and-eager-media`, `rule_kind: domain-invariant`).
 
 ## 2026-12-19: PERF: /reads/ book covers load in ~242 ms cold / ~75 ms warm (down from ~3.8–6.5 s)
 Joona reported that `https://lovespark.love/reads/#want` took too long to load the book covers and wanted them instant.
