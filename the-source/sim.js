@@ -304,43 +304,53 @@ void main() {
   float sDist = length(sDiff);
   float sAng = atan(sDiff.y, sDiff.x);
   float breathe = 0.94 + 0.06 * sin(uTime * 1.25);
-  float coreSize = max(0.036, uSourceScale * breathe);
-  float sGlow = exp(-sDist * sDist / (coreSize * coreSize * 0.28));
-  float sHalo = exp(-sDist / (coreSize * 1.35)) * 0.42;
+  float coreSize = max(0.038, uSourceScale * breathe);
+  float sGlow = exp(-sDist * sDist / (coreSize * coreSize * 0.24));
+  float sHalo = exp(-sDist / (coreSize * 1.48)) * 0.44;
+  // Delicate 4-point celestial diffraction glint on The Source core
+  float crossFlare = (exp(-abs(sDiff.y) / 0.0045) + exp(-abs(sDiff.x) / 0.0045))
+                   * exp(-sDist / (coreSize * 3.1)) * 0.24;
 
-  // Delicate harmonic pulse wave with subtle organic angular shimmer
-  float ringTurb = fbm(vec2(cos(sAng) * 2.5 + uTime * 0.12, sin(sAng) * 2.5 - uTime * 0.08));
-  float pulseR = coreSize * 0.85 + uPulse * 0.56;
-  float sRing = exp(-pow((sDist - pulseR + (ringTurb - 0.5) * 0.024) / 0.009, 2.0)) * (uPulse * 0.65);
+  // Delicate breathing concentric halo rings + traveling harmonic pulse wave
+  float ringTurb = fbm(vec2(cos(sAng) * 2.8 + uTime * 0.14, sin(sAng) * 2.8 - uTime * 0.09));
+  float cRing1 = exp(-pow((sDist - coreSize * 1.18) / 0.0042, 2.0)) * 0.22;
+  float cRing2 = exp(-pow((sDist - coreSize * 1.82) / 0.0052, 2.0)) * 0.14;
+  float pulseR = coreSize * 0.85 + uPulse * 0.58;
+  float sRing = exp(-pow((sDist - pulseR + (ringTurb - 0.5) * 0.022) / 0.009, 2.0)) * (uPulse * 0.72);
 
-  vec3 sourceCol = mix(vec3(0.95, 0.58, 0.24), vec3(1.0, 0.96, 0.84), sGlow);
-  col += sourceCol * (sGlow * 0.72 + sHalo * 0.30) * uSourceVis;
-  col += mix(vec3(0.45, 0.82, 1.0), vec3(1.0, 0.86, 0.52), ringTurb) * sRing * uSourceVis;
+  vec3 sourceCol = mix(vec3(0.96, 0.60, 0.24), vec3(1.0, 0.97, 0.86), sGlow);
+  col += sourceCol * (sGlow * 0.78 + sHalo * 0.34 + crossFlare) * uSourceVis;
+  col += mix(vec3(0.42, 0.84, 1.0), vec3(1.0, 0.88, 0.54), 0.62) * (cRing1 + cRing2) * uSourceVis;
+  col += mix(vec3(0.42, 0.86, 1.0), vec3(1.0, 0.88, 0.52), ringTurb) * sRing * uSourceVis;
 
-  // Expanding filamentary Rayleigh-Taylor supernova shockwave
+  // Expanding filamentary Rayleigh-Taylor supernova shockwave (iridescent cyan, violet, magenta, copper-amber)
   if (uNovaActive > 0.001) {
     vec2 nDiff = (vUv - uNovaScreen) * aspect;
     float nDist = length(nDiff);
     float nAng = atan(nDiff.y, nDiff.x);
     float age = uNovaAge;
 
-    // Multi-frequency angular filament turbulence so shock reads as organic cosmic plasma
     vec2 radialUv = vec2(cos(nAng), sin(nAng));
-    float turbA = fbm(radialUv * 3.2 + vec2(age * 0.18, -age * 0.12));
-    float turbB = fbm(radialUv * 7.5 + nDist * 5.0 - vec2(age * 0.22));
-    float rays = pow(max(0.0, turbA * 0.65 + turbB * 0.35), 1.6);
+    float turbA = fbm(radialUv * 3.4 + vec2(age * 0.16, -age * 0.11));
+    float turbB = fbm(radialUv * 8.2 + nDist * 5.6 - vec2(age * 0.20));
+    float turbC = fbm(radialUv * 12.0 - vec2(age * 0.12, age * 0.14));
+    float rays = pow(max(0.0, turbA * 0.52 + turbB * 0.32 + turbC * 0.16), 1.45);
 
-    float flash = exp(-age * 3.2) * exp(-nDist * nDist / 0.065);
-    float shellR = 0.04 + age * 0.20 + (turbA - 0.5) * 0.055;
-    float shellBand = exp(-pow((nDist - shellR) / (0.018 + age * 0.024), 2.0));
-    float shell = shellBand * (0.35 + 1.15 * rays) * exp(-age * 0.45);
-    float trail = exp(-pow((nDist - shellR * 0.72) / (0.045 + age * 0.03), 2.0)) * rays * exp(-age * 0.52);
+    float flash = exp(-age * 2.8) * exp(-nDist * nDist / 0.055);
+    float shellR = 0.045 + age * 0.145 + (turbA - 0.5) * 0.048;
+    float shellBand = exp(-pow((nDist - shellR) / (0.015 + age * 0.019), 2.0));
+    float shell = shellBand * (0.42 + 1.25 * rays) * exp(-age * 0.34);
+    float midBand = exp(-pow((nDist - shellR * 0.74) / (0.036 + age * 0.025), 2.0)) * (0.28 + 0.95 * rays) * exp(-age * 0.42);
+    float coreEmber = exp(-nDist * nDist / max(0.003, shellR * shellR * 0.28)) * (0.4 + 0.6 * turbB) * exp(-age * 0.38);
 
-    vec3 ionEdge = mix(vec3(0.28, 0.82, 1.0), vec3(0.76, 0.42, 1.0), turbB);
-    vec3 plasmaMid = mix(vec3(1.0, 0.48, 0.22), vec3(1.0, 0.28, 0.58), turbA);
-    col += vec3(0.88, 0.96, 1.0) * flash * 1.15 * uNovaActive;
-    col += ionEdge * shell * 0.92 * uNovaActive;
-    col += plasmaMid * trail * 0.68 * uNovaActive;
+    vec3 ionEdge = mix(vec3(0.24, 0.88, 1.0), vec3(0.76, 0.38, 1.0), turbB);
+    vec3 plasmaMid = mix(vec3(1.0, 0.46, 0.18), vec3(1.0, 0.26, 0.64), turbA);
+    vec3 copperCore = mix(vec3(1.0, 0.66, 0.28), vec3(0.95, 0.98, 1.0), exp(-nDist * 22.0));
+
+    col += vec3(0.90, 0.97, 1.0) * flash * 0.95 * uNovaActive;
+    col += ionEdge * shell * 0.86 * uNovaActive;
+    col += plasmaMid * midBand * 0.66 * uNovaActive;
+    col += copperCore * coreEmber * 0.48 * uNovaActive;
   }
 
   // Global unifying Source / Big Bang flash
@@ -478,41 +488,41 @@ export class CosmosApp {
     this.lnProg = createProgram(gl, LINE_VS, LINE_FS);
 
     // State machine
-    this.era = "source"; // 'source' | 'bigbang' | 'galaxy' | 'web' | 'supernova'
+    this.era = "web"; // Opens directly on the living connected Cosmic Sanctuary
     this.activeTool = "orbit"; // 'orbit' | 'attract' | 'swirl' | 'repel' | 'ignite'
     this.activeGalaxyIdx = 0;
     this.time = 0;
     this.lastFrame = performance.now();
     this.autoOrbit = true;
     this.timeScale = 1.0;
-    this.glowScale = 1.15;
+    this.glowScale = 1.22;
     this.showFilaments = true;
 
     // Source & Cosmic Pulse state
-    this.expansion = 0.08; // 0 = singularity at The Source, 1 = full cosmic web
-    this.targetExpansion = 0.08;
-    this.sourcePulse = 0.0;
-    this.sourcePulseRadius = 0.0;
+    this.expansion = 1.0; // Start in full interconnected cosmic sanctuary
+    this.targetExpansion = 1.0;
+    this.sourcePulse = 0.85;
+    this.sourcePulseRadius = 18.0;
     this.flash = 0.0;
     this.warpStrength = 0.0;
 
-    // Supernova state
+    // Active slow-motion Supernova nursery (foreground distance, loops gently when idle)
     this.nova = {
-      active: false,
-      age: 0,
-      origin: [0, 0, 0],
-      triggeredIndices: [],
+      active: true,
+      age: 1.35,
+      origin: [-32, 16, 28],
+      autoLoop: true,
     };
 
     // Camera spherical orbit around smoothly lerped target
     this.camTarget = [0, 0, 0];
     this.camTargetGoal = [0, 0, 0];
-    this.camYaw = 0.35;
-    this.camPitch = 0.36;
-    this.camDist = 34;
-    this.camYawGoal = 0.35;
-    this.camPitchGoal = 0.36;
-    this.camDistGoal = 34;
+    this.camYaw = 0.28;
+    this.camPitch = 0.42;
+    this.camDist = 178;
+    this.camYawGoal = 0.28;
+    this.camPitchGoal = 0.42;
+    this.camDistGoal = 178;
 
     // Pointer interaction
     this.pointerDown = false;
@@ -529,10 +539,11 @@ export class CosmosApp {
     this._resize();
     this._bindEvents();
 
-    // Start on The Source, serenely breathing and inviting exploration
+    // Open in full interconnected Cosmic Sanctuary with active foreground supernova
+    this._syncUI();
     this._setWhisper(
-      "The Source · Origin of All Things",
-      "Everything emerges from one luminous center. Click Big Bang, press Space to pulse, or drag to shape matter."
+      "The Source · Living Cosmic Sanctuary",
+      "Five galaxies linked by golden, cyan, and violet mycelial filaments back to one origin. Everything is connected."
     );
 
     requestAnimationFrame((t) => this._loop(t));
@@ -660,12 +671,12 @@ export class CosmosApp {
         this.color[idx * 3 + 1] = lerp(armC[1], g.coreColor[1], coreW);
         this.color[idx * 3 + 2] = lerp(armC[2], g.coreColor[2], coreW);
 
-        // Mix crisp small stars with occasional soft glowing nebula puffs
-        const isNebula = rng() < 0.085;
+        // Mix crisp small stars with rich billowing volumetric nebula gas clouds
+        const isNebula = rng() < 0.145;
         this.size[idx] = isNebula
-          ? 2.6 + rng() * 3.4
-          : 0.55 + Math.pow(rng(), 2.2) * 2.1 + coreW * 0.9;
-        this.alpha[idx] = isNebula ? 0.14 + rng() * 0.14 : 0.58 + rng() * 0.40;
+          ? 5.2 + rng() * 6.8
+          : 0.58 + Math.pow(rng(), 2.1) * 2.15 + coreW * 0.95;
+        this.alpha[idx] = isNebula ? 0.065 + rng() * 0.085 : 0.62 + rng() * 0.36;
         this.galaxyId[idx] = gIdx;
       }
     });
@@ -786,39 +797,78 @@ export class CosmosApp {
 
   _buildCosmicWeb() {
     const gl = this.gl;
-    const segs = 36;
+    const rng = createRng(9917321);
+    const segs = 40;
     const verts = [];
     const prog = [];
     const cols = [];
 
-    // Primary curved filaments between galaxies (and back to Source at index 0)
-    WEB_LINKS.forEach(([ia, ib]) => {
+    // Gold, cyan, and violet mycelial neural palette
+    const MYC_COLS = [
+      [1.0, 0.84, 0.48], // warm gold
+      [0.34, 0.88, 1.0], // luminous cyan
+      [0.76, 0.48, 1.0], // electric violet
+    ];
+
+    // 1. Braided 3D mycelial filaments connecting every galaxy to The Source & neighbors
+    WEB_LINKS.forEach(([ia, ib], linkIdx) => {
       const a = GALAXIES[ia].center;
       const b = GALAXIES[ib].center;
-      const ca = GALAXIES[ia].coreColor;
-      const cb = GALAXIES[ib].coreColor;
-      for (let s = 0; s < segs; s++) {
-        const t0 = s / segs;
-        const t1 = (s + 1) / segs;
-        for (const t of [t0, t1]) {
-          const arc = Math.sin(t * Math.PI) * 14.0;
-          verts.push(
-            lerp(a[0], b[0], t),
-            lerp(a[1], b[1], t) + arc * 0.45,
-            lerp(a[2], b[2], t)
-          );
-          prog.push(t);
-          cols.push(lerp(ca[0], cb[0], t), lerp(ca[1], cb[1], t), lerp(ca[2], cb[2], t));
+      // 3 interwoven organic strands per link (gold, cyan, violet)
+      for (let strand = 0; strand < 3; strand++) {
+        const c = MYC_COLS[(linkIdx + strand) % MYC_COLS.length];
+        const phase = (strand / 3) * Math.PI * 2 + linkIdx * 0.7;
+        const amp = 4.2 + strand * 1.9;
+        for (let s = 0; s < segs; s++) {
+          const t0 = s / segs;
+          const t1 = (s + 1) / segs;
+          for (const t of [t0, t1]) {
+            const env = Math.sin(t * Math.PI);
+            const twist = t * Math.PI * 2.5 + phase;
+            const ox = Math.cos(twist) * amp * env;
+            const oy = env * 13.5 + Math.sin(twist) * amp * env;
+            const oz = Math.sin(twist * 0.7) * (amp * 0.55) * env;
+            verts.push(lerp(a[0], b[0], t) + ox, lerp(a[1], b[1], t) + oy, lerp(a[2], b[2], t) + oz);
+            prog.push(t);
+            cols.push(c[0], c[1], c[2]);
+          }
         }
       }
     });
 
-    // Subtle sacred orbital energy rings around The Source
+    // 2. Delicate outer mycelial tendrils fanning outward into the infinite cosmic sanctuary
+    for (let bIdx = 0; bIdx < 14; bIdx++) {
+      const g = GALAXIES[bIdx % GALAXIES.length];
+      const base = g.center;
+      const dirTheta = rng() * Math.PI * 2;
+      const dirPhi = Math.acos(2 * rng() - 1);
+      const len = 34 + rng() * 38;
+      const c = MYC_COLS[bIdx % MYC_COLS.length];
+      const dx = Math.sin(dirPhi) * Math.cos(dirTheta);
+      const dy = Math.sin(dirPhi) * Math.sin(dirTheta);
+      const dz = Math.cos(dirPhi);
+      for (let s = 0; s < 18; s++) {
+        for (const t of [s / 18, (s + 1) / 18]) {
+          const bend = Math.sin(t * Math.PI * 1.4) * 10.0;
+          verts.push(
+            base[0] + dx * len * t + Math.cos(bIdx + t * 4) * bend * 0.5,
+            base[1] + dy * len * t + Math.sin(bIdx + t * 3) * bend * 0.5,
+            base[2] + dz * len * t
+          );
+          prog.push(t);
+          cols.push(c[0], c[1], c[2]);
+        }
+      }
+    }
+
+    // 3. Delicate concentric sacred orbital rings radiating around The Source
     const ringSegs = 96;
     const rings = [
-      { r: 10.5, rx: 0.42, rz: 0.2, c: [1.0, 0.85, 0.55] },
-      { r: 15.0, rx: -0.35, rz: 0.55, c: [0.62, 0.86, 1.0] },
-      { r: 21.0, rx: 0.85, rz: -0.3, c: [0.95, 0.72, 0.92] },
+      { r: 10.0, rx: 0.42, rz: 0.2, c: [1.0, 0.85, 0.52] },
+      { r: 15.5, rx: -0.35, rz: 0.55, c: [0.38, 0.88, 1.0] },
+      { r: 22.0, rx: 0.85, rz: -0.3, c: [0.82, 0.56, 1.0] },
+      { r: 30.0, rx: 0.12, rz: -0.45, c: [1.0, 0.78, 0.44] },
+      { r: 42.0, rx: -0.22, rz: 0.28, c: [0.45, 0.86, 1.0] },
     ];
     rings.forEach((rg) => {
       for (let i = 0; i < ringSegs; i++) {
@@ -955,6 +1005,7 @@ export class CosmosApp {
     }
     this.era = "supernova";
     this.nova.active = true;
+    this.nova.autoLoop = false;
     this.nova.age = 0.0;
     this.nova.origin = origin;
     this.flash = 0.52;
@@ -1216,15 +1267,26 @@ export class CosmosApp {
 
     if (this.sourcePulse > 0.002) {
       this.sourcePulseRadius += dt * 78.0;
-      this.sourcePulse *= Math.exp(-dt * 0.58);
+      this.sourcePulse *= Math.exp(-dt * 0.46);
     } else {
-      this.sourcePulse = 0.0;
+      // Gentle rhythmic Source heartbeat pulse sweeping continuously through the web
+      this.sourcePulse = 0.72;
+      this.sourcePulseRadius = 0.0;
     }
 
     if (this.nova.active) {
-      this.nova.age += dt;
-      if (this.nova.age > 6.5) {
-        this.nova.active = false;
+      this.nova.age += dt * (this.nova.autoLoop ? 0.55 : 1.0);
+      if (this.nova.age > (this.nova.autoLoop ? 9.5 : 7.0)) {
+        if (this.nova.autoLoop) {
+          this.nova.age = 0.0;
+        } else {
+          this.nova.active = false;
+          // Return smoothly to slow foreground supernova sanctuary cycle
+          this.nova.autoLoop = true;
+          this.nova.origin = [-32, 16, 28];
+          this.nova.age = 0.0;
+          this.nova.active = true;
+        }
       }
     }
 
