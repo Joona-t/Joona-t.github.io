@@ -19,7 +19,7 @@
         {
           "title": "Sparky ✨",
           "badge": "Mac App · In development",
-          "desc": "A local knowledge brain for you and your AI agents. Sparky turns chats and notes into a typed knowledge graph stored in one SQLite database on your Mac, searched with full-text and on-device vector search together. A small MCP server lets coding agents on the same Mac read it. Focus timer, habits, study, notes and a medication logger built in. Chat runs through the Claude Code CLI you already have. No accounts."
+          "desc": "A local knowledge brain for you and your AI agents. Sparky turns chats and notes into a typed knowledge graph stored in one SQLite database on your Mac, searched with full-text and on-device vector search together. A small MCP server lets coding agents on the same Mac read it. Focus timer, habits, study, notes and a medication logger built in. Chat runs through the AI CLI you already have. No accounts."
         },
         {
           "title": "SparkyBrain 🜁",
