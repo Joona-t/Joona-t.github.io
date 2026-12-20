@@ -1,0 +1,1419 @@
+/**
+ * THE SOURCE — Interactive WebGL2 Cosmic Simulation Engine
+ *
+ * Represents the origin of all things, from which every galaxy, star, nebula,
+ * and supernova emerges and remains connected via the living cosmic web.
+ *
+ * Single Source of Truth Architecture:
+ *   - Era state machine: 'source' | 'bigbang' | 'web' | 'galaxy' | 'supernova'
+ *   - 5 distinct named procedural galaxies connected back to The Source (0,0,0)
+ *   - 16,500 GPU-rendered interactive matter/star particles with live 3D forces
+ *     (Attract gravity well, Swirl vortex, Repel wave, Ignite newborn star/supernova)
+ *   - 5,000 deep-field starlight backdrop + glowing curved cosmic web filaments
+ *   - Dedicated volumetric Source / Big Bang / Supernova shockwave shader pass
+ */
+
+import { CosmicAudio } from "./audio.js";
+
+// --- Deterministic seeded PRNG (Mulberry32) ---
+function createRng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// --- Galaxy Definitions (Single Source of Truth) ---
+export const GALAXIES = [
+  {
+    id: "aurelia",
+    name: "Aurelia",
+    type: "Grand Spiral",
+    center: [0, 0, 0],
+    radius: 34,
+    tilt: [0.32, 0.0, 0.14],
+    arms: 4,
+    twist: 3.1,
+    swatch: "#ffd98a",
+    coreColor: [1.0, 0.92, 0.72],
+    armColorA: [0.42, 0.74, 1.0],
+    armColorB: [1.0, 0.68, 0.42],
+    count: 3800,
+    desc: "Warm golden core cradling four sapphire star-forming spiral arms.",
+  },
+  {
+    id: "lumina",
+    name: "Lumina",
+    type: "Barred Spiral",
+    center: [92, 24, -68],
+    radius: 29,
+    tilt: [-0.46, 0.25, -0.22],
+    arms: 2,
+    twist: 2.8,
+    bar: 0.34,
+    swatch: "#e59eff",
+    coreColor: [1.0, 0.86, 0.96],
+    armColorA: [0.78, 0.45, 1.0],
+    armColorB: [0.38, 0.84, 1.0],
+    count: 2700,
+    desc: "Rose-violet central bar streaming luminous ribbons of ionized gas.",
+  },
+  {
+    id: "solara",
+    name: "Solara",
+    type: "Ring Galaxy",
+    center: [-88, -18, -56],
+    radius: 28,
+    tilt: [0.58, -0.18, 0.30],
+    ring: true,
+    swatch: "#7ff2e2",
+    coreColor: [1.0, 0.96, 0.84],
+    armColorA: [0.22, 0.96, 0.84],
+    armColorB: [0.38, 0.66, 1.0],
+    count: 2400,
+    desc: "An expanding emerald-teal shock ring born from cosmic resonance.",
+  },
+  {
+    id: "eternum",
+    name: "Eternum",
+    type: "Elliptical Elder",
+    center: [42, -52, 86],
+    radius: 27,
+    tilt: [0.15, 0.4, -0.12],
+    elliptical: true,
+    swatch: "#ffbe8c",
+    coreColor: [1.0, 0.92, 0.78],
+    armColorA: [1.0, 0.66, 0.38],
+    armColorB: [0.95, 0.48, 0.56],
+    count: 2200,
+    desc: "An ancient luminous halo of golden elder stars pulsing in stillness.",
+  },
+  {
+    id: "genesis",
+    name: "Genesis",
+    type: "Starburst Nursery",
+    center: [-56, 48, 72],
+    radius: 26,
+    tilt: [-0.28, -0.35, 0.42],
+    arms: 5,
+    twist: 2.3,
+    swatch: "#ff85b3",
+    coreColor: [0.94, 0.98, 1.0],
+    armColorA: [1.0, 0.42, 0.68],
+    armColorB: [0.36, 0.92, 1.0],
+    count: 2400,
+    desc: "A vivid stellar cradle igniting newborn blue giants and magenta nebulae.",
+  },
+];
+
+// Cosmic web edges connecting every galaxy to The Source and its neighbors
+const WEB_LINKS = [
+  [0, 1],
+  [0, 2],
+  [0, 3],
+  [0, 4],
+  [1, 2],
+  [1, 3],
+  [2, 4],
+  [3, 4],
+  [1, 4],
+];
+
+// --- Lightweight Vector/Matrix Math ---
+function mat4Perspective(fov, aspect, near, far) {
+  const f = 1.0 / Math.tan(fov * 0.5);
+  const nf = 1.0 / (near - far);
+  return new Float32Array([
+    f / aspect, 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, (far + near) * nf, -1,
+    0, 0, 2 * far * near * nf, 0,
+  ]);
+}
+
+function mat4LookAt(eye, target, up) {
+  let zx = eye[0] - target[0];
+  let zy = eye[1] - target[1];
+  let zz = eye[2] - target[2];
+  let len = Math.hypot(zx, zy, zz) || 1;
+  zx /= len; zy /= len; zz /= len;
+
+  let xx = up[1] * zz - up[2] * zy;
+  let xy = up[2] * zx - up[0] * zz;
+  let xz = up[0] * zy - up[1] * zx;
+  len = Math.hypot(xx, xy, xz) || 1;
+  xx /= len; xy /= len; xz /= len;
+
+  const yx = zy * xz - zz * xy;
+  const yy = zz * xx - zx * xz;
+  const yz = zx * xy - zy * xx;
+
+  return new Float32Array([
+    xx, yx, zx, 0,
+    xy, yy, zy, 0,
+    xz, yz, zz, 0,
+    -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+    -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+    -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+    1,
+  ]);
+}
+
+function mat4Mul(a, b) {
+  const out = new Float32Array(16);
+  for (let i = 0; i < 4; i++) {
+    const bi0 = b[i * 4];
+    const bi1 = b[i * 4 + 1];
+    const bi2 = b[i * 4 + 2];
+    const bi3 = b[i * 4 + 3];
+    out[i * 4] = a[0] * bi0 + a[4] * bi1 + a[8] * bi2 + a[12] * bi3;
+    out[i * 4 + 1] = a[1] * bi0 + a[5] * bi1 + a[9] * bi2 + a[13] * bi3;
+    out[i * 4 + 2] = a[2] * bi0 + a[6] * bi1 + a[10] * bi2 + a[14] * bi3;
+    out[i * 4 + 3] = a[3] * bi0 + a[7] * bi1 + a[11] * bi2 + a[15] * bi3;
+  }
+  return out;
+}
+
+function rotEuler(x, y, z, rx, ry, rz) {
+  const cx = Math.cos(rx), sx = Math.sin(rx);
+  const cy = Math.cos(ry), sy = Math.sin(ry);
+  const cz = Math.cos(rz), sz = Math.sin(rz);
+  let y1 = y * cx - z * sx;
+  let z1 = y * sx + z * cx;
+  let x2 = x * cy + z1 * sy;
+  let z2 = -x * sy + z1 * cy;
+  let x3 = x2 * cz - y1 * sz;
+  let y3 = x2 * sz + y1 * cz;
+  return [x3, y3, z2];
+}
+
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function smoothstep(edge0, edge1, x) {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+// --- WebGL Shader Helpers ---
+function compileShader(gl, type, source) {
+  const sh = gl.createShader(type);
+  gl.shaderSource(sh, source);
+  gl.compileShader(sh);
+  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+    const log = gl.getShaderInfoLog(sh);
+    gl.deleteShader(sh);
+    throw new Error(`Shader compile error: ${log}`);
+  }
+  return sh;
+}
+
+function createProgram(gl, vsSrc, fsSrc) {
+  const prog = gl.createProgram();
+  const vs = compileShader(gl, gl.VERTEX_SHADER, vsSrc);
+  const fs = compileShader(gl, gl.FRAGMENT_SHADER, fsSrc);
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(prog);
+    gl.deleteProgram(prog);
+    throw new Error(`Program link error: ${log}`);
+  }
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  return prog;
+}
+
+// --- Shaders ---
+
+// 1. Background luminous nebula / deep cosmic field
+const BG_VS = `#version 300 es
+in vec2 aPos;
+out vec2 vUv;
+void main() {
+  vUv = aPos * 0.5 + 0.5;
+  gl_Position = vec4(aPos, 0.0, 1.0);
+}`;
+
+const BG_FS = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 fragColor;
+
+uniform float uTime;
+uniform vec2 uRes;
+uniform float uPulse;
+uniform float uFlash;
+uniform vec2 uSourceScreen;
+uniform float uSourceVis;
+uniform float uSourceScale;
+uniform vec2 uNovaScreen;
+uniform float uNovaAge;
+uniform float uNovaActive;
+
+float hash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash(i);
+  float b = hash(i + vec2(1.0, 0.0));
+  float c = hash(i + vec2(0.0, 1.0));
+  float d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+  for (int i = 0; i < 4; i++) {
+    v += a * noise(p);
+    p = rot * p * 2.02 + vec2(1.7, 9.2);
+    a *= 0.5;
+  }
+  return v;
+}
+
+void main() {
+  vec2 aspect = vec2(uRes.x / max(1.0, uRes.y), 1.0);
+  vec2 uv = (vUv - 0.5) * aspect;
+
+  // Deep velvety indigo-obsidian cosmos with breathing nebula clouds
+  float t = uTime * 0.03;
+  float n1 = fbm(uv * 1.45 + vec2(t, -t * 0.6));
+  float n2 = fbm(uv * 2.6 - vec2(t * 0.7, t * 0.4) + n1 * 0.9);
+  float n3 = fbm(uv * 4.2 + vec2(0.0, t));
+
+  vec3 col = vec3(0.008, 0.011, 0.030);
+  col += vec3(0.048, 0.032, 0.115) * pow(n1, 1.9) * 0.78;
+  col += vec3(0.020, 0.078, 0.135) * pow(n2, 2.3) * 0.65;
+  col += vec3(0.095, 0.040, 0.090) * smoothstep(0.50, 0.95, n2 * n3 * 1.8) * 0.48;
+
+  // Soft radiant halo around The Source (0,0,0) projected to screen
+  vec2 sDiff = (vUv - uSourceScreen) * aspect;
+  float sDist = length(sDiff);
+  float sAng = atan(sDiff.y, sDiff.x);
+  float breathe = 0.94 + 0.06 * sin(uTime * 1.25);
+  float coreSize = max(0.036, uSourceScale * breathe);
+  float sGlow = exp(-sDist * sDist / (coreSize * coreSize * 0.28));
+  float sHalo = exp(-sDist / (coreSize * 1.35)) * 0.42;
+
+  // Delicate harmonic pulse wave with subtle organic angular shimmer
+  float ringTurb = fbm(vec2(cos(sAng) * 2.5 + uTime * 0.12, sin(sAng) * 2.5 - uTime * 0.08));
+  float pulseR = coreSize * 0.85 + uPulse * 0.56;
+  float sRing = exp(-pow((sDist - pulseR + (ringTurb - 0.5) * 0.024) / 0.009, 2.0)) * (uPulse * 0.65);
+
+  vec3 sourceCol = mix(vec3(0.95, 0.58, 0.24), vec3(1.0, 0.96, 0.84), sGlow);
+  col += sourceCol * (sGlow * 0.72 + sHalo * 0.30) * uSourceVis;
+  col += mix(vec3(0.45, 0.82, 1.0), vec3(1.0, 0.86, 0.52), ringTurb) * sRing * uSourceVis;
+
+  // Expanding filamentary Rayleigh-Taylor supernova shockwave
+  if (uNovaActive > 0.001) {
+    vec2 nDiff = (vUv - uNovaScreen) * aspect;
+    float nDist = length(nDiff);
+    float nAng = atan(nDiff.y, nDiff.x);
+    float age = uNovaAge;
+
+    // Multi-frequency angular filament turbulence so shock reads as organic cosmic plasma
+    vec2 radialUv = vec2(cos(nAng), sin(nAng));
+    float turbA = fbm(radialUv * 3.2 + vec2(age * 0.18, -age * 0.12));
+    float turbB = fbm(radialUv * 7.5 + nDist * 5.0 - vec2(age * 0.22));
+    float rays = pow(max(0.0, turbA * 0.65 + turbB * 0.35), 1.6);
+
+    float flash = exp(-age * 3.2) * exp(-nDist * nDist / 0.065);
+    float shellR = 0.04 + age * 0.20 + (turbA - 0.5) * 0.055;
+    float shellBand = exp(-pow((nDist - shellR) / (0.018 + age * 0.024), 2.0));
+    float shell = shellBand * (0.35 + 1.15 * rays) * exp(-age * 0.45);
+    float trail = exp(-pow((nDist - shellR * 0.72) / (0.045 + age * 0.03), 2.0)) * rays * exp(-age * 0.52);
+
+    vec3 ionEdge = mix(vec3(0.28, 0.82, 1.0), vec3(0.76, 0.42, 1.0), turbB);
+    vec3 plasmaMid = mix(vec3(1.0, 0.48, 0.22), vec3(1.0, 0.28, 0.58), turbA);
+    col += vec3(0.88, 0.96, 1.0) * flash * 1.15 * uNovaActive;
+    col += ionEdge * shell * 0.92 * uNovaActive;
+    col += plasmaMid * trail * 0.68 * uNovaActive;
+  }
+
+  // Global unifying Source / Big Bang flash
+  col += vec3(1.0, 0.93, 0.78) * uFlash;
+
+  // Gentle filmic tone curve
+  col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+  fragColor = vec4(col, 1.0);
+}`;
+
+// 2. Glowing Star & Matter Particle Shader
+const PARTICLE_VS = `#version 300 es
+precision highp float;
+
+in vec3 aPos;
+in vec3 aColor;
+in float aSize;
+in float aAlpha;
+
+uniform mat4 uViewProj;
+uniform float uPixelRatio;
+uniform float uGlowScale;
+uniform float uExpansion;
+uniform float uPulse;
+uniform float uPulseRadius;
+
+out vec3 vColor;
+out float vAlpha;
+
+void main() {
+  vec4 clip = uViewProj * vec4(aPos, 1.0);
+  gl_Position = clip;
+  float dist = max(1.0, clip.w);
+
+  // Source harmonic pulse gently brightens & enlarges particles as wave passes
+  float dOrigin = length(aPos);
+  float wave = exp(-pow((dOrigin - uPulseRadius) / 16.0, 2.0)) * uPulse;
+
+  // Keep stars razor-sharp & velvety even when tightly gathered at The Source
+  float expSize = mix(0.46, 1.0, smoothstep(0.05, 0.85, uExpansion));
+  float size = aSize * (225.0 / dist) * uPixelRatio * uGlowScale * expSize * (1.0 + wave * 0.65);
+  gl_PointSize = clamp(size, 1.1, 32.0);
+
+  vec3 warmPulse = mix(aColor, vec3(1.0, 0.92, 0.68), wave * 0.55);
+  vColor = warmPulse * (0.85 + wave * 0.75);
+  float densityAtten = mix(0.34, 0.76, smoothstep(0.06, 0.85, uExpansion));
+  // Further soften dense galactic core overlap
+  float coreSoft = mix(0.62, 1.0, smoothstep(0.0, 14.0, dOrigin));
+  vAlpha = aAlpha * densityAtten * coreSoft * clamp(1.0 - dist * 0.0010, 0.25, 1.0) * (1.0 + wave * 0.45);
+}`;
+
+const PARTICLE_FS = `#version 300 es
+precision highp float;
+
+in vec3 vColor;
+in float vAlpha;
+out vec4 fragColor;
+
+void main() {
+  vec2 uv = gl_PointCoord - 0.5;
+  float r = length(uv) * 2.0;
+  if (r > 1.0) discard;
+
+  // Crisp hot star core + velvety exponential halo
+  float core = exp(-r * r * 14.0);
+  float halo = pow(1.0 - r, 3.0) * 0.42;
+  float intensity = core + halo;
+
+  vec3 col = mix(vColor, vec3(1.0, 0.97, 0.90), core * 0.38);
+  fragColor = vec4(col * intensity, intensity * vAlpha);
+}`;
+
+// 3. Cosmic Web Filament Shader ("Everything is connected")
+const LINE_VS = `#version 300 es
+precision highp float;
+
+in vec3 aPos;
+in float aProgress;
+in vec3 aColor;
+
+uniform mat4 uViewProj;
+uniform float uTime;
+uniform float uPulse;
+uniform float uPulseRadius;
+uniform float uOpacity;
+
+out vec3 vColor;
+out float vAlpha;
+
+void main() {
+  gl_Position = uViewProj * vec4(aPos, 1.0);
+
+  // Traveling energy currents flowing bidirectionally along every cosmic filament
+  float flowA = 0.5 + 0.5 * sin(aProgress * 18.0 - uTime * 1.45);
+  float flowB = 0.5 + 0.5 * sin(aProgress * 11.0 + uTime * 0.92);
+  float shimmer = pow(flowA, 3.0) * 0.65 + pow(flowB, 2.0) * 0.35;
+
+  float dOrigin = length(aPos);
+  float wave = exp(-pow((dOrigin - uPulseRadius) / 22.0, 2.0)) * uPulse;
+
+  vColor = mix(aColor, vec3(1.0, 0.92, 0.66), shimmer * 0.45 + wave * 0.75);
+  vAlpha = uOpacity * (0.28 + shimmer * 0.58 + wave * 1.35);
+}`;
+
+const LINE_FS = `#version 300 es
+precision highp float;
+in vec3 vColor;
+in float vAlpha;
+out vec4 fragColor;
+void main() {
+  fragColor = vec4(vColor * vAlpha, vAlpha);
+}`;
+
+// --- Main Simulation Controller ---
+export class CosmosApp {
+  constructor(canvas, ui) {
+    this.canvas = canvas;
+    this.ui = ui;
+    this.audio = new CosmicAudio();
+
+    const gl = canvas.getContext("webgl2", {
+      antialias: true,
+      alpha: false,
+      powerPreference: "high-performance",
+    });
+    if (!gl) {
+      document.getElementById("fallback").style.display = "flex";
+      throw new Error("WebGL2 unavailable");
+    }
+    this.gl = gl;
+
+    // Compile shader programs
+    this.bgProg = createProgram(gl, BG_VS, BG_FS);
+    this.ptProg = createProgram(gl, PARTICLE_VS, PARTICLE_FS);
+    this.lnProg = createProgram(gl, LINE_VS, LINE_FS);
+
+    // State machine
+    this.era = "source"; // 'source' | 'bigbang' | 'galaxy' | 'web' | 'supernova'
+    this.activeTool = "orbit"; // 'orbit' | 'attract' | 'swirl' | 'repel' | 'ignite'
+    this.activeGalaxyIdx = 0;
+    this.time = 0;
+    this.lastFrame = performance.now();
+    this.autoOrbit = true;
+    this.timeScale = 1.0;
+    this.glowScale = 1.15;
+    this.showFilaments = true;
+
+    // Source & Cosmic Pulse state
+    this.expansion = 0.08; // 0 = singularity at The Source, 1 = full cosmic web
+    this.targetExpansion = 0.08;
+    this.sourcePulse = 0.0;
+    this.sourcePulseRadius = 0.0;
+    this.flash = 0.0;
+    this.warpStrength = 0.0;
+
+    // Supernova state
+    this.nova = {
+      active: false,
+      age: 0,
+      origin: [0, 0, 0],
+      triggeredIndices: [],
+    };
+
+    // Camera spherical orbit around smoothly lerped target
+    this.camTarget = [0, 0, 0];
+    this.camTargetGoal = [0, 0, 0];
+    this.camYaw = 0.35;
+    this.camPitch = 0.36;
+    this.camDist = 34;
+    this.camYawGoal = 0.35;
+    this.camPitchGoal = 0.36;
+    this.camDistGoal = 34;
+
+    // Pointer interaction
+    this.pointerDown = false;
+    this.pointerBtn = 0;
+    this.pointerLast = [0, 0];
+    this.pointerNDC = [0, 0];
+    this.worldCursor = [0, 0, 0];
+    this.lastViewProj = new Float32Array(16);
+
+    // Build scene buffers
+    this._buildFullscreenQuad();
+    this._buildParticles();
+    this._buildCosmicWeb();
+    this._resize();
+    this._bindEvents();
+
+    // Start on The Source, serenely breathing and inviting exploration
+    this._setWhisper(
+      "The Source · Origin of All Things",
+      "Everything emerges from one luminous center. Click Big Bang, press Space to pulse, or drag to shape matter."
+    );
+
+    requestAnimationFrame((t) => this._loop(t));
+  }
+
+  _buildFullscreenQuad() {
+    const gl = this.gl;
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW
+    );
+    const loc = gl.getAttribLocation(this.bgProg, "aPos");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    this.bgVao = vao;
+  }
+
+  _buildParticles() {
+    const rng = createRng(137035999);
+    const gl = this.gl;
+
+    // Allocate counts:
+    //   - 13,500 galaxy stars across 5 named galaxies
+    //   - 1,600 intergalactic filament & nebula wisps
+    //   - 1,400 Source core / supernova ejecta pool
+    //   - 4,500 deep-field background stars
+    const galaxyTotal = GALAXIES.reduce((s, g) => s + g.count, 0);
+    const filamentCount = 1600;
+    const sourceCount = 1400;
+    const bgStarCount = 4500;
+    const N = galaxyTotal + filamentCount + sourceCount + bgStarCount;
+
+    this.particleCount = N;
+    this.sourceStart = galaxyTotal + filamentCount;
+    this.sourceEnd = this.sourceStart + sourceCount;
+    this.bgStart = this.sourceEnd;
+
+    this.pos = new Float32Array(N * 3);
+    this.vel = new Float32Array(N * 3);
+    this.home = new Float32Array(N * 3);
+    this.color = new Float32Array(N * 3);
+    this.size = new Float32Array(N);
+    this.alpha = new Float32Array(N);
+    this.galaxyId = new Int16Array(N); // -1 filament, -2 source, -3 bg
+
+    let idx = 0;
+
+    // 1. Procedural galaxies
+    GALAXIES.forEach((g, gIdx) => {
+      const [cx, cy, cz] = g.center;
+      const [rx, ry, rz] = g.tilt;
+      for (let i = 0; i < g.count; i++, idx++) {
+        let lx = 0, ly = 0, lz = 0;
+        let tRad = 0;
+        let colMix = rng();
+
+        if (g.elliptical) {
+          const u = Math.pow(rng(), 0.72);
+          tRad = u;
+          const r = u * g.radius;
+          const theta = rng() * Math.PI * 2;
+          const phi = Math.acos(2 * rng() - 1);
+          lx = r * Math.sin(phi) * Math.cos(theta) * 1.15;
+          ly = r * Math.sin(phi) * Math.sin(theta) * 0.68;
+          lz = r * Math.cos(phi) * 0.92;
+        } else if (g.ring) {
+          if (i < g.count * 0.24) {
+            const r = Math.pow(rng(), 1.4) * g.radius * 0.28;
+            const ang = rng() * Math.PI * 2;
+            lx = Math.cos(ang) * r;
+            lz = Math.sin(ang) * r;
+            ly = (rng() - 0.5) * 2.2;
+            tRad = r / g.radius;
+          } else {
+            const r = g.radius * (0.72 + (rng() - 0.5) * 0.26);
+            const ang = rng() * Math.PI * 2;
+            lx = Math.cos(ang) * r;
+            lz = Math.sin(ang) * r;
+            ly = (rng() - 0.5) * (1.8 + rng() * 1.4);
+            tRad = 0.85;
+          }
+        } else {
+          // Grand spiral / barred spiral / starburst
+          const arm = i % g.arms;
+          const rNorm = Math.pow(rng(), 0.78);
+          tRad = rNorm;
+          const r = rNorm * g.radius;
+          const spread = (rng() - 0.5) * (0.48 + 0.58 * rNorm);
+          const baseAng =
+            (arm / g.arms) * Math.PI * 2 + rNorm * g.twist * Math.PI + spread;
+
+          if (g.bar && rNorm < g.bar) {
+            lx = (rng() - 0.5) * g.radius * 0.55;
+            lz = (rng() - 0.5) * g.radius * 0.14;
+            ly = (rng() - 0.5) * 1.8;
+          } else {
+            lx = Math.cos(baseAng) * r;
+            lz = Math.sin(baseAng) * r;
+            const thickness = (1.0 - rNorm * 0.65) * 3.1 + 0.6;
+            ly = (rng() - 0.5) * thickness * (rng() < 0.15 ? 2.2 : 1.0);
+          }
+        }
+
+        const [ox, oy, oz] = rotEuler(lx, ly, lz, rx, ry, rz);
+        const hx = cx + ox;
+        const hy = cy + oy;
+        const hz = cz + oz;
+
+        this.home[idx * 3] = hx;
+        this.home[idx * 3 + 1] = hy;
+        this.home[idx * 3 + 2] = hz;
+        // Start tightly gathered at The Source (0,0,0)
+        this.pos[idx * 3] = hx * this.expansion;
+        this.pos[idx * 3 + 1] = hy * this.expansion;
+        this.pos[idx * 3 + 2] = hz * this.expansion;
+
+        const armC = colMix < 0.62 ? g.armColorA : g.armColorB;
+        const coreW = Math.exp(-tRad * 3.2);
+        this.color[idx * 3] = lerp(armC[0], g.coreColor[0], coreW);
+        this.color[idx * 3 + 1] = lerp(armC[1], g.coreColor[1], coreW);
+        this.color[idx * 3 + 2] = lerp(armC[2], g.coreColor[2], coreW);
+
+        // Mix crisp small stars with occasional soft glowing nebula puffs
+        const isNebula = rng() < 0.085;
+        this.size[idx] = isNebula
+          ? 2.6 + rng() * 3.4
+          : 0.55 + Math.pow(rng(), 2.2) * 2.1 + coreW * 0.9;
+        this.alpha[idx] = isNebula ? 0.14 + rng() * 0.14 : 0.58 + rng() * 0.40;
+        this.galaxyId[idx] = gIdx;
+      }
+    });
+
+    // 2. Intergalactic cosmic-web dust & bridge stars
+    for (let i = 0; i < filamentCount; i++, idx++) {
+      const link = WEB_LINKS[i % WEB_LINKS.length];
+      const a = GALAXIES[link[0]].center;
+      const b = GALAXIES[link[1]].center;
+      const t = rng();
+      const arc = Math.sin(t * Math.PI) * 14.0;
+      const jitter = 2.6 + rng() * 6.5;
+      const hx = lerp(a[0], b[0], t) + (rng() - 0.5) * jitter;
+      const hy = lerp(a[1], b[1], t) + arc * 0.45 + (rng() - 0.5) * jitter;
+      const hz = lerp(a[2], b[2], t) + (rng() - 0.5) * jitter;
+
+      this.home[idx * 3] = hx;
+      this.home[idx * 3 + 1] = hy;
+      this.home[idx * 3 + 2] = hz;
+      this.pos[idx * 3] = hx * this.expansion;
+      this.pos[idx * 3 + 1] = hy * this.expansion;
+      this.pos[idx * 3 + 2] = hz * this.expansion;
+
+      this.color[idx * 3] = lerp(0.55, 1.0, rng());
+      this.color[idx * 3 + 1] = lerp(0.72, 0.92, rng());
+      this.color[idx * 3 + 2] = lerp(1.0, 0.72, rng());
+      this.size[idx] = 0.6 + rng() * 2.0;
+      this.alpha[idx] = 0.25 + rng() * 0.45;
+      this.galaxyId[idx] = -1;
+    }
+
+    // 3. Primordial Source / Sacred Luminous Torus-Seed (becomes radiant core of all)
+    for (let i = 0; i < sourceCount; i++, idx++) {
+      const golden = i * 2.399963229728653;
+      const u = i / sourceCount;
+      // Sacred harmonic shell + subtle torus flow around origin
+      const theta = golden;
+      const phi = Math.acos(1 - 2 * u);
+      const r = 1.8 + Math.pow(rng(), 0.7) * 8.5;
+      const hx = Math.sin(phi) * Math.cos(theta) * r;
+      const hy = Math.cos(phi) * r * (0.68 + 0.32 * Math.sin(theta * 2.0));
+      const hz = Math.sin(phi) * Math.sin(theta) * r;
+
+      this.home[idx * 3] = hx;
+      this.home[idx * 3 + 1] = hy;
+      this.home[idx * 3 + 2] = hz;
+      this.pos[idx * 3] = hx;
+      this.pos[idx * 3 + 1] = hy;
+      this.pos[idx * 3 + 2] = hz;
+
+      const warm = rng();
+      this.color[idx * 3] = 1.0;
+      this.color[idx * 3 + 1] = lerp(0.74, 0.97, warm);
+      this.color[idx * 3 + 2] = lerp(0.42, 0.88, warm);
+      this.size[idx] = 1.0 + rng() * 2.8;
+      this.alpha[idx] = 0.45 + rng() * 0.5;
+      this.galaxyId[idx] = -2;
+    }
+
+    // 4. Deep-field distant universe backdrop (always gently visible)
+    for (let i = 0; i < bgStarCount; i++, idx++) {
+      const theta = rng() * Math.PI * 2;
+      const phi = Math.acos(2 * rng() - 1);
+      const r = 240 + rng() * 260;
+      const x = r * Math.sin(phi) * Math.cos(theta);
+      const y = r * Math.sin(phi) * Math.sin(theta);
+      const z = r * Math.cos(phi);
+      this.home[idx * 3] = x;
+      this.home[idx * 3 + 1] = y;
+      this.home[idx * 3 + 2] = z;
+      this.pos[idx * 3] = x;
+      this.pos[idx * 3 + 1] = y;
+      this.pos[idx * 3 + 2] = z;
+
+      const temp = rng();
+      this.color[idx * 3] = lerp(0.66, 1.0, temp);
+      this.color[idx * 3 + 1] = lerp(0.78, 0.95, 1.0 - Math.abs(temp - 0.5));
+      this.color[idx * 3 + 2] = lerp(1.0, 0.72, temp);
+      this.size[idx] = 0.65 + Math.pow(rng(), 3.0) * 2.1;
+      this.alpha[idx] = 0.25 + rng() * 0.58;
+      this.galaxyId[idx] = -3;
+    }
+
+    // Upload to WebGL2 VAO
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+
+    this.posBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.pos, gl.DYNAMIC_DRAW);
+    const aPos = gl.getAttribLocation(this.ptProg, "aPos");
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+    this.colBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.colBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.color, gl.DYNAMIC_DRAW);
+    const aCol = gl.getAttribLocation(this.ptProg, "aColor");
+    gl.enableVertexAttribArray(aCol);
+    gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, 0, 0);
+
+    this.sizeBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.sizeBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.size, gl.DYNAMIC_DRAW);
+    const aSize = gl.getAttribLocation(this.ptProg, "aSize");
+    gl.enableVertexAttribArray(aSize);
+    gl.vertexAttribPointer(aSize, 1, gl.FLOAT, false, 0, 0);
+
+    const alphaBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, alphaBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.alpha, gl.STATIC_DRAW);
+    const aAlpha = gl.getAttribLocation(this.ptProg, "aAlpha");
+    gl.enableVertexAttribArray(aAlpha);
+    gl.vertexAttribPointer(aAlpha, 1, gl.FLOAT, false, 0, 0);
+
+    this.ptVao = vao;
+  }
+
+  _buildCosmicWeb() {
+    const gl = this.gl;
+    const segs = 36;
+    const verts = [];
+    const prog = [];
+    const cols = [];
+
+    // Primary curved filaments between galaxies (and back to Source at index 0)
+    WEB_LINKS.forEach(([ia, ib]) => {
+      const a = GALAXIES[ia].center;
+      const b = GALAXIES[ib].center;
+      const ca = GALAXIES[ia].coreColor;
+      const cb = GALAXIES[ib].coreColor;
+      for (let s = 0; s < segs; s++) {
+        const t0 = s / segs;
+        const t1 = (s + 1) / segs;
+        for (const t of [t0, t1]) {
+          const arc = Math.sin(t * Math.PI) * 14.0;
+          verts.push(
+            lerp(a[0], b[0], t),
+            lerp(a[1], b[1], t) + arc * 0.45,
+            lerp(a[2], b[2], t)
+          );
+          prog.push(t);
+          cols.push(lerp(ca[0], cb[0], t), lerp(ca[1], cb[1], t), lerp(ca[2], cb[2], t));
+        }
+      }
+    });
+
+    // Subtle sacred orbital energy rings around The Source
+    const ringSegs = 96;
+    const rings = [
+      { r: 10.5, rx: 0.42, rz: 0.2, c: [1.0, 0.85, 0.55] },
+      { r: 15.0, rx: -0.35, rz: 0.55, c: [0.62, 0.86, 1.0] },
+      { r: 21.0, rx: 0.85, rz: -0.3, c: [0.95, 0.72, 0.92] },
+    ];
+    rings.forEach((rg) => {
+      for (let i = 0; i < ringSegs; i++) {
+        for (const j of [i, i + 1]) {
+          const ang = (j / ringSegs) * Math.PI * 2;
+          const [x, y, z] = rotEuler(Math.cos(ang) * rg.r, 0, Math.sin(ang) * rg.r, rg.rx, 0, rg.rz);
+          verts.push(x, y, z);
+          prog.push(j / ringSegs);
+          cols.push(rg.c[0], rg.c[1], rg.c[2]);
+        }
+      }
+    });
+
+    this.webBaseVerts = new Float32Array(verts);
+    this.webVerts = new Float32Array(verts);
+    this.webVertCount = verts.length / 3;
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+
+    this.webPosBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.webPosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, this.webVerts, gl.DYNAMIC_DRAW);
+    const aPos = gl.getAttribLocation(this.lnProg, "aPos");
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
+
+    const pBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, pBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(prog), gl.STATIC_DRAW);
+    const aProg = gl.getAttribLocation(this.lnProg, "aProgress");
+    gl.enableVertexAttribArray(aProg);
+    gl.vertexAttribPointer(aProg, 1, gl.FLOAT, false, 0, 0);
+
+    const cBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, cBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cols), gl.STATIC_DRAW);
+    const aCol = gl.getAttribLocation(this.lnProg, "aColor");
+    gl.enableVertexAttribArray(aCol);
+    gl.vertexAttribPointer(aCol, 3, gl.FLOAT, false, 0, 0);
+
+    this.lnVao = vao;
+  }
+
+  // --- Public Era & Interaction Actions ---
+
+  goToSource() {
+    this.era = "source";
+    this.targetExpansion = 0.08;
+    this.camTargetGoal = [0, 0, 0];
+    this.camDistGoal = 32;
+    this.camPitchGoal = 0.34;
+    this.warpStrength = 0.85;
+    this.audio.playWarp();
+    this._setWhisper(
+      "The Source · Singularity of Unity",
+      "All galaxies, stars, and lives return to and arise from this single luminous center."
+    );
+    this._syncUI();
+  }
+
+  triggerBigBang() {
+    this.era = "bigbang";
+    // Brief collapse to Source followed by explosive creation bloom
+    this.expansion = 0.015;
+    this.targetExpansion = 1.0;
+    this.flash = 0.92;
+    this.sourcePulse = 1.0;
+    this.sourcePulseRadius = 0.0;
+    this.camTargetGoal = [0, 0, 0];
+    this.camDistGoal = 178;
+    this.camPitchGoal = 0.38;
+    this.warpStrength = 1.0;
+    this.audio.playSupernova();
+
+    // Give every galactic star a joyous outward primordial expansion impulse
+    for (let i = 0; i < this.bgStart; i++) {
+      const i3 = i * 3;
+      const hx = this.home[i3];
+      const hy = this.home[i3 + 1];
+      const hz = this.home[i3 + 2];
+      const d = Math.hypot(hx, hy, hz) || 1;
+      const kick = 0.4 + Math.random() * 0.9;
+      this.vel[i3] += (hx / d) * kick;
+      this.vel[i3 + 1] += (hy / d) * kick;
+      this.vel[i3 + 2] += (hz / d) * kick;
+    }
+
+    this._setWhisper(
+      "The Big Bang · Birth of Space, Time & Stars",
+      "From stillness blooms the cosmos — matter weaves itself into galaxies joined by filaments of light."
+    );
+    this._syncUI();
+  }
+
+  viewCosmicWeb() {
+    this.era = "web";
+    this.targetExpansion = 1.0;
+    this.camTargetGoal = [0, 0, 0];
+    this.camDistGoal = 278;
+    this.camPitchGoal = 0.52;
+    this.warpStrength = 0.85;
+    this.audio.playWarp();
+    this._setWhisper(
+      "The Cosmic Web · Everything Is Connected",
+      "Five distinct galaxies linked by flowing filaments back to The Source. Click any galaxy to travel."
+    );
+    this._syncUI();
+  }
+
+  warpToGalaxy(index) {
+    const g = GALAXIES[index];
+    if (!g) return;
+    this.era = "galaxy";
+    this.activeGalaxyIdx = index;
+    this.targetExpansion = 1.0;
+    this.camTargetGoal = [...g.center];
+    this.camDistGoal = g.radius * 2.18;
+    this.camPitchGoal = 0.78;
+    this.warpStrength = 0.95;
+    this.audio.playWarp();
+    this._setWhisper(`${g.name} · ${g.type}`, g.desc);
+    this._syncUI();
+  }
+
+  triggerSupernova(originOverride = null) {
+    const g = GALAXIES[this.activeGalaxyIdx];
+    const origin = originOverride || [...g.center];
+    this.targetExpansion = 1.0;
+    if (!originOverride) {
+      this.expansion = Math.max(this.expansion, 0.85);
+      this.camTargetGoal = [...origin];
+      this.camDistGoal = Math.min(this.camDistGoal, 62);
+    }
+    this.era = "supernova";
+    this.nova.active = true;
+    this.nova.age = 0.0;
+    this.nova.origin = origin;
+    this.flash = 0.52;
+    this.sourcePulse = 0.9;
+    this.sourcePulseRadius = Math.hypot(origin[0], origin[1], origin[2]);
+    this.audio.playSupernova();
+
+    // Blast nearby matter outward in a multi-color elemental shockwave & enrich star colors
+    let hitCount = 0;
+    const palette = [
+      [1.0, 0.92, 0.62], // gold
+      [0.38, 0.88, 1.0], // cyan
+      [1.0, 0.48, 0.72], // rose
+      [0.72, 0.55, 1.0], // violet
+    ];
+    for (let i = 0; i < this.bgStart; i++) {
+      const i3 = i * 3;
+      const dx = this.pos[i3] - origin[0];
+      const dy = this.pos[i3 + 1] - origin[1];
+      const dz = this.pos[i3 + 2] - origin[2];
+      const d = Math.hypot(dx, dy, dz) || 0.001;
+      if (d < 42.0) {
+        const fall = Math.pow(1.0 - d / 42.0, 1.45);
+        const speed = (1.6 + Math.random() * 2.1) * fall;
+        this.vel[i3] += (dx / d) * speed;
+        this.vel[i3 + 1] += (dy / d) * speed;
+        this.vel[i3 + 2] += (dz / d) * speed;
+
+        const c = palette[i % palette.length];
+        this.color[i3] = lerp(this.color[i3], c[0], fall * 0.75);
+        this.color[i3 + 1] = lerp(this.color[i3 + 1], c[1], fall * 0.75);
+        this.color[i3 + 2] = lerp(this.color[i3 + 2], c[2], fall * 0.75);
+        this.size[i] = Math.min(5.2, this.size[i] + fall * 1.15);
+        hitCount++;
+      }
+    }
+    this._uploadColorAndSize();
+    this._setWhisper(
+      `Supernova · Elemental Rebirth (${hitCount.toLocaleString()} stars enriched)`,
+      "A dying star scatters gold, carbon, and light — condensing into the next generation of worlds."
+    );
+    this._syncUI();
+  }
+
+  triggerSourcePulse() {
+    this.sourcePulse = 1.0;
+    this.sourcePulseRadius = 0.0;
+    this.flash = Math.max(this.flash, 0.16);
+    this.audio.playSourcePulse();
+    this._setWhisper(
+      "Harmonic Pulse · Everything Is One",
+      "A single wave travels from The Source through every filament linking all galaxies together."
+    );
+  }
+
+  setTool(tool) {
+    this.activeTool = tool;
+    this.canvas.classList.toggle("tool-active", tool !== "orbit");
+    this._syncUI();
+  }
+
+  _uploadColorAndSize() {
+    const gl = this.gl;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.colBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.color);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.sizeBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.size);
+  }
+
+  _setWhisper(title, body) {
+    clearTimeout(this._whisperTimer);
+    this.ui.whisperTitle.textContent = title;
+    this.ui.whisperBody.textContent = body;
+    this.ui.whisper.classList.remove("hidden");
+    this._whisperTimer = setTimeout(() => {
+      this.ui.whisper.classList.add("hidden");
+    }, 6200);
+  }
+
+  _syncUI() {
+    this.ui.eraLabel.textContent = {
+      source: "The Source · Origin",
+      bigbang: "Creation · Big Bang",
+      web: "Cosmic Web · All Connected",
+      galaxy: `${GALAXIES[this.activeGalaxyIdx].name} · ${GALAXIES[this.activeGalaxyIdx].type}`,
+      supernova: "Supernova · Rebirth of Matter",
+    }[this.era];
+
+    document.querySelectorAll("[data-tool]").forEach((el) => {
+      el.classList.toggle("active", el.dataset.tool === this.activeTool);
+    });
+    document.querySelectorAll("[data-galaxy]").forEach((el) => {
+      el.classList.toggle(
+        "active",
+        this.era === "galaxy" && Number(el.dataset.galaxy) === this.activeGalaxyIdx
+      );
+    });
+    document.querySelectorAll("[data-era]").forEach((el) => {
+      el.classList.toggle("active", el.dataset.era === this.era);
+    });
+  }
+
+  // --- Events ---
+  _resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(window.innerWidth * dpr);
+    const h = Math.floor(window.innerHeight * dpr);
+    this.canvas.width = w;
+    this.canvas.height = h;
+    this.dpr = dpr;
+    this.gl.viewport(0, 0, w, h);
+  }
+
+  _screenToWorldOnTargetPlane(clientX, clientY) {
+    const nx = (clientX / window.innerWidth) * 2 - 1;
+    const ny = -(clientY / window.innerHeight) * 2 + 1;
+    // Project camera forward ray to distance camDist from camera eye
+    const eye = this._getCameraEye();
+    const tgt = this.camTarget;
+    const fx = tgt[0] - eye[0];
+    const fy = tgt[1] - eye[1];
+    const fz = tgt[2] - eye[2];
+    const fLen = Math.hypot(fx, fy, fz) || 1;
+    const fwd = [fx / fLen, fy / fLen, fz / fLen];
+
+    // Right = normalize(cross(fwd, up))
+    const rx0 = fwd[1] * 0 - fwd[2] * 1;
+    const ry0 = fwd[2] * 0 - fwd[0] * 0;
+    const rz0 = fwd[0] * 1 - fwd[1] * 0;
+    const rLen = Math.hypot(rx0, ry0, rz0) || 1;
+    const right = [rx0 / rLen, ry0 / rLen, rz0 / rLen];
+
+    // True up = cross(right, fwd)
+    const up = [
+      right[1] * fwd[2] - right[2] * fwd[1],
+      right[2] * fwd[0] - right[0] * fwd[2],
+      right[0] * fwd[1] - right[1] * fwd[0],
+    ];
+
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    const tanHalf = Math.tan((52 * Math.PI) / 360);
+    const spanY = this.camDist * tanHalf;
+    const spanX = spanY * aspect;
+
+    return [
+      tgt[0] + right[0] * nx * spanX + up[0] * ny * spanY,
+      tgt[1] + right[1] * nx * spanX + up[1] * ny * spanY,
+      tgt[2] + right[2] * nx * spanX + up[2] * ny * spanY,
+    ];
+  }
+
+  _getCameraEye() {
+    const cp = Math.cos(this.camPitch);
+    return [
+      this.camTarget[0] + Math.sin(this.camYaw) * cp * this.camDist,
+      this.camTarget[1] + Math.sin(this.camPitch) * this.camDist,
+      this.camTarget[2] + Math.cos(this.camYaw) * cp * this.camDist,
+    ];
+  }
+
+  _projectPointToScreen(p, vp) {
+    const cx = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12];
+    const cy = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
+    const cw = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+    if (cw <= 0.1) return [-2, -2, -1];
+    return [(cx / cw) * 0.5 + 0.5, (cy / cw) * 0.5 + 0.5, cw];
+  }
+
+  _bindEvents() {
+    window.addEventListener("resize", () => this._resize());
+
+    this.canvas.addEventListener("pointerdown", (e) => {
+      this.pointerDown = true;
+      this.pointerBtn = e.button;
+      this.pointerLast = [e.clientX, e.clientY];
+      this.worldCursor = this._screenToWorldOnTargetPlane(e.clientX, e.clientY);
+      this.canvas.setPointerCapture(e.pointerId);
+
+      if (this.activeTool === "ignite" && e.button === 0) {
+        this.triggerSupernova([...this.worldCursor]);
+      }
+    });
+
+    this.canvas.addEventListener("pointermove", (e) => {
+      const dx = e.clientX - this.pointerLast[0];
+      const dy = e.clientY - this.pointerLast[1];
+      this.pointerLast = [e.clientX, e.clientY];
+      this.worldCursor = this._screenToWorldOnTargetPlane(e.clientX, e.clientY);
+
+      if (!this.pointerDown) return;
+      if (this.activeTool === "orbit" || this.pointerBtn === 2 || e.shiftKey) {
+        this.camYawGoal -= dx * 0.0055;
+        this.camPitchGoal = Math.max(
+          -1.25,
+          Math.min(1.25, this.camPitchGoal + dy * 0.005)
+        );
+      }
+    });
+
+    const endPtr = () => {
+      this.pointerDown = false;
+    };
+    this.canvas.addEventListener("pointerup", endPtr);
+    this.canvas.addEventListener("pointercancel", endPtr);
+    this.canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    this.canvas.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        const factor = Math.exp(e.deltaY * 0.0011);
+        this.camDistGoal = Math.max(12, Math.min(340, this.camDistGoal * factor));
+      },
+      { passive: false }
+    );
+
+    // Keyboard shortcuts
+    window.addEventListener("keydown", (e) => {
+      if (e.target.tagName === "INPUT") return;
+      const k = e.key.toLowerCase();
+      if (k === " ") {
+        e.preventDefault();
+        this.triggerSourcePulse();
+      } else if (k === "s") {
+        this.triggerSupernova();
+      } else if (k === "b") {
+        this.triggerBigBang();
+      } else if (k === "w") {
+        this.viewCosmicWeb();
+      } else if (k === "o") {
+        this.goToSource();
+      } else if (k === "g") {
+        this.warpToGalaxy((this.activeGalaxyIdx + 1) % GALAXIES.length);
+      } else if (k === "1") {
+        this.setTool("orbit");
+      } else if (k === "2") {
+        this.setTool("attract");
+      } else if (k === "3") {
+        this.setTool("swirl");
+      } else if (k === "4") {
+        this.setTool("repel");
+      } else if (k === "5") {
+        this.setTool("ignite");
+      } else if (k === "m") {
+        this.ui.toggleAudio();
+      }
+    });
+  }
+
+  // --- Per-Frame Physics & Rendering ---
+  _step(dt) {
+    const sdt = dt * this.timeScale;
+    this.time += sdt;
+
+    // Smooth camera & expansion transitions
+    this.expansion = lerp(this.expansion, this.targetExpansion, Math.min(1, dt * 1.45));
+    this.flash *= Math.exp(-dt * 2.1);
+    this.warpStrength *= Math.exp(-dt * 1.6);
+
+    if (this.sourcePulse > 0.002) {
+      this.sourcePulseRadius += dt * 78.0;
+      this.sourcePulse *= Math.exp(-dt * 0.58);
+    } else {
+      this.sourcePulse = 0.0;
+    }
+
+    if (this.nova.active) {
+      this.nova.age += dt;
+      if (this.nova.age > 6.5) {
+        this.nova.active = false;
+      }
+    }
+
+    if (this.autoOrbit && !(this.pointerDown && this.activeTool === "orbit")) {
+      this.camYawGoal += dt * 0.065;
+    }
+
+    const camEase = Math.min(1, dt * 3.8);
+    this.camYaw = lerp(this.camYaw, this.camYawGoal, camEase);
+    this.camPitch = lerp(this.camPitch, this.camPitchGoal, camEase);
+    this.camDist = lerp(this.camDist, this.camDistGoal, camEase);
+    this.camTarget[0] = lerp(this.camTarget[0], this.camTargetGoal[0], camEase);
+    this.camTarget[1] = lerp(this.camTarget[1], this.camTargetGoal[1], camEase);
+    this.camTarget[2] = lerp(this.camTarget[2], this.camTargetGoal[2], camEase);
+
+    // Update interactive matter physics
+    const manipulating =
+      this.pointerDown &&
+      this.activeTool !== "orbit" &&
+      this.activeTool !== "ignite";
+    const wx = this.worldCursor[0];
+    const wy = this.worldCursor[1];
+    const wz = this.worldCursor[2];
+    const exp = this.expansion;
+    const damp = Math.exp(-dt * 1.85);
+    const springK = dt * (manipulating ? 0.55 : 1.05);
+    const t = this.time;
+
+    // Gentle living galactic rotation & harmonic drift
+    const rotRate = this.time * 0.045;
+    for (let i = 0; i < this.bgStart; i++) {
+      const i3 = i * 3;
+      const gid = this.galaxyId[i];
+
+      let tx = this.home[i3] * exp;
+      let ty = this.home[i3 + 1] * exp;
+      let tz = this.home[i3 + 2] * exp;
+
+      // Differential orbital swirl around each galaxy's own center (or The Source)
+      if (gid >= 0) {
+        const g = GALAXIES[gid];
+        const gc = g.center;
+        const dx = this.home[i3] - gc[0];
+        const dz = this.home[i3 + 2] - gc[2];
+        const r = Math.hypot(dx, dz) + 1.0;
+        const spin = rotRate * (16.0 / (r + 12.0)) * (gid % 2 === 0 ? 1 : -1);
+        const cs = Math.cos(spin);
+        const sn = Math.sin(spin);
+        tx = (gc[0] + dx * cs - dz * sn) * exp;
+        ty = this.home[i3 + 1] * exp;
+        tz = (gc[2] + dx * sn + dz * cs) * exp;
+      } else if (gid === -2) {
+        // Sacred Source particles always breathe around origin (0,0,0)
+        const sAng = t * 0.28;
+        const cs = Math.cos(sAng);
+        const sn = Math.sin(sAng);
+        const breathe = 0.85 + 0.18 * Math.sin(t * 1.35 + i * 0.03);
+        tx = (this.home[i3] * cs - this.home[i3 + 2] * sn) * breathe;
+        ty = this.home[i3 + 1] * breathe;
+        tz = (this.home[i3] * sn + this.home[i3 + 2] * cs) * breathe;
+      }
+
+      // Direct matter manipulation forces (Attract / Swirl / Repel)
+      if (manipulating) {
+        const mdx = wx - this.pos[i3];
+        const mdy = wy - this.pos[i3 + 1];
+        const mdz = wz - this.pos[i3 + 2];
+        const d2 = mdx * mdx + mdy * mdy + mdz * mdz;
+        if (d2 < 3025.0) {
+          const d = Math.sqrt(d2) + 1.8;
+          const fall = Math.max(0, 1.0 - d / 55.0);
+          const f = fall * fall * 38.0 * dt;
+          if (this.activeTool === "attract") {
+            this.vel[i3] += (mdx / d) * f;
+            this.vel[i3 + 1] += (mdy / d) * f;
+            this.vel[i3 + 2] += (mdz / d) * f;
+          } else if (this.activeTool === "repel") {
+            this.vel[i3] -= (mdx / d) * f * 1.35;
+            this.vel[i3 + 1] -= (mdy / d) * f * 1.35;
+            this.vel[i3 + 2] -= (mdz / d) * f * 1.35;
+          } else if (this.activeTool === "swirl") {
+            // Tangential vortex around Y + slight inward pull to sculpt spirals
+            this.vel[i3] += (-mdz / d) * f * 1.5 + (mdx / d) * f * 0.25;
+            this.vel[i3 + 1] += (mdy / d) * f * 0.22;
+            this.vel[i3 + 2] += (mdx / d) * f * 1.5 + (mdz / d) * f * 0.25;
+          }
+        }
+      }
+
+      // Soft harmonic return to living cosmic structure + velocity damping
+      this.vel[i3] = (this.vel[i3] + (tx - this.pos[i3]) * springK) * damp;
+      this.vel[i3 + 1] = (this.vel[i3 + 1] + (ty - this.pos[i3 + 1]) * springK) * damp;
+      this.vel[i3 + 2] = (this.vel[i3 + 2] + (tz - this.pos[i3 + 2]) * springK) * damp;
+
+      this.pos[i3] += this.vel[i3] * (dt * 24.0);
+      this.pos[i3 + 1] += this.vel[i3 + 1] * (dt * 24.0);
+      this.pos[i3 + 2] += this.vel[i3 + 2] * (dt * 24.0);
+    }
+
+    // Scale cosmic web filaments smoothly with expansion
+    for (let i = 0; i < this.webBaseVerts.length; i++) {
+      this.webVerts[i] = this.webBaseVerts[i] * lerp(0.18, 1.0, exp);
+    }
+
+    // Update soundscape modulation
+    const energy = Math.min(
+      1,
+      this.sourcePulse * 0.8 + (this.nova.active ? Math.exp(-this.nova.age * 0.5) : 0) + (manipulating ? 0.35 : 0)
+    );
+    this.audio.update(energy, this.warpStrength, this.era);
+  }
+
+  _render() {
+    const gl = this.gl;
+    const w = this.canvas.width;
+    const h = this.canvas.height;
+    const aspect = w / Math.max(1, h);
+
+    const eye = this._getCameraEye();
+    const view = mat4LookAt(eye, this.camTarget, [0, 1, 0]);
+    const proj = mat4Perspective((52 * Math.PI) / 180, aspect, 0.5, 1100);
+    const vp = mat4Mul(proj, view);
+    this.lastViewProj = vp;
+
+    const srcScr = this._projectPointToScreen([0, 0, 0], vp);
+    const srcScale = Math.min(0.42, 7.2 / Math.max(8, srcScr[2]));
+    const srcVis = srcScr[2] > 0 ? smoothstep(-0.3, 0.1, 1.0 - Math.hypot(srcScr[0] - 0.5, srcScr[1] - 0.5) * 0.55) : 0.0;
+
+    const novaScr = this.nova.active
+      ? this._projectPointToScreen(this.nova.origin, vp)
+      : [0.5, 0.5, -1];
+
+    // 1. Background nebula + Source volumetric glow + Supernova shockwave
+    gl.disable(gl.BLEND);
+    gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(this.bgProg);
+    gl.bindVertexArray(this.bgVao);
+    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uTime"), this.time);
+    gl.uniform2f(gl.getUniformLocation(this.bgProg, "uRes"), w, h);
+    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uPulse"), this.sourcePulse);
+    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uFlash"), this.flash);
+    gl.uniform2f(gl.getUniformLocation(this.bgProg, "uSourceScreen"), srcScr[0], srcScr[1]);
+    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uSourceVis"), srcVis);
+    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uSourceScale"), srcScale);
+    gl.uniform2f(gl.getUniformLocation(this.bgProg, "uNovaScreen"), novaScr[0], novaScr[1]);
+    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uNovaAge"), this.nova.age);
+    gl.uniform1f(
+      gl.getUniformLocation(this.bgProg, "uNovaActive"),
+      this.nova.active && novaScr[2] > 0 ? 1.0 : 0.0
+    );
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    // Enable additive luminous blending for filaments & starlight
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+
+    // 2. Cosmic Web Filaments ("Everything is connected")
+    if (this.showFilaments) {
+      gl.useProgram(this.lnProg);
+      gl.bindVertexArray(this.lnVao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, this.webPosBuf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.webVerts);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.lnProg, "uViewProj"), false, vp);
+      gl.uniform1f(gl.getUniformLocation(this.lnProg, "uTime"), this.time);
+      gl.uniform1f(gl.getUniformLocation(this.lnProg, "uPulse"), this.sourcePulse);
+      gl.uniform1f(gl.getUniformLocation(this.lnProg, "uPulseRadius"), this.sourcePulseRadius);
+      gl.uniform1f(gl.getUniformLocation(this.lnProg, "uOpacity"), lerp(0.58, 0.46, this.expansion));
+      gl.drawArrays(gl.LINES, 0, this.webVertCount);
+    }
+
+    // 3. Stars, Galaxies, Primordial Source Seed & Deep Field
+    gl.useProgram(this.ptProg);
+    gl.bindVertexArray(this.ptVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.posBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.pos);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.ptProg, "uViewProj"), false, vp);
+    gl.uniform1f(gl.getUniformLocation(this.ptProg, "uPixelRatio"), this.dpr);
+    gl.uniform1f(gl.getUniformLocation(this.ptProg, "uGlowScale"), this.glowScale);
+    gl.uniform1f(gl.getUniformLocation(this.ptProg, "uExpansion"), this.expansion);
+    gl.uniform1f(gl.getUniformLocation(this.ptProg, "uPulse"), this.sourcePulse);
+    gl.uniform1f(gl.getUniformLocation(this.ptProg, "uPulseRadius"), this.sourcePulseRadius);
+    gl.drawArrays(gl.POINTS, 0, this.particleCount);
+  }
+
+  _loop(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrame) / 1000));
+    this.lastFrame = now;
+    this._step(dt);
+    this._render();
+    requestAnimationFrame((t) => this._loop(t));
+  }
+}

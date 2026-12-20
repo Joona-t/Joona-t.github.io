@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>THE SOURCE — Interactive Cosmic Simulation</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <canvas id="cosmos" aria-label="Interactive cosmic simulation canvas"></canvas>
+    <div class="vignette"></div>
+
+    <header class="hud-top">
+      <div class="brand">
+        <div class="brand-row">
+          <span class="source-dot" aria-hidden="true"></span>
+          <h1>The Source</h1>
+        </div>
+        <div class="brand-sub" id="era-label">The Source · Origin</div>
+        <div class="brand-vibe">1-prompt build · made with Gemini Helium Medium for vibes</div>
+      </div>
+
+      <div class="top-actions">
+        <a
+          class="icon-btn repo-btn"
+          id="btn-repo"
+          href="https://github.com/Joona-t/the-source"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="View source code on GitHub (Joona-t/the-source)"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <button class="icon-btn" id="btn-audio" title="Toggle harmonic soundscape (M)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <span>Sound</span>
+        </button>
+        <button class="icon-btn" id="btn-settings" title="Simulation settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+            <circle cx="9" cy="6" r="2" fill="currentColor" />
+            <circle cx="15" cy="12" r="2" fill="currentColor" />
+            <circle cx="11" cy="18" r="2" fill="currentColor" />
+          </svg>
+          <span>Tune</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="whisper" id="whisper" aria-live="polite">
+      <div class="whisper-title" id="whisper-title">The Source · Origin of All Things</div>
+      <div class="whisper-body" id="whisper-body">
+        Everything emerges from one luminous center. Click Big Bang, press Space to pulse, or drag to shape matter.
+      </div>
+    </div>
+
+    <aside class="drawer closed" id="drawer" aria-label="Simulation controls">
+      <div class="control-group">
+        <div class="control-label">
+          <span>Cosmic Expansion</span>
+          <span id="val-expansion">8%</span>
+        </div>
+        <input id="rng-expansion" type="range" min="0.02" max="1" step="0.01" value="0.08" />
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>Time Flow</span>
+          <span id="val-time">1.0×</span>
+        </div>
+        <input id="rng-time" type="range" min="0.1" max="2.5" step="0.1" value="1.0" />
+      </div>
+      <div class="control-group">
+        <div class="control-label">
+          <span>Starlight Glow</span>
+          <span id="val-glow">1.15</span>
+        </div>
+        <input id="rng-glow" type="range" min="0.6" max="2.0" step="0.05" value="1.15" />
+      </div>
+      <div class="control-group">
+        <button class="pill small active" id="btn-filaments" style="width: 100%">
+          Cosmic Web Filaments: On
+        </button>
+      </div>
+      <div class="control-group">
+        <button class="pill small active" id="btn-orbit" style="width: 100%">
+          Gentle Drift Orbit: On
+        </button>
+      </div>
+      <div class="shortcuts">
+        <div><kbd>Space</kbd>Source Pulse</div>
+        <div><kbd>B</kbd>Big Bang</div>
+        <div><kbd>S</kbd>Supernova</div>
+        <div><kbd>W</kbd>Cosmic Web</div>
+        <div><kbd>O</kbd>The Source</div>
+        <div><kbd>G</kbd>Next Galaxy</div>
+        <div><kbd>1–5</kbd>Matter Tools</div>
+        <div><kbd>M</kbd>Sound</div>
+      </div>
+    </aside>
+
+    <div class="hint" id="hint">
+      Drag to orbit · Scroll to zoom · Switch tools below to shape matter
+    </div>
+
+    <nav class="dock-wrap" aria-label="Cosmic navigation and matter tools">
+      <!-- Primary Era / Event Row -->
+      <div class="dock-row">
+        <button class="pill active" data-era="source" id="btn-source">Source</button>
+        <button class="pill accent" data-era="bigbang" id="btn-bigbang">Big Bang</button>
+        <button class="pill" data-era="web" id="btn-web">Cosmic Web</button>
+        <button class="pill accent" data-era="supernova" id="btn-nova">Supernova</button>
+        <button class="pill" id="btn-pulse">Pulse</button>
+        <span class="dock-sep"></span>
+        <button class="pill cyan active" data-tool="orbit">Orbit</button>
+        <button class="pill cyan" data-tool="attract">Attract</button>
+        <button class="pill cyan" data-tool="swirl">Swirl</button>
+        <button class="pill cyan" data-tool="repel">Repel</button>
+        <button class="pill cyan" data-tool="ignite">Ignite</button>
+      </div>
+
+      <!-- Galaxy Warp Row -->
+      <div class="dock-row sub" id="galaxy-bar" aria-label="Travel between galaxies"></div>
+    </nav>
+
+    <div class="fallback" id="fallback">
+      <div>
+        <h2>WebGL2 is required</h2>
+        <p>Please open this experience in a modern browser with hardware graphics enabled.</p>
+      </div>
+    </div>
+
+    <script type="module">
+      import { CosmosApp, GALAXIES } from "./sim.js";
+
+      const ui = {
+        eraLabel: document.getElementById("era-label"),
+        whisper: document.getElementById("whisper"),
+        whisperTitle: document.getElementById("whisper-title"),
+        whisperBody: document.getElementById("whisper-body"),
+        toggleAudio: () => {
+          const on = app.audio.toggle();
+          btnAudio.classList.toggle("active", on);
+          btnAudio.querySelector("span").textContent = on ? "Sound On" : "Sound";
+        },
+      };
+
+      const canvas = document.getElementById("cosmos");
+      const app = new CosmosApp(canvas, ui);
+      window.__COSMOS_APP__ = app;
+
+      // Populate galaxy warp buttons from single source of truth
+      const galaxyBar = document.getElementById("galaxy-bar");
+      GALAXIES.forEach((g, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "pill small";
+        btn.dataset.galaxy = String(idx);
+        btn.title = `${g.name} — ${g.type}`;
+        btn.innerHTML = `<span class="galaxy-swatch" style="background:${g.swatch};box-shadow:0 0 8px ${g.swatch}"></span>${g.name}`;
+        btn.addEventListener("click", () => app.warpToGalaxy(idx));
+        galaxyBar.appendChild(btn);
+      });
+
+      // Era & action buttons
+      document.getElementById("btn-source").addEventListener("click", () => app.goToSource());
+      document.getElementById("btn-bigbang").addEventListener("click", () => app.triggerBigBang());
+      document.getElementById("btn-web").addEventListener("click", () => app.viewCosmicWeb());
+      document.getElementById("btn-nova").addEventListener("click", () => app.triggerSupernova());
+      document.getElementById("btn-pulse").addEventListener("click", () => app.triggerSourcePulse());
+
+      // Matter tools
+      document.querySelectorAll("[data-tool]").forEach((btn) => {
+        btn.addEventListener("click", () => app.setTool(btn.dataset.tool));
+      });
+
+      // Top actions
+      const btnAudio = document.getElementById("btn-audio");
+      btnAudio.addEventListener("click", ui.toggleAudio);
+
+      const drawer = document.getElementById("drawer");
+      const btnSettings = document.getElementById("btn-settings");
+      btnSettings.addEventListener("click", () => {
+        const closed = drawer.classList.toggle("closed");
+        btnSettings.classList.toggle("active", !closed);
+      });
+
+      // Sliders & toggles
+      const rngExp = document.getElementById("rng-expansion");
+      const valExp = document.getElementById("val-expansion");
+      rngExp.addEventListener("input", () => {
+        const v = Number(rngExp.value);
+        app.targetExpansion = v;
+        valExp.textContent = `${Math.round(v * 100)}%`;
+      });
+
+      const rngTime = document.getElementById("rng-time");
+      const valTime = document.getElementById("val-time");
+      rngTime.addEventListener("input", () => {
+        app.timeScale = Number(rngTime.value);
+        valTime.textContent = `${app.timeScale.toFixed(1)}×`;
+      });
+
+      const rngGlow = document.getElementById("rng-glow");
+      const valGlow = document.getElementById("val-glow");
+      rngGlow.addEventListener("input", () => {
+        app.glowScale = Number(rngGlow.value);
+        valGlow.textContent = app.glowScale.toFixed(2);
+      });
+
+      const btnFil = document.getElementById("btn-filaments");
+      btnFil.addEventListener("click", () => {
+        app.showFilaments = !app.showFilaments;
+        btnFil.classList.toggle("active", app.showFilaments);
+        btnFil.textContent = `Cosmic Web Filaments: ${app.showFilaments ? "On" : "Off"}`;
+      });
+
+      const btnOrbit = document.getElementById("btn-orbit");
+      btnOrbit.addEventListener("click", () => {
+        app.autoOrbit = !app.autoOrbit;
+        btnOrbit.classList.toggle("active", app.autoOrbit);
+        btnOrbit.textContent = `Gentle Drift Orbit: ${app.autoOrbit ? "On" : "Off"}`;
+      });
+    </script>
+  </body>
+</html>
