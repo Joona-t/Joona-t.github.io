@@ -17,7 +17,7 @@
           <h1>The Source</h1>
         </div>
         <div class="brand-sub" id="era-label">The Source · Origin</div>
-        <div class="brand-vibe">1-prompt build · made with Gemini Helium Medium for vibes</div>
+        <div class="brand-vibe">NASA Exoplanet Archive + Messier/NGC/JWST · 1-prompt build with Gemini Helium Medium</div>
       </div>
 
       <div class="top-actions">
@@ -119,6 +119,7 @@
         <button class="pill" data-era="web" id="btn-web">Cosmic Web</button>
         <button class="pill accent" data-era="supernova" id="btn-nova">Supernova</button>
         <button class="pill" id="btn-pulse">Pulse</button>
+        <button class="pill" id="btn-evolve" title="Auto-evolve through NASA/Planck cosmic eras">Evolve</button>
         <span class="dock-sep"></span>
         <button class="pill cyan active" data-tool="orbit">Orbit</button>
         <button class="pill cyan" data-tool="attract">Attract</button>
@@ -175,6 +176,12 @@
       document.getElementById("btn-web").addEventListener("click", () => app.viewCosmicWeb());
       document.getElementById("btn-nova").addEventListener("click", () => app.triggerSupernova());
       document.getElementById("btn-pulse").addEventListener("click", () => app.triggerSourcePulse());
+      const btnEvolve = document.getElementById("btn-evolve");
+      btnEvolve.addEventListener("click", () => {
+        const on = app.toggleEvolution();
+        btnEvolve.classList.toggle("active", on);
+        btnEvolve.textContent = on ? "Evolving" : "Evolve";
+      });
 
       // Matter tools
       document.querySelectorAll("[data-tool]").forEach((btn) => {

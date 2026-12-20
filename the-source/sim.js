@@ -14,6 +14,24 @@
  */
 
 import { CosmicAudio } from "./audio.js";
+import {
+  NASA_META,
+  NASA_GALAXIES,
+  NASA_NEBULAE,
+  NASA_BRIGHT_STARS,
+  NASA_EXOPLANETS,
+  NASA_COSMIC_ERAS,
+  skyToWorld,
+  kelvinToRgb,
+} from "./nasa_catalog.js";
+
+export {
+  NASA_META,
+  NASA_NEBULAE,
+  NASA_BRIGHT_STARS,
+  NASA_EXOPLANETS,
+  NASA_COSMIC_ERAS,
+};
 
 // --- Deterministic seeded PRNG (Mulberry32) ---
 function createRng(seed) {
@@ -27,100 +45,25 @@ function createRng(seed) {
   };
 }
 
-// --- Galaxy Definitions (Single Source of Truth) ---
-export const GALAXIES = [
-  {
-    id: "aurelia",
-    name: "Aurelia",
-    type: "Grand Spiral",
-    center: [0, 0, 0],
-    radius: 34,
-    tilt: [0.32, 0.0, 0.14],
-    arms: 4,
-    twist: 3.1,
-    swatch: "#ffd98a",
-    coreColor: [1.0, 0.92, 0.72],
-    armColorA: [0.42, 0.74, 1.0],
-    armColorB: [1.0, 0.68, 0.42],
-    count: 3800,
-    desc: "Warm golden core cradling four sapphire star-forming spiral arms.",
-  },
-  {
-    id: "lumina",
-    name: "Lumina",
-    type: "Barred Spiral",
-    center: [92, 24, -68],
-    radius: 29,
-    tilt: [-0.46, 0.25, -0.22],
-    arms: 2,
-    twist: 2.8,
-    bar: 0.34,
-    swatch: "#e59eff",
-    coreColor: [1.0, 0.86, 0.96],
-    armColorA: [0.78, 0.45, 1.0],
-    armColorB: [0.38, 0.84, 1.0],
-    count: 2700,
-    desc: "Rose-violet central bar streaming luminous ribbons of ionized gas.",
-  },
-  {
-    id: "solara",
-    name: "Solara",
-    type: "Ring Galaxy",
-    center: [-88, -18, -56],
-    radius: 28,
-    tilt: [0.58, -0.18, 0.30],
-    ring: true,
-    swatch: "#7ff2e2",
-    coreColor: [1.0, 0.96, 0.84],
-    armColorA: [0.22, 0.96, 0.84],
-    armColorB: [0.38, 0.66, 1.0],
-    count: 2400,
-    desc: "An expanding emerald-teal shock ring born from cosmic resonance.",
-  },
-  {
-    id: "eternum",
-    name: "Eternum",
-    type: "Elliptical Elder",
-    center: [42, -52, 86],
-    radius: 27,
-    tilt: [0.15, 0.4, -0.12],
-    elliptical: true,
-    swatch: "#ffbe8c",
-    coreColor: [1.0, 0.92, 0.78],
-    armColorA: [1.0, 0.66, 0.38],
-    armColorB: [0.95, 0.48, 0.56],
-    count: 2200,
-    desc: "An ancient luminous halo of golden elder stars pulsing in stillness.",
-  },
-  {
-    id: "genesis",
-    name: "Genesis",
-    type: "Starburst Nursery",
-    center: [-56, 48, 72],
-    radius: 26,
-    tilt: [-0.28, -0.35, 0.42],
-    arms: 5,
-    twist: 2.3,
-    swatch: "#ff85b3",
-    coreColor: [0.94, 0.98, 1.0],
-    armColorA: [1.0, 0.42, 0.68],
-    armColorB: [0.36, 0.92, 1.0],
-    count: 2400,
-    desc: "A vivid stellar cradle igniting newborn blue giants and magenta nebulae.",
-  },
-];
+// --- Galaxy Definitions (Single Source of Truth: Real NASA / Messier / NGC / JWST Catalog) ---
+export const GALAXIES = NASA_GALAXIES;
 
-// Cosmic web edges connecting every galaxy to The Source and its neighbors
+// Cosmic web edges connecting every real galaxy to The Source (Milky Way / Sgr A*) & neighboring groups
 const WEB_LINKS = [
-  [0, 1],
-  [0, 2],
-  [0, 3],
-  [0, 4],
-  [1, 2],
-  [1, 3],
-  [2, 4],
-  [3, 4],
-  [1, 4],
+  // Radial primary filaments from The Source (0)
+  [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6],
+  [0, 7], [0, 8], [0, 9], [0, 10], [0, 11],
+  // Intergalactic local-group & cluster bridges
+  [1, 8],  // Andromeda <-> Triangulum
+  [1, 11], // Andromeda <-> Stephan's Quintet
+  [2, 9],  // Whirlpool <-> Pinwheel
+  [2, 4],  // Whirlpool <-> M87 (Virgo)
+  [4, 6],  // M87 <-> Sombrero
+  [6, 7],  // Sombrero <-> Centaurus A
+  [3, 10], // Cartwheel <-> Magellanic Cloud
+  [5, 9],  // Cigar (M82) <-> Pinwheel
+  [5, 11], // Cigar (M82) <-> Stephan's Quintet
+  [7, 10], // Centaurus A <-> LMC
 ];
 
 // --- Lightweight Vector/Matrix Math ---
@@ -540,10 +483,14 @@ export class CosmosApp {
     this._bindEvents();
 
     // Open in full interconnected Cosmic Sanctuary with active foreground supernova
+    this.evolving = false;
+    this.evolveTime = 0.0;
+    this.activeNebulaIdx = -1;
+    this.activeEraIdx = NASA_COSMIC_ERAS.length - 1;
     this._syncUI();
     this._setWhisper(
-      "The Source · Living Cosmic Sanctuary",
-      "Five galaxies linked by golden, cyan, and violet mycelial filaments back to one origin. Everything is connected."
+      "The Source · NASA Living Universe",
+      `12 cataloged galaxies, 5 JWST/Hubble nebulae & ${NASA_EXOPLANETS.length} NASA Exoplanet Archive systems linked as one.`
     );
 
     requestAnimationFrame((t) => this._loop(t));
@@ -571,18 +518,41 @@ export class CosmosApp {
     const gl = this.gl;
 
     // Allocate counts:
-    //   - 13,500 galaxy stars across 5 named galaxies
-    //   - 1,600 intergalactic filament & nebula wisps
+    //   - ~21,000 galaxy stars across 12 real NASA/Messier/NGC/JWST galaxies
+    //   - 1,700 nebula cloud & newborn star particles across 5 Hubble/JWST nebulae
+    //   - 660 relativistic polar jet particles (M87, Centaurus A, Cigar M82)
+    //   - 22 brightest real stars + 174 live NASA Exoplanet Archive host beacons
+    //   - 2,100 intergalactic filament & nebula wisps
     //   - 1,400 Source core / supernova ejecta pool
     //   - 4,500 deep-field background stars
     const galaxyTotal = GALAXIES.reduce((s, g) => s + g.count, 0);
-    const filamentCount = 1600;
+    const nebulaPerCount = 340;
+    const nebulaTotal = NASA_NEBULAE.length * nebulaPerCount;
+    const jetGalaxies = GALAXIES.map((g, gi) => ({ g, gi })).filter((x) => x.g.jet);
+    const jetPerCount = 220;
+    const jetTotal = jetGalaxies.length * jetPerCount;
+    const brightTotal = NASA_BRIGHT_STARS.length;
+    const exoTotal = NASA_EXOPLANETS.length;
+    const filamentCount = 2100;
     const sourceCount = 1400;
     const bgStarCount = 4500;
-    const N = galaxyTotal + filamentCount + sourceCount + bgStarCount;
+    const N =
+      galaxyTotal +
+      nebulaTotal +
+      jetTotal +
+      brightTotal +
+      exoTotal +
+      filamentCount +
+      sourceCount +
+      bgStarCount;
 
     this.particleCount = N;
-    this.sourceStart = galaxyTotal + filamentCount;
+    this.nebulaStart = galaxyTotal;
+    this.jetStart = this.nebulaStart + nebulaTotal;
+    this.brightStart = this.jetStart + jetTotal;
+    this.exoStart = this.brightStart + brightTotal;
+    this.filamentStart = this.exoStart + exoTotal;
+    this.sourceStart = this.filamentStart + filamentCount;
     this.sourceEnd = this.sourceStart + sourceCount;
     this.bgStart = this.sourceEnd;
 
@@ -592,7 +562,8 @@ export class CosmosApp {
     this.color = new Float32Array(N * 3);
     this.size = new Float32Array(N);
     this.alpha = new Float32Array(N);
-    this.galaxyId = new Int16Array(N); // -1 filament, -2 source, -3 bg
+    this.galaxyId = new Int16Array(N); // >=0 galaxy, -4 nebula, -5 jet, -6 bright/exo, -1 filament, -2 source, -3 bg
+    this.jetMeta = []; // stores [origin, dir, speed, phase] per jet particle
 
     let idx = 0;
 
@@ -679,6 +650,114 @@ export class CosmosApp {
         this.alpha[idx] = isNebula ? 0.065 + rng() * 0.085 : 0.62 + rng() * 0.36;
         this.galaxyId[idx] = gIdx;
       }
+    });
+
+    // 1b. Iconic Hubble / JWST / Chandra Nebulae & Supernova Remnants
+    NASA_NEBULAE.forEach((neb) => {
+      const [cx, cy, cz] = neb.pos;
+      for (let i = 0; i < nebulaPerCount; i++, idx++) {
+        const u = Math.pow(rng(), 0.72);
+        const r = u * neb.radius;
+        const theta = rng() * Math.PI * 2;
+        const phi = Math.acos(2 * rng() - 1);
+        const lobe = 0.78 + 0.36 * Math.sin(theta * 3.0) * Math.cos(phi * 2.0);
+        const hx = cx + r * lobe * Math.sin(phi) * Math.cos(theta);
+        const hy = cy + r * lobe * Math.cos(phi) * 0.85;
+        const hz = cz + r * lobe * Math.sin(phi) * Math.sin(theta);
+
+        this.home[idx * 3] = hx;
+        this.home[idx * 3 + 1] = hy;
+        this.home[idx * 3 + 2] = hz;
+        this.pos[idx * 3] = hx * this.expansion;
+        this.pos[idx * 3 + 1] = hy * this.expansion;
+        this.pos[idx * 3 + 2] = hz * this.expansion;
+
+        const m = rng();
+        this.color[idx * 3] = lerp(neb.colorA[0], neb.colorB[0], m);
+        this.color[idx * 3 + 1] = lerp(neb.colorA[1], neb.colorB[1], m);
+        this.color[idx * 3 + 2] = lerp(neb.colorA[2], neb.colorB[2], m);
+
+        const isCloud = rng() < 0.42;
+        this.size[idx] = isCloud ? 7.0 + rng() * 9.5 : 0.85 + rng() * 2.2;
+        this.alpha[idx] = isCloud ? 0.08 + rng() * 0.11 : 0.72 + rng() * 0.28;
+        this.galaxyId[idx] = -4;
+      }
+    });
+
+    // 1c. Relativistic Polar Plasma Jets (M87, Centaurus A, Cigar M82 superwind)
+    jetGalaxies.forEach(({ g }) => {
+      const [cx, cy, cz] = g.center;
+      const [rx, ry, rz] = g.tilt;
+      const [jx, jy, jz] = rotEuler(0, 1, 0, rx, ry, rz);
+      for (let i = 0; i < jetPerCount; i++, idx++) {
+        const sign = i % 2 === 0 ? 1 : -1;
+        const phase = rng();
+        const spread = (rng() - 0.5) * 1.4;
+        const dist = phase * g.radius * 2.4;
+        const hx = cx + jx * dist * sign + spread;
+        const hy = cy + jy * dist * sign + spread * 0.4;
+        const hz = cz + jz * dist * sign + spread;
+
+        this.home[idx * 3] = hx;
+        this.home[idx * 3 + 1] = hy;
+        this.home[idx * 3 + 2] = hz;
+        this.pos[idx * 3] = hx * this.expansion;
+        this.pos[idx * 3 + 1] = hy * this.expansion;
+        this.pos[idx * 3 + 2] = hz * this.expansion;
+
+        const jc = g.jet;
+        this.color[idx * 3] = lerp(1.0, jc[0], phase);
+        this.color[idx * 3 + 1] = lerp(0.96, jc[1], phase);
+        this.color[idx * 3 + 2] = lerp(1.0, jc[2], phase);
+        this.size[idx] = 1.6 + (1.0 - phase) * 2.6 + (rng() < 0.25 ? 2.5 : 0);
+        this.alpha[idx] = (1.0 - phase * 0.85) * 0.55;
+        this.galaxyId[idx] = -5;
+        this.jetMeta.push([cx, cy, cz, jx * sign, jy * sign, jz * sign, g.radius * 2.5, phase, 0.22 + rng() * 0.18]);
+      }
+    });
+
+    // 1d. 22 Brightest Real Stars (J2000 RA/Dec + blackbody Teff color)
+    NASA_BRIGHT_STARS.forEach(([, ra, dec, distLy, teff]) => {
+      const rScaled = 30 + Math.log10(Math.max(4, distLy) + 1) * 14.5;
+      const [hx, hy, hz] = skyToWorld(ra, dec, rScaled);
+      const [cr, cg, cb] = kelvinToRgb(teff);
+      this.home[idx * 3] = hx;
+      this.home[idx * 3 + 1] = hy;
+      this.home[idx * 3 + 2] = hz;
+      this.pos[idx * 3] = hx * this.expansion;
+      this.pos[idx * 3 + 1] = hy * this.expansion;
+      this.pos[idx * 3 + 2] = hz * this.expansion;
+      this.color[idx * 3] = cr;
+      this.color[idx * 3 + 1] = cg;
+      this.color[idx * 3 + 2] = cb;
+      this.size[idx] = 3.8;
+      this.alpha[idx] = 0.95;
+      this.galaxyId[idx] = -6;
+      idx++;
+    });
+
+    // 1e. 174 Live-Fetched NASA Exoplanet Archive Host Stars (IPAC/Caltech pscomppars)
+    NASA_EXOPLANETS.forEach((row) => {
+      const distPc = row[2];
+      const teff = row[3];
+      const ra = row[4];
+      const dec = row[5];
+      const rScaled = 24 + Math.log10(Math.max(1.2, distPc) + 1) * 26.0;
+      const [hx, hy, hz] = skyToWorld(ra, dec, rScaled);
+      const [cr, cg, cb] = kelvinToRgb(teff);
+      this.home[idx * 3] = hx;
+      this.home[idx * 3 + 1] = hy;
+      this.home[idx * 3 + 2] = hz;
+      this.pos[idx * 3] = hx * this.expansion;
+      this.pos[idx * 3 + 1] = hy * this.expansion;
+      this.pos[idx * 3 + 2] = hz * this.expansion;
+      this.color[idx * 3] = cr;
+      this.color[idx * 3 + 1] = cg;
+      this.color[idx * 3 + 2] = cb;
+      this.size[idx] = 2.4 + (row[6] && row[6] < 2.2 ? 0.9 : 0.0); // highlight Earth-sized worlds slightly brighter
+      this.alpha[idx] = 0.85;
+      this.galaxyId[idx] = -6;
+      idx++;
     });
 
     // 2. Intergalactic cosmic-web dust & bridge stars
@@ -974,7 +1053,7 @@ export class CosmosApp {
     this.audio.playWarp();
     this._setWhisper(
       "The Cosmic Web · Everything Is Connected",
-      "Five distinct galaxies linked by flowing filaments back to The Source. Click any galaxy to travel."
+      `12 NASA-cataloged galaxies, 5 nebulae & ${NASA_EXOPLANETS.length} exoplanet systems linked back to The Source.`
     );
     this._syncUI();
   }
@@ -984,14 +1063,53 @@ export class CosmosApp {
     if (!g) return;
     this.era = "galaxy";
     this.activeGalaxyIdx = index;
+    this.activeNebulaIdx = -1;
     this.targetExpansion = 1.0;
     this.camTargetGoal = [...g.center];
     this.camDistGoal = g.radius * 2.18;
-    this.camPitchGoal = 0.78;
+    this.camPitchGoal = g.ring ? 0.92 : 0.72;
     this.warpStrength = 0.95;
     this.audio.playWarp();
-    this._setWhisper(`${g.name} · ${g.type}`, g.desc);
+    this._setWhisper(`${g.name} (${g.catalog}) · ${g.distance}`, `${g.type} — ${g.desc}`);
     this._syncUI();
+  }
+
+  warpToNebula(index) {
+    const n = NASA_NEBULAE[index];
+    if (!n) return;
+    this.era = "nebula";
+    this.activeNebulaIdx = index;
+    this.targetExpansion = 1.0;
+    this.camTargetGoal = [...n.pos];
+    this.camDistGoal = n.radius * 2.8;
+    this.camPitchGoal = 0.42;
+    this.warpStrength = 0.92;
+    this.audio.playWarp();
+    this._setWhisper(`${n.name} (${n.catalog}) · ${n.distance}`, `${n.type} — ${n.desc}`);
+    this._syncUI();
+  }
+
+  setCosmicEra(idx) {
+    const e = NASA_COSMIC_ERAS[idx];
+    if (!e) return;
+    this.activeEraIdx = idx;
+    this.targetExpansion = e.exp;
+    this.sourcePulse = 0.9;
+    this.sourcePulseRadius = 0.0;
+    this.camTargetGoal = [0, 0, 0];
+    this.camDistGoal = lerp(38, 290, e.exp);
+    this.camPitchGoal = lerp(0.32, 0.52, e.exp);
+    this._setWhisper(`${e.label} · ${e.age}`, e.desc);
+    this._syncUI();
+  }
+
+  toggleEvolution() {
+    this.evolving = !this.evolving;
+    if (this.evolving) {
+      this.evolveTime = 0;
+      this.setCosmicEra(0);
+    }
+    return this.evolving;
   }
 
   triggerSupernova(originOverride = null) {
@@ -1315,8 +1433,19 @@ export class CosmosApp {
     const springK = dt * (manipulating ? 0.55 : 1.05);
     const t = this.time;
 
-    // Gentle living galactic rotation & harmonic drift
-    const rotRate = this.time * 0.045;
+    // Living cosmological evolution mode (optional continuous sweep across NASA/Planck eras)
+    if (this.evolving) {
+      this.evolveTime += sdt;
+      const eraDur = 9.0;
+      const nextIdx = Math.floor(this.evolveTime / eraDur) % NASA_COSMIC_ERAS.length;
+      if (nextIdx !== this.activeEraIdx) {
+        this.setCosmicEra(nextIdx);
+      }
+    }
+
+    // Gentle living galactic rotation & harmonic fluid drift
+    const rotRate = this.time * 0.048;
+    let jetCursor = 0;
     for (let i = 0; i < this.bgStart; i++) {
       const i3 = i * 3;
       const gid = this.galaxyId[i];
@@ -1335,9 +1464,34 @@ export class CosmosApp {
         const spin = rotRate * (16.0 / (r + 12.0)) * (gid % 2 === 0 ? 1 : -1);
         const cs = Math.cos(spin);
         const sn = Math.sin(spin);
+        // Subtle fluid vertical breathing wave across galactic disks
+        const wave = Math.sin(t * 0.65 + r * 0.14 + gid * 1.1) * 0.9;
         tx = (gc[0] + dx * cs - dz * sn) * exp;
-        ty = this.home[i3 + 1] * exp;
+        ty = (this.home[i3 + 1] + wave) * exp;
         tz = (gc[2] + dx * sn + dz * cs) * exp;
+      } else if (gid === -4) {
+        // Real Hubble/JWST Nebulae gently billow in 3D curl-like flow
+        const p = i * 0.07;
+        tx += Math.sin(t * 0.42 + p) * 1.8 * exp;
+        ty += Math.cos(t * 0.36 + p * 1.3) * 1.5 * exp;
+        tz += Math.sin(t * 0.31 - p * 0.8) * 1.8 * exp;
+      } else if (gid === -5) {
+        // Animated relativistic polar jets shooting continuously outward (M87, Cen A, M82)
+        const jm = this.jetMeta[jetCursor++];
+        if (jm) {
+          const prog = (jm[7] + t * jm[8]) % 1.0;
+          const dist = prog * jm[6] * exp;
+          const jitter = Math.sin(t * 2.1 + i * 0.3) * (0.4 + prog * 1.6);
+          tx = jm[0] * exp + jm[3] * dist + jitter;
+          ty = jm[1] * exp + jm[4] * dist;
+          tz = jm[2] * exp + jm[5] * dist + jitter * 0.6;
+        }
+      } else if (gid === -1) {
+        // Intergalactic cosmic-web dust flows gently along curved currents
+        const p = i * 0.031;
+        tx += Math.sin(t * 0.35 + p) * 2.2 * exp;
+        ty += Math.cos(t * 0.28 + p * 1.2) * 1.8 * exp;
+        tz += Math.sin(t * 0.32 - p * 0.7) * 2.2 * exp;
       } else if (gid === -2) {
         // Sacred Source particles always breathe around origin (0,0,0)
         const sAng = t * 0.28;
@@ -1386,9 +1540,16 @@ export class CosmosApp {
       this.pos[i3 + 2] += this.vel[i3 + 2] * (dt * 24.0);
     }
 
-    // Scale cosmic web filaments smoothly with expansion
-    for (let i = 0; i < this.webBaseVerts.length; i++) {
-      this.webVerts[i] = this.webBaseVerts[i] * lerp(0.18, 1.0, exp);
+    // Scale & gently undulate living cosmic web filaments with expansion
+    const expScale = lerp(0.18, 1.0, exp);
+    for (let i = 0; i < this.webBaseVerts.length; i += 3) {
+      const bx = this.webBaseVerts[i];
+      const by = this.webBaseVerts[i + 1];
+      const bz = this.webBaseVerts[i + 2];
+      const ripple = Math.sin(t * 0.55 + bx * 0.045 + bz * 0.045) * 1.35 * expScale;
+      this.webVerts[i] = bx * expScale + ripple * 0.45;
+      this.webVerts[i + 1] = by * expScale + ripple;
+      this.webVerts[i + 2] = bz * expScale - ripple * 0.35;
     }
 
     // Update soundscape modulation
