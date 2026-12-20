@@ -206,6 +206,8 @@ uniform float uSourceScale;
 uniform vec2 uNovaScreen;
 uniform float uNovaAge;
 uniform float uNovaActive;
+uniform float uNovaScale;
+uniform float uDarkMatter;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -238,16 +240,26 @@ void main() {
   vec2 aspect = vec2(uRes.x / max(1.0, uRes.y), 1.0);
   vec2 uv = (vUv - 0.5) * aspect;
 
-  // Deep velvety indigo-obsidian cosmos with breathing nebula clouds
-  float t = uTime * 0.03;
+  // Crisp deep-space obsidian sky with restrained subtle nebula depth (cleaner visual read)
+  float t = uTime * 0.025;
   float n1 = fbm(uv * 1.45 + vec2(t, -t * 0.6));
-  float n2 = fbm(uv * 2.6 - vec2(t * 0.7, t * 0.4) + n1 * 0.9);
+  float n2 = fbm(uv * 2.6 - vec2(t * 0.7, t * 0.4) + n1 * 0.85);
   float n3 = fbm(uv * 4.2 + vec2(0.0, t));
 
-  vec3 col = vec3(0.008, 0.011, 0.030);
-  col += vec3(0.048, 0.032, 0.115) * pow(n1, 1.9) * 0.78;
-  col += vec3(0.020, 0.078, 0.135) * pow(n2, 2.3) * 0.65;
-  col += vec3(0.095, 0.040, 0.090) * smoothstep(0.50, 0.95, n2 * n3 * 1.8) * 0.48;
+  vec3 col = vec3(0.004, 0.006, 0.016);
+  col += vec3(0.038, 0.028, 0.095) * pow(n1, 2.2) * 0.46;
+  col += vec3(0.016, 0.062, 0.115) * pow(n2, 2.5) * 0.36;
+  col += vec3(0.072, 0.030, 0.078) * smoothstep(0.54, 0.96, n2 * n3 * 1.75) * 0.28;
+
+  // Optional Dark Matter NFW Halo & Gravitational Lensing Field overlay
+  if (uDarkMatter > 0.01) {
+    vec2 dmDiff = (vUv - uSourceScreen) * aspect;
+    float dmR = length(dmDiff);
+    float nfw = 1.0 / (1.0 + pow(dmR * 4.2, 1.6));
+    float webField = pow(n1 * n2 * 1.85, 1.6);
+    float lensRing = exp(-pow((dmR - 0.24 - 0.02 * sin(uTime * 0.8)) / 0.035, 2.0)) * 0.26;
+    col += vec3(0.18, 0.12, 0.48) * (nfw * 0.36 + webField * 0.34 + lensRing) * uDarkMatter;
+  }
 
   // Soft radiant halo around The Source (0,0,0) projected to screen
   vec2 sDiff = (vUv - uSourceScreen) * aspect;
@@ -273,38 +285,46 @@ void main() {
   col += mix(vec3(0.42, 0.84, 1.0), vec3(1.0, 0.88, 0.54), 0.62) * (cRing1 + cRing2) * uSourceVis;
   col += mix(vec3(0.42, 0.86, 1.0), vec3(1.0, 0.88, 0.52), ringTurb) * sRing * uSourceVis;
 
-  // Expanding filamentary Rayleigh-Taylor supernova shockwave (iridescent cyan, violet, magenta, copper-amber)
+  // Expanding 3D-perspective-locked Supernova centered on its blazing Progenitor Star / Pulsar Core
   if (uNovaActive > 0.001) {
     vec2 nDiff = (vUv - uNovaScreen) * aspect;
     float nDist = length(nDiff);
     float nAng = atan(nDiff.y, nDiff.x);
     float age = uNovaAge;
+    float sc = max(0.16, uNovaScale);
 
     vec2 radialUv = vec2(cos(nAng), sin(nAng));
     float turbA = fbm(radialUv * 3.4 + vec2(age * 0.16, -age * 0.11));
-    float turbB = fbm(radialUv * 8.2 + nDist * 5.6 - vec2(age * 0.20));
+    float turbB = fbm(radialUv * 8.2 + (nDist / sc) * 5.6 - vec2(age * 0.20));
     float turbC = fbm(radialUv * 12.0 - vec2(age * 0.12, age * 0.14));
     float rays = pow(max(0.0, turbA * 0.52 + turbB * 0.32 + turbC * 0.16), 1.45);
 
-    float flash = exp(-age * 2.8) * exp(-nDist * nDist / 0.055);
-    float shellR = 0.045 + age * 0.145 + (turbA - 0.5) * 0.048;
-    float shellBand = exp(-pow((nDist - shellR) / (0.015 + age * 0.019), 2.0));
-    float shell = shellBand * (0.42 + 1.25 * rays) * exp(-age * 0.34);
-    float midBand = exp(-pow((nDist - shellR * 0.74) / (0.036 + age * 0.025), 2.0)) * (0.28 + 0.95 * rays) * exp(-age * 0.42);
-    float coreEmber = exp(-nDist * nDist / max(0.003, shellR * shellR * 0.28)) * (0.4 + 0.6 * turbB) * exp(-age * 0.38);
+    // Incandescent progenitor star / newborn neutron-star pulsar locked at exact dead center (nDist = 0)
+    float starCore = exp(-nDist * nDist / max(0.000018, 0.00012 * sc * sc));
+    float starHalo = exp(-nDist / max(0.006, 0.024 * sc)) * 0.55;
+    float starFlare = (exp(-abs(nDiff.y) / (0.0022 * sc)) + exp(-abs(nDiff.x) / (0.0022 * sc)))
+                    * exp(-nDist / (0.14 * sc)) * 0.48;
+
+    float flash = exp(-age * 2.6) * exp(-nDist * nDist / max(0.001, 0.042 * sc * sc));
+    float shellR = (0.032 + age * 0.118 + (turbA - 0.5) * 0.036) * sc;
+    float shellBand = exp(-pow((nDist - shellR) / max(0.004, (0.012 + age * 0.015) * sc), 2.0));
+    float shell = shellBand * (0.45 + 1.30 * rays) * exp(-age * 0.32);
+    float midBand = exp(-pow((nDist - shellR * 0.72) / max(0.008, (0.028 + age * 0.020) * sc), 2.0)) * (0.28 + 0.95 * rays) * exp(-age * 0.40);
+    float coreEmber = exp(-nDist * nDist / max(0.0015, shellR * shellR * 0.26)) * (0.35 + 0.65 * turbB) * exp(-age * 0.36);
 
     vec3 ionEdge = mix(vec3(0.24, 0.88, 1.0), vec3(0.76, 0.38, 1.0), turbB);
     vec3 plasmaMid = mix(vec3(1.0, 0.46, 0.18), vec3(1.0, 0.26, 0.64), turbA);
-    vec3 copperCore = mix(vec3(1.0, 0.66, 0.28), vec3(0.95, 0.98, 1.0), exp(-nDist * 22.0));
+    vec3 copperCore = mix(vec3(1.0, 0.66, 0.28), vec3(0.96, 0.99, 1.0), exp(-nDist / max(0.01, 0.03 * sc)));
 
-    col += vec3(0.90, 0.97, 1.0) * flash * 0.95 * uNovaActive;
+    col += vec3(0.84, 0.95, 1.0) * (starCore * 1.4 + starHalo + starFlare) * exp(-age * 0.16) * uNovaActive;
+    col += vec3(0.92, 0.97, 1.0) * flash * 0.88 * uNovaActive;
     col += ionEdge * shell * 0.86 * uNovaActive;
-    col += plasmaMid * midBand * 0.66 * uNovaActive;
-    col += copperCore * coreEmber * 0.48 * uNovaActive;
+    col += plasmaMid * midBand * 0.64 * uNovaActive;
+    col += copperCore * coreEmber * 0.44 * uNovaActive;
   }
 
-  // Global unifying Source / Big Bang flash
-  col += vec3(1.0, 0.93, 0.78) * uFlash;
+  // Localized radial Source / Big Bang flash (keeps deep space crisp obsidian — never washes whole screen grey!)
+  col += vec3(1.0, 0.93, 0.78) * uFlash * exp(-sDist * 4.2) * 0.85;
 
   // Gentle filmic tone curve
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
@@ -437,26 +457,27 @@ export class CosmosApp {
     this.ptProg = createProgram(gl, PARTICLE_VS, PARTICLE_FS);
     this.lnProg = createProgram(gl, LINE_VS, LINE_FS);
 
-    // State machine
-    this.era = "web"; // Opens directly on the living connected Cosmic Sanctuary
-    this.activeTool = "orbit"; // 'orbit' | 'attract' | 'swirl' | 'repel' | 'ignite'
+    // State machine: opens cleanly from the Big Bang blooming smoothly into the Living Universe
+    this.era = "bigbang";
+    this.activeTool = "orbit";
     this.activeGalaxyIdx = 0;
     this.time = 0;
     this.lastFrame = performance.now();
     this.autoOrbit = true;
     this.timeScale = 1.0;
-    this.glowScale = 0.94;
+    this.glowScale = 0.92;
     this.showFilaments = true;
     this.trackedBodyId = null;
+    this.darkMatterMode = 0; // 0 = Optical (DM gravity ON), 1 = NFW Halo Visible, 2 = No Dark Matter (Keplerian fly-apart)
     this.audioBands = { sub: 0, bass: 0, mid: 0, high: 0, energy: 0, beat: 0, spectrum: new Float32Array(32) };
     this._beatCooldown = 0;
 
-    // Source & Cosmic Pulse state
-    this.expansion = 1.0;
+    // Clean Big Bang creation bloom on startup (crisp pinpoint -> expanding cosmic web, zero harsh blowout)
+    this.expansion = 0.02;
     this.targetExpansion = 1.0;
-    this.sourcePulse = 0.0;
+    this.sourcePulse = 0.72;
     this.sourcePulseRadius = 0.0;
-    this.flash = 0.0;
+    this.flash = 0.34;
     this.warpStrength = 0.0;
 
     // Supernova starts OFF so opening view is clean, uncrowded, and easy to read
@@ -1183,14 +1204,41 @@ export class CosmosApp {
     return this.evolving;
   }
 
+  /** Cycle Dark Matter scientific simulation mode: Optical -> NFW Halo Visible -> No Dark Matter (Keplerian Fly-Apart) */
+  cycleDarkMatter() {
+    this.darkMatterMode = (this.darkMatterMode + 1) % 3;
+    if (this.darkMatterMode === 1) {
+      this._setWhisper(
+        "Dark Matter Halo · NFW Gravitational Scaffolding",
+        "~85% of cosmic matter is invisible — forming the NFW halos & filaments that hold galaxies together (flat rotation curves)."
+      );
+    } else if (this.darkMatterMode === 2) {
+      this._setWhisper(
+        "Dark Matter Removed · Keplerian Instability Test",
+        "Without dark matter halos, outer spiral stars drop to v ∝ 1/√r and drift outward — galaxies lose cohesion."
+      );
+    } else {
+      this._setWhisper(
+        "Optical Spectrum · Dark Matter Gravity Restored",
+        "Standard visible starlight with realistic flat galactic rotation curves."
+      );
+    }
+    return this.darkMatterMode;
+  }
+
   triggerSupernova(originOverride = null) {
-    const g = GALAXIES[this.activeGalaxyIdx];
-    const origin = originOverride || [...g.center];
+    // Anchor supernova to real red supergiant Betelgeuse (RA 88.79, Dec +7.41) or explicit star coords
+    let origin = originOverride;
+    if (!origin) {
+      origin = skyToWorld(88.793, 7.407, 68);
+    }
+    this.trackedBodyId = null;
     this.targetExpansion = 1.0;
     if (!originOverride) {
-      this.expansion = Math.max(this.expansion, 0.85);
+      this.expansion = Math.max(this.expansion, 0.95);
       this.camTargetGoal = [...origin];
-      this.camDistGoal = Math.min(this.camDistGoal, 62);
+      this.camDistGoal = 58;
+      this.camPitchGoal = 0.26;
     }
     this.era = "supernova";
     this.nova.active = true;
@@ -1526,20 +1574,23 @@ export class CosmosApp {
       let tz = this.home[i3 + 2] * exp;
 
       // Differential orbital swirl around each galaxy's own center (or The Source)
+      // Mode 2 (No Dark Matter): outer arms drop off Keplerian (1/sqrt(r)) & drift outward!
       if (gid >= 0) {
         const g = GALAXIES[gid];
         const gc = g.center;
         const dx = this.home[i3] - gc[0];
         const dz = this.home[i3 + 2] - gc[2];
         const r = Math.hypot(dx, dz) + 1.0;
-        const spin = rotRate * (16.0 / (r + 12.0)) * (gid % 2 === 0 ? 1 : -1);
+        const noDM = this.darkMatterMode === 2;
+        const velCurve = noDM ? (10.0 / Math.pow(r + 4.0, 1.45)) : (16.0 / (r + 12.0));
+        const radialDrift = noDM ? (1.0 + Math.min(0.42, (r / Math.max(1, g.radius)) * 0.38)) : 1.0;
+        const spin = rotRate * velCurve * (gid % 2 === 0 ? 1 : -1);
         const cs = Math.cos(spin);
         const sn = Math.sin(spin);
-        // Subtle fluid vertical breathing wave across galactic disks
         const wave = Math.sin(t * 0.65 + r * 0.14 + gid * 1.1) * 0.9;
-        tx = (gc[0] + dx * cs - dz * sn) * exp;
+        tx = (gc[0] + (dx * cs - dz * sn) * radialDrift) * exp;
         ty = (this.home[i3 + 1] + wave) * exp;
-        tz = (gc[2] + dx * sn + dz * cs) * exp;
+        tz = (gc[2] + (dx * sn + dz * cs) * radialDrift) * exp;
       } else if (gid === -4) {
         // Real Hubble/JWST Nebulae gently billow in 3D curl-like flow
         const p = i * 0.07;
@@ -1661,7 +1712,10 @@ export class CosmosApp {
     const h = this.canvas.height;
     const aspect = w / Math.max(1, h);
 
-    const eye = this._getCameraEye();
+    const rawEye = this._getCameraEye();
+    const eye = this.planets
+      ? this.planets.resolveCameraCollision(rawEye, this.expansion)
+      : rawEye;
     const view = mat4LookAt(eye, this.camTarget, [0, 1, 0]);
     const proj = mat4Perspective((52 * Math.PI) / 180, aspect, 0.06, 1200);
     const vp = mat4Mul(proj, view);
@@ -1671,7 +1725,7 @@ export class CosmosApp {
     const srcScr = this._projectPointToScreen([0, 0, 0], vp);
     const srcScale = Math.min(0.32, (6.2 / Math.max(10, srcScr[2])) * (1.0 + b.sub * 0.32));
     // Soften The Source screen-space flare when zoomed closely into a planetary system
-    const planetDim = this.trackedBodyId ? Math.min(1.0, Math.max(0.08, (this.camDist - 3.0) / 18.0)) : 1.0;
+    const planetDim = this.trackedBodyId ? Math.min(1.0, Math.max(0.06, (this.camDist - 3.0) / 18.0)) : 1.0;
     const srcVis =
       (srcScr[2] > 0 ? smoothstep(-0.3, 0.1, 1.0 - Math.hypot(srcScr[0] - 0.5, srcScr[1] - 0.5) * 0.55) : 0.0) *
       planetDim;
@@ -1679,8 +1733,10 @@ export class CosmosApp {
     const novaScr = this.nova.active
       ? this._projectPointToScreen(this.nova.origin, vp)
       : [0.5, 0.5, -1];
+    // Perspective-locked 3D scale for supernova shell so it stays locked to its progenitor star!
+    const novaScale = novaScr[2] > 1.0 ? Math.min(1.5, Math.max(0.18, 52.0 / novaScr[2])) : 0.5;
 
-    // 1. Background nebula + Source volumetric glow + Supernova shockwave
+    // 1. Background nebula + Source volumetric glow + Perspective-locked Supernova + Dark Matter Halo
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
     gl.useProgram(this.bgProg);
@@ -1694,6 +1750,8 @@ export class CosmosApp {
     gl.uniform1f(gl.getUniformLocation(this.bgProg, "uSourceScale"), srcScale);
     gl.uniform2f(gl.getUniformLocation(this.bgProg, "uNovaScreen"), novaScr[0], novaScr[1]);
     gl.uniform1f(gl.getUniformLocation(this.bgProg, "uNovaAge"), this.nova.age);
+    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uNovaScale"), novaScale);
+    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uDarkMatter"), this.darkMatterMode === 1 ? 1.0 : 0.0);
     gl.uniform1f(
       gl.getUniformLocation(this.bgProg, "uNovaActive"),
       this.nova.active && novaScr[2] > 0 ? 1.0 : 0.0

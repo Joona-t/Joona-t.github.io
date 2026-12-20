@@ -33,6 +33,9 @@
             <span>+ Track</span>
           </label>
         </div>
+        <button class="icon-btn" id="btn-dm" title="Cycle Dark Matter Halo / Keplerian Gravity Test (D)">
+          <span>Dark Matter</span>
+        </button>
         <button class="icon-btn" id="btn-code" title="Toggle Afterimage-style syntax code overlay (C)">
           <span>&lt;/&gt; Code</span>
         </button>
@@ -271,6 +274,19 @@
         if (ok) {
           btnMusic.classList.add("active");
           btnMusic.querySelector("span").textContent = "Pause Music";
+        }
+      });
+
+      const btnDM = document.getElementById("btn-dm");
+      const updateDMButton = (mode) => {
+        btnDM.classList.toggle("active", mode !== 0);
+        btnDM.querySelector("span").textContent =
+          mode === 1 ? "DM Halo: On" : mode === 2 ? "No DM (Fly-Apart)" : "Dark Matter";
+      };
+      btnDM.addEventListener("click", () => updateDMButton(app.cycleDarkMatter()));
+      window.addEventListener("keydown", (e) => {
+        if (e.key.toLowerCase() === "d" && !e.metaKey && !e.ctrlKey) {
+          updateDMButton(app.cycleDarkMatter());
         }
       });
 
