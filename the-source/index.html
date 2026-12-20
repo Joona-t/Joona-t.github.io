@@ -8,6 +8,7 @@
   </head>
   <body>
     <canvas id="cosmos" aria-label="Interactive cosmic simulation canvas"></canvas>
+    <canvas id="code-layer" aria-hidden="true"></canvas>
     <div class="vignette"></div>
 
     <header class="hud-top">
@@ -21,6 +22,20 @@
       </div>
 
       <div class="top-actions">
+        <div class="viz-pill" id="viz-wrap" title="Live 32-band FFT music visualizer">
+          <button class="icon-btn music-btn" id="btn-music" title="Play soundtrack & enable FFT visualizer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <span>Play Music</span>
+          </button>
+          <canvas id="viz-bars" width="128" height="22" aria-label="Audio spectrum"></canvas>
+          <label class="icon-btn file-btn" title="Load your own MP3/WAV track">
+            <input id="audio-file" type="file" accept="audio/*" hidden />
+            <span>+ Track</span>
+          </label>
+        </div>
+        <button class="icon-btn" id="btn-code" title="Toggle Afterimage-style syntax code overlay (C)">
+          <span>&lt;/&gt; Code</span>
+        </button>
         <a
           class="icon-btn repo-btn"
           id="btn-repo"
@@ -128,6 +143,18 @@
         <button class="pill cyan" data-tool="ignite">Ignite</button>
       </div>
 
+      <!-- Worlds & Orion's Spur Warp Row -->
+      <div class="dock-row sub" id="world-bar" aria-label="Travel to Orion Spur, Solar System, and Planets">
+        <button class="pill small" id="btn-orion">Orion's Spur</button>
+        <button class="pill small" id="btn-solar">Solar System</button>
+        <button class="pill small" data-planet="earth"><span class="galaxy-swatch" style="background:#56b4ff;box-shadow:0 0 8px #56b4ff"></span>Earth</button>
+        <button class="pill small" data-planet="moon"><span class="galaxy-swatch" style="background:#d4d8e2;box-shadow:0 0 8px #d4d8e2"></span>Moon</button>
+        <button class="pill small" data-planet="jupiter"><span class="galaxy-swatch" style="background:#e8a96d;box-shadow:0 0 8px #e8a96d"></span>Jupiter</button>
+        <button class="pill small" data-planet="saturn"><span class="galaxy-swatch" style="background:#f3dca0;box-shadow:0 0 8px #f3dca0"></span>Saturn</button>
+        <button class="pill small" data-planet="trappist1e"><span class="galaxy-swatch" style="background:#ff7a52;box-shadow:0 0 8px #ff7a52"></span>TRAPPIST-1</button>
+        <button class="pill small" data-planet="proximab"><span class="galaxy-swatch" style="background:#ff9b70;box-shadow:0 0 8px #ff9b70"></span>Proxima b</button>
+      </div>
+
       <!-- Galaxy Warp Row -->
       <div class="dock-row sub" id="galaxy-bar" aria-label="Travel between galaxies"></div>
     </nav>
@@ -142,6 +169,60 @@
     <script type="module">
       import { CosmosApp, GALAXIES } from "./sim.js";
 
+      const vizCanvas = document.getElementById("viz-bars");
+      const vizCtx = vizCanvas.getContext("2d");
+      const codeCanvas = document.getElementById("code-layer");
+      const codeCtx = codeCanvas.getContext("2d");
+      let codeOverlayOn = false;
+
+      // Afterimage-inspired astrophysics syntax code layer (optional toggle)
+      const ASTRO_LINES = [
+        "orbit(earth, 1.00 * AU); // Orion-Cygnus Spur",
+        "const Teff = 5778; // G2V Sun",
+        "while (connected) pulse(source);",
+        "for (const m of galilean) orbit(jupiter, m);",
+        "if (bass > 0.55) supernova.ignite();",
+        "let m31 = approach(andromeda, 110); // km/s",
+        "const moon = tidalLock(earth, 384400);",
+        "saturn.rings(cassiniDivision, 26.73);",
+        "trappist1.habitableZone('1e', 40.7);",
+        "m87.jet(5000 * ly, relativistic);",
+        "rayleighScatter(earth.atmosphere, 0x56b4ff);",
+        "nebula.flow(curl3D(pos, time));",
+      ];
+      function resizeCodeLayer() {
+        codeCanvas.width = window.innerWidth;
+        codeCanvas.height = window.innerHeight;
+      }
+      resizeCodeLayer();
+      window.addEventListener("resize", resizeCodeLayer);
+
+      function drawCodeLayer(bands) {
+        codeCtx.clearRect(0, 0, codeCanvas.width, codeCanvas.height);
+        if (!codeOverlayOn) return;
+        const w = codeCanvas.width, h = codeCanvas.height;
+        codeCtx.font = "600 11px ui-monospace, Menlo, monospace";
+        const cols = 4;
+        const rows = Math.ceil(h / 26);
+        const colW = w / cols;
+        for (let r = 0; r < rows; r++) {
+          const bandVal = bands.spectrum[r % 32] || 0;
+          const alpha = 0.04 + bandVal * 0.24;
+          for (let c = 0; c < cols; c++) {
+            const line = ASTRO_LINES[(r * 3 + c * 5) % ASTRO_LINES.length];
+            const x = 18 + c * colW;
+            const y = 20 + r * 26;
+            codeCtx.fillStyle =
+              c % 3 === 0
+                ? `rgba(126, 214, 255, ${alpha.toFixed(3)})`
+                : c % 3 === 1
+                ? `rgba(255, 216, 138, ${alpha.toFixed(3)})`
+                : `rgba(196, 152, 255, ${alpha.toFixed(3)})`;
+            codeCtx.fillText(line, x, y);
+          }
+        }
+      }
+
       const ui = {
         eraLabel: document.getElementById("era-label"),
         whisper: document.getElementById("whisper"),
@@ -150,21 +231,75 @@
         toggleAudio: () => {
           const on = app.audio.toggle();
           btnAudio.classList.toggle("active", on);
-          btnAudio.querySelector("span").textContent = on ? "Sound On" : "Sound";
+          btnAudio.querySelector("span").textContent = on ? "Synth On" : "Synth";
+        },
+        onSpectrum: (bands) => {
+          // Draw live 32-bar equalizer in HUD
+          const w = vizCanvas.width, h = vizCanvas.height;
+          vizCtx.clearRect(0, 0, w, h);
+          const bw = w / 32;
+          for (let i = 0; i < 32; i++) {
+            const v = bands.spectrum[i] || 0;
+            const bh = Math.max(2, v * (h - 2));
+            const hue = 38 + (i / 32) * 180; // warm gold -> cyan -> violet
+            vizCtx.fillStyle = `hsla(${hue}, 92%, 72%, ${0.35 + v * 0.65})`;
+            vizCtx.fillRect(i * bw + 1, h - bh, bw - 2, bh);
+          }
+          drawCodeLayer(bands);
         },
       };
 
       const canvas = document.getElementById("cosmos");
       const app = new CosmosApp(canvas, ui);
       window.__COSMOS_APP__ = app;
+      window.__SET_CODE_OVERLAY__ = (on) => {
+        codeOverlayOn = Boolean(on);
+        btnCode.classList.toggle("active", codeOverlayOn);
+      };
 
-      // Populate galaxy warp buttons from single source of truth
+      // Music Visualizer Controls
+      const btnMusic = document.getElementById("btn-music");
+      btnMusic.addEventListener("click", async () => {
+        const playing = await app.audio.toggleMusic();
+        btnMusic.classList.toggle("active", playing);
+        btnMusic.querySelector("span").textContent = playing ? "Pause Music" : "Play Music";
+      });
+      document.getElementById("audio-file").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const ok = await app.audio.loadCustomFile(file);
+        if (ok) {
+          btnMusic.classList.add("active");
+          btnMusic.querySelector("span").textContent = "Pause Music";
+        }
+      });
+
+      const btnCode = document.getElementById("btn-code");
+      btnCode.addEventListener("click", () => {
+        codeOverlayOn = !codeOverlayOn;
+        btnCode.classList.toggle("active", codeOverlayOn);
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key.toLowerCase() === "c" && !e.metaKey && !e.ctrlKey) {
+          codeOverlayOn = !codeOverlayOn;
+          btnCode.classList.toggle("active", codeOverlayOn);
+        }
+      });
+
+      // Orion's Spur & Planet Warps
+      document.getElementById("btn-orion").addEventListener("click", () => app.warpToOrionSpur());
+      document.getElementById("btn-solar").addEventListener("click", () => app.warpToSolarSystem());
+      document.querySelectorAll("[data-planet]").forEach((btn) => {
+        btn.addEventListener("click", () => app.warpToPlanet(btn.dataset.planet));
+      });
+
+      // Populate top 6 signature galaxies in dock (all 12 live in the 3D universe)
       const galaxyBar = document.getElementById("galaxy-bar");
-      GALAXIES.forEach((g, idx) => {
+      GALAXIES.slice(0, 6).forEach((g, idx) => {
         const btn = document.createElement("button");
         btn.className = "pill small";
         btn.dataset.galaxy = String(idx);
-        btn.title = `${g.name} — ${g.type}`;
+        btn.title = `${g.name} (${g.catalog}) — ${g.distance}`;
         btn.innerHTML = `<span class="galaxy-swatch" style="background:${g.swatch};box-shadow:0 0 8px ${g.swatch}"></span>${g.name}`;
         btn.addEventListener("click", () => app.warpToGalaxy(idx));
         galaxyBar.appendChild(btn);

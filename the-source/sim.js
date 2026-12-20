@@ -14,6 +14,7 @@
  */
 
 import { CosmicAudio } from "./audio.js";
+import { PlanetarySystemsRenderer } from "./planets.js";
 import {
   NASA_META,
   NASA_GALAXIES,
@@ -21,6 +22,9 @@ import {
   NASA_BRIGHT_STARS,
   NASA_EXOPLANETS,
   NASA_COSMIC_ERAS,
+  ORION_SPUR_CENTER,
+  SOLAR_SYSTEM,
+  ORION_SPUR_EXO_SYSTEMS,
   skyToWorld,
   kelvinToRgb,
 } from "./nasa_catalog.js";
@@ -31,6 +35,9 @@ export {
   NASA_BRIGHT_STARS,
   NASA_EXOPLANETS,
   NASA_COSMIC_ERAS,
+  ORION_SPUR_CENTER,
+  SOLAR_SYSTEM,
+  ORION_SPUR_EXO_SYSTEMS,
 };
 
 // --- Deterministic seeded PRNG (Mulberry32) ---
@@ -251,18 +258,18 @@ void main() {
   float sGlow = exp(-sDist * sDist / (coreSize * coreSize * 0.24));
   float sHalo = exp(-sDist / (coreSize * 1.48)) * 0.44;
   // Delicate 4-point celestial diffraction glint on The Source core
-  float crossFlare = (exp(-abs(sDiff.y) / 0.0045) + exp(-abs(sDiff.x) / 0.0045))
-                   * exp(-sDist / (coreSize * 3.1)) * 0.24;
+  float crossFlare = (exp(-abs(sDiff.y) / 0.0040) + exp(-abs(sDiff.x) / 0.0040))
+                   * exp(-sDist / (coreSize * 2.5)) * 0.14;
 
   // Delicate breathing concentric halo rings + traveling harmonic pulse wave
   float ringTurb = fbm(vec2(cos(sAng) * 2.8 + uTime * 0.14, sin(sAng) * 2.8 - uTime * 0.09));
-  float cRing1 = exp(-pow((sDist - coreSize * 1.18) / 0.0042, 2.0)) * 0.22;
-  float cRing2 = exp(-pow((sDist - coreSize * 1.82) / 0.0052, 2.0)) * 0.14;
+  float cRing1 = exp(-pow((sDist - coreSize * 1.18) / 0.0040, 2.0)) * 0.15;
+  float cRing2 = exp(-pow((sDist - coreSize * 1.82) / 0.0050, 2.0)) * 0.09;
   float pulseR = coreSize * 0.85 + uPulse * 0.58;
-  float sRing = exp(-pow((sDist - pulseR + (ringTurb - 0.5) * 0.022) / 0.009, 2.0)) * (uPulse * 0.72);
+  float sRing = exp(-pow((sDist - pulseR + (ringTurb - 0.5) * 0.022) / 0.009, 2.0)) * (uPulse * 0.50);
 
-  vec3 sourceCol = mix(vec3(0.96, 0.60, 0.24), vec3(1.0, 0.97, 0.86), sGlow);
-  col += sourceCol * (sGlow * 0.78 + sHalo * 0.34 + crossFlare) * uSourceVis;
+  vec3 sourceCol = mix(vec3(0.96, 0.60, 0.24), vec3(1.0, 0.96, 0.84), sGlow);
+  col += sourceCol * (sGlow * 0.48 + sHalo * 0.22 + crossFlare) * uSourceVis;
   col += mix(vec3(0.42, 0.84, 1.0), vec3(1.0, 0.88, 0.54), 0.62) * (cRing1 + cRing2) * uSourceVis;
   col += mix(vec3(0.42, 0.86, 1.0), vec3(1.0, 0.88, 0.52), ringTurb) * sRing * uSourceVis;
 
@@ -438,34 +445,37 @@ export class CosmosApp {
     this.lastFrame = performance.now();
     this.autoOrbit = true;
     this.timeScale = 1.0;
-    this.glowScale = 1.22;
+    this.glowScale = 0.94;
     this.showFilaments = true;
+    this.trackedBodyId = null;
+    this.audioBands = { sub: 0, bass: 0, mid: 0, high: 0, energy: 0, beat: 0, spectrum: new Float32Array(32) };
+    this._beatCooldown = 0;
 
     // Source & Cosmic Pulse state
-    this.expansion = 1.0; // Start in full interconnected cosmic sanctuary
+    this.expansion = 1.0;
     this.targetExpansion = 1.0;
-    this.sourcePulse = 0.85;
-    this.sourcePulseRadius = 18.0;
+    this.sourcePulse = 0.0;
+    this.sourcePulseRadius = 0.0;
     this.flash = 0.0;
     this.warpStrength = 0.0;
 
-    // Active slow-motion Supernova nursery (foreground distance, loops gently when idle)
+    // Supernova starts OFF so opening view is clean, uncrowded, and easy to read
     this.nova = {
-      active: true,
-      age: 1.35,
+      active: false,
+      age: 0.0,
       origin: [-32, 16, 28],
-      autoLoop: true,
+      autoLoop: false,
     };
 
-    // Camera spherical orbit around smoothly lerped target
+    // Spacious initial framing showing Milky Way, Orion Spur & surrounding galaxies clearly
     this.camTarget = [0, 0, 0];
     this.camTargetGoal = [0, 0, 0];
     this.camYaw = 0.28;
-    this.camPitch = 0.42;
-    this.camDist = 178;
+    this.camPitch = 0.46;
+    this.camDist = 218;
     this.camYawGoal = 0.28;
-    this.camPitchGoal = 0.42;
-    this.camDistGoal = 178;
+    this.camPitchGoal = 0.46;
+    this.camDistGoal = 218;
 
     // Pointer interaction
     this.pointerDown = false;
@@ -475,10 +485,11 @@ export class CosmosApp {
     this.worldCursor = [0, 0, 0];
     this.lastViewProj = new Float32Array(16);
 
-    // Build scene buffers
+    // Build scene buffers & 3D procedural planetary systems
     this._buildFullscreenQuad();
     this._buildParticles();
     this._buildCosmicWeb();
+    this.planets = new PlanetarySystemsRenderer(gl);
     this._resize();
     this._bindEvents();
 
@@ -996,15 +1007,16 @@ export class CosmosApp {
 
   goToSource() {
     this.era = "source";
+    this.trackedBodyId = null;
     this.targetExpansion = 0.08;
     this.camTargetGoal = [0, 0, 0];
-    this.camDistGoal = 32;
+    this.camDistGoal = 38;
     this.camPitchGoal = 0.34;
     this.warpStrength = 0.85;
     this.audio.playWarp();
     this._setWhisper(
       "The Source · Singularity of Unity",
-      "All galaxies, stars, and lives return to and arise from this single luminous center."
+      "All galaxies, stars, and worlds arise from and remain connected to this single center."
     );
     this._syncUI();
   }
@@ -1045,15 +1057,16 @@ export class CosmosApp {
 
   viewCosmicWeb() {
     this.era = "web";
+    this.trackedBodyId = null;
     this.targetExpansion = 1.0;
     this.camTargetGoal = [0, 0, 0];
-    this.camDistGoal = 278;
+    this.camDistGoal = 295;
     this.camPitchGoal = 0.52;
     this.warpStrength = 0.85;
     this.audio.playWarp();
     this._setWhisper(
       "The Cosmic Web · Everything Is Connected",
-      `12 NASA-cataloged galaxies, 5 nebulae & ${NASA_EXOPLANETS.length} exoplanet systems linked back to The Source.`
+      `12 NASA galaxies, Orion's Spur planetary systems & ${NASA_EXOPLANETS.length} exoplanet hosts woven as one.`
     );
     this._syncUI();
   }
@@ -1062,6 +1075,7 @@ export class CosmosApp {
     const g = GALAXIES[index];
     if (!g) return;
     this.era = "galaxy";
+    this.trackedBodyId = null;
     this.activeGalaxyIdx = index;
     this.activeNebulaIdx = -1;
     this.targetExpansion = 1.0;
@@ -1071,6 +1085,63 @@ export class CosmosApp {
     this.warpStrength = 0.95;
     this.audio.playWarp();
     this._setWhisper(`${g.name} (${g.catalog}) · ${g.distance}`, `${g.type} — ${g.desc}`);
+    this._syncUI();
+  }
+
+  warpToOrionSpur() {
+    this.era = "orion";
+    this.trackedBodyId = null;
+    this.targetExpansion = 1.0;
+    this.camTargetGoal = [...ORION_SPUR_CENTER];
+    this.camDistGoal = 32;
+    this.camPitchGoal = 0.58;
+    this.warpStrength = 0.95;
+    this.audio.playWarp();
+    this._setWhisper(
+      "Orion–Cygnus Spur · Milky Way Local Arm",
+      "26,000 ly from Sgr A* — hosting our Solar System, Proxima Centauri (4.24 ly) & TRAPPIST-1 (40.7 ly)."
+    );
+    this._syncUI();
+  }
+
+  warpToSolarSystem() {
+    this.era = "solar";
+    this.trackedBodyId = "sun";
+    this.targetExpansion = 1.0;
+    this.camTargetGoal = [...ORION_SPUR_CENTER];
+    this.camDistGoal = 22.5;
+    this.camPitchGoal = 0.62;
+    this.warpStrength = 0.92;
+    this.audio.playWarp();
+    this._setWhisper(
+      "Our Solar System · NASA JPL Fact Sheet",
+      "8 planets + Earth's Moon + Jupiter's Galilean moons orbiting our G2V Sun in real time."
+    );
+    this._syncUI();
+  }
+
+  warpToPlanet(bodyId) {
+    const info = this.planets.getBody(bodyId);
+    if (!info) return;
+    this.era = "planet";
+    this.trackedBodyId = bodyId;
+    this.targetExpansion = 1.0;
+    this.camTargetGoal = [...info.pos];
+    const r = info.body.radius;
+    // Frame Earth & Moon together when visiting Earth, or Galilean moons when visiting Jupiter
+    this.camDistGoal =
+      bodyId === "earth" ? 2.45 :
+      bodyId === "moon" ? 0.72 :
+      bodyId === "jupiter" ? 4.4 :
+      bodyId === "saturn" ? 4.2 :
+      Math.max(1.2, r * 3.6);
+    this.camPitchGoal = bodyId === "saturn" ? 0.34 : 0.24;
+    this.warpStrength = 0.9;
+    this.audio.playWarp();
+    this._setWhisper(
+      `${info.body.name} · ${info.body.type}`,
+      `${info.system.catalog} — ${info.body.desc}`
+    );
     this._syncUI();
   }
 
@@ -1335,7 +1406,7 @@ export class CosmosApp {
       (e) => {
         e.preventDefault();
         const factor = Math.exp(e.deltaY * 0.0011);
-        this.camDistGoal = Math.max(12, Math.min(340, this.camDistGoal * factor));
+        this.camDistGoal = Math.max(0.55, Math.min(380, this.camDistGoal * factor));
       },
       { passive: false }
     );
@@ -1552,10 +1623,34 @@ export class CosmosApp {
       this.webVerts[i + 2] = bz * expScale - ripple * 0.35;
     }
 
+    // Sample real-time FFT audio bands (live soundtrack AnalyserNode or external spectrum)
+    const b = this.audio.sampleBands();
+    this.audioBands = b;
+    this._beatCooldown = Math.max(0, this._beatCooldown - dt);
+    if (b.beat > 0.52 && this._beatCooldown <= 0) {
+      this.sourcePulse = Math.max(this.sourcePulse, 0.55 + b.bass * 0.45);
+      this.sourcePulseRadius = 0.0;
+      this._beatCooldown = 1.45;
+    }
+    if (this.ui && this.ui.onSpectrum) this.ui.onSpectrum(b);
+
+    // Advance 3D Keplerian planetary orbits & keep tracked planet centered smoothly
+    if (this.planets) {
+      this.planets.update(this.time, this.expansion);
+      if (this.trackedBodyId) {
+        const info = this.planets.getBody(this.trackedBodyId);
+        if (info) {
+          this.camTargetGoal[0] = info.pos[0];
+          this.camTargetGoal[1] = info.pos[1];
+          this.camTargetGoal[2] = info.pos[2];
+        }
+      }
+    }
+
     // Update soundscape modulation
     const energy = Math.min(
       1,
-      this.sourcePulse * 0.8 + (this.nova.active ? Math.exp(-this.nova.age * 0.5) : 0) + (manipulating ? 0.35 : 0)
+      b.energy + this.sourcePulse * 0.5 + (this.nova.active ? Math.exp(-this.nova.age * 0.5) : 0) + (manipulating ? 0.35 : 0)
     );
     this.audio.update(energy, this.warpStrength, this.era);
   }
@@ -1568,13 +1663,18 @@ export class CosmosApp {
 
     const eye = this._getCameraEye();
     const view = mat4LookAt(eye, this.camTarget, [0, 1, 0]);
-    const proj = mat4Perspective((52 * Math.PI) / 180, aspect, 0.5, 1100);
+    const proj = mat4Perspective((52 * Math.PI) / 180, aspect, 0.06, 1200);
     const vp = mat4Mul(proj, view);
     this.lastViewProj = vp;
 
+    const b = this.audioBands;
     const srcScr = this._projectPointToScreen([0, 0, 0], vp);
-    const srcScale = Math.min(0.42, 7.2 / Math.max(8, srcScr[2]));
-    const srcVis = srcScr[2] > 0 ? smoothstep(-0.3, 0.1, 1.0 - Math.hypot(srcScr[0] - 0.5, srcScr[1] - 0.5) * 0.55) : 0.0;
+    const srcScale = Math.min(0.32, (6.2 / Math.max(10, srcScr[2])) * (1.0 + b.sub * 0.32));
+    // Soften The Source screen-space flare when zoomed closely into a planetary system
+    const planetDim = this.trackedBodyId ? Math.min(1.0, Math.max(0.08, (this.camDist - 3.0) / 18.0)) : 1.0;
+    const srcVis =
+      (srcScr[2] > 0 ? smoothstep(-0.3, 0.1, 1.0 - Math.hypot(srcScr[0] - 0.5, srcScr[1] - 0.5) * 0.55) : 0.0) *
+      planetDim;
 
     const novaScr = this.nova.active
       ? this._projectPointToScreen(this.nova.origin, vp)
@@ -1587,7 +1687,7 @@ export class CosmosApp {
     gl.bindVertexArray(this.bgVao);
     gl.uniform1f(gl.getUniformLocation(this.bgProg, "uTime"), this.time);
     gl.uniform2f(gl.getUniformLocation(this.bgProg, "uRes"), w, h);
-    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uPulse"), this.sourcePulse);
+    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uPulse"), Math.min(1.15, this.sourcePulse + b.bass * 0.35));
     gl.uniform1f(gl.getUniformLocation(this.bgProg, "uFlash"), this.flash);
     gl.uniform2f(gl.getUniformLocation(this.bgProg, "uSourceScreen"), srcScr[0], srcScr[1]);
     gl.uniform1f(gl.getUniformLocation(this.bgProg, "uSourceVis"), srcVis);
@@ -1612,24 +1712,29 @@ export class CosmosApp {
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.webVerts);
       gl.uniformMatrix4fv(gl.getUniformLocation(this.lnProg, "uViewProj"), false, vp);
       gl.uniform1f(gl.getUniformLocation(this.lnProg, "uTime"), this.time);
-      gl.uniform1f(gl.getUniformLocation(this.lnProg, "uPulse"), this.sourcePulse);
+      gl.uniform1f(gl.getUniformLocation(this.lnProg, "uPulse"), Math.min(1.2, this.sourcePulse + b.mid * 0.45));
       gl.uniform1f(gl.getUniformLocation(this.lnProg, "uPulseRadius"), this.sourcePulseRadius);
-      gl.uniform1f(gl.getUniformLocation(this.lnProg, "uOpacity"), lerp(0.58, 0.46, this.expansion));
+      gl.uniform1f(gl.getUniformLocation(this.lnProg, "uOpacity"), lerp(0.52, 0.40, this.expansion) * (0.45 + 0.55 * planetDim));
       gl.drawArrays(gl.LINES, 0, this.webVertCount);
     }
 
-    // 3. Stars, Galaxies, Primordial Source Seed & Deep Field
+    // 3. Stars, Galaxies, Nebulae, Jets & NASA Exoplanet Beacons
     gl.useProgram(this.ptProg);
     gl.bindVertexArray(this.ptVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.posBuf);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.pos);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.ptProg, "uViewProj"), false, vp);
     gl.uniform1f(gl.getUniformLocation(this.ptProg, "uPixelRatio"), this.dpr);
-    gl.uniform1f(gl.getUniformLocation(this.ptProg, "uGlowScale"), this.glowScale);
+    gl.uniform1f(gl.getUniformLocation(this.ptProg, "uGlowScale"), this.glowScale * (1.0 + b.high * 0.24));
     gl.uniform1f(gl.getUniformLocation(this.ptProg, "uExpansion"), this.expansion);
-    gl.uniform1f(gl.getUniformLocation(this.ptProg, "uPulse"), this.sourcePulse);
+    gl.uniform1f(gl.getUniformLocation(this.ptProg, "uPulse"), Math.min(1.1, this.sourcePulse + b.bass * 0.28));
     gl.uniform1f(gl.getUniformLocation(this.ptProg, "uPulseRadius"), this.sourcePulseRadius);
     gl.drawArrays(gl.POINTS, 0, this.particleCount);
+
+    // 4. Procedural 3D Planets, Moons, Saturn/Uranus Rings & Keplerian Orbits (Orion's Spur)
+    if (this.planets) {
+      this.planets.render(vp, eye, this.time, this.expansion, b.energy);
+    }
   }
 
   _loop(now) {

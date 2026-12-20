@@ -457,3 +457,57 @@ input[type="range"]::-webkit-slider-thumb {
   .pill { padding: 0 10px; font-size: 10.5px; }
   .pill.small { padding: 0 9px; font-size: 10px; }
 }
+
+/* Afterimage-inspired subtle syntax code overlay & live FFT music visualizer pill */
+#code-layer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 3;
+}
+.viz-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px 3px 4px;
+  border-radius: 999px;
+  background: rgba(10, 14, 30, 0.72);
+  border: 1px solid rgba(255, 224, 152, 0.24);
+  backdrop-filter: blur(12px);
+}
+.viz-pill .icon-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 8px;
+}
+.viz-pill .music-btn.active {
+  color: #ffd98a;
+  text-shadow: 0 0 12px rgba(255, 217, 138, 0.6);
+}
+#viz-bars {
+  display: block;
+  border-radius: 4px;
+  opacity: 0.92;
+}
+.file-btn {
+  cursor: pointer;
+  font-size: 11px;
+  opacity: 0.8;
+}
+.file-btn:hover {
+  opacity: 1;
+}
+
+/* Clean readable whisper glass pill & hide overlapping bottom-left hint */
+.hint {
+  display: none !important;
+}
+.whisper {
+  background: rgba(6, 9, 22, 0.52);
+  border: 1px solid rgba(255, 228, 170, 0.14);
+  backdrop-filter: blur(10px);
+  padding: 8px 20px;
+  border-radius: 14px;
+}

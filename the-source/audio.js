@@ -1,7 +1,9 @@
 /**
- * Procedural Web Audio API Cosmic Soundscape
- * Serene harmonic drone + resonant supernova + soft warp + Source pulse.
- * Zero external audio files — purely synthesized mathematically in real time.
+ * Interactive Web Audio API Music Visualizer + Procedural Cosmic Soundscape
+ * - Plays embedded soundtrack (./soundtrack.mp3) or user-loaded audio file through AnalyserNode
+ * - Extracts real-time sub-bass, bass, mid, high, overall energy, beat/onset, and 32-band spectrum
+ * - Supports external deterministic band injection (for offline 1:1 FFT video rendering)
+ * - Falls back gracefully to procedural cosmic synth when desired
  */
 
 export class CosmicAudio {
@@ -10,9 +12,33 @@ export class CosmicAudio {
     this.master = null;
     this.droneGain = null;
     this.filter = null;
+    this.analyser = null;
+    this.freqData = null;
+
+    // Soundtrack player
+    this.audioEl = null;
+    this.mediaSource = null;
+    this.musicGain = null;
+    this.musicPlaying = false;
+    this.trackUrl = "./soundtrack.mp3";
+
+    // Procedural synth state
     this.oscList = [];
     this.enabled = false;
     this.initialized = false;
+
+    // Smoothed visualizer bands
+    this.bands = {
+      sub: 0,
+      bass: 0,
+      mid: 0,
+      high: 0,
+      energy: 0,
+      beat: 0,
+      spectrum: new Float32Array(32),
+    };
+    this._prevBass = 0;
+    this._externalBands = null;
   }
 
   init() {
@@ -24,13 +50,18 @@ export class CosmicAudio {
     this.master = this.ctx.createGain();
     this.master.gain.value = 0.0;
 
-    // Warm low-pass shaping
+    // Shared FFT AnalyserNode for live audio-reactive visuals
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 512;
+    this.analyser.smoothingTimeConstant = 0.78;
+    this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+
+    // Warm low-pass shaping for procedural synth
     this.filter = this.ctx.createBiquadFilter();
     this.filter.type = "lowpass";
     this.filter.frequency.value = 520;
     this.filter.Q.value = 1.2;
 
-    // Simple silky algorithmic delay/reverb shimmer
     const delayL = this.ctx.createDelay(2.0);
     const delayR = this.ctx.createDelay(2.0);
     delayL.delayTime.value = 0.43;
@@ -53,17 +84,17 @@ export class CosmicAudio {
     delayR.connect(wet);
     wet.connect(this.master);
 
-    this.master.connect(this.ctx.destination);
+    this.master.connect(this.analyser);
+    this.analyser.connect(this.ctx.destination);
 
-    // Harmonic Source drone: fundamental + fifth + octave + ninth (warm open D2/A2/D3/E3/A3/F#4)
+    // Harmonic Source drone
     this.droneGain = this.ctx.createGain();
-    this.droneGain.gain.value = 0.24;
+    this.droneGain.gain.value = 0.22;
     this.droneGain.connect(this.filter);
 
     const freqs = [55.0, 82.41, 110.0, 164.81, 220.0, 277.18];
     const gains = [0.34, 0.20, 0.16, 0.08, 0.05, 0.025];
     const types = ["sine", "sine", "triangle", "sine", "sine", "sine"];
-
     freqs.forEach((f, i) => {
       const osc = this.ctx.createOscillator();
       const g = this.ctx.createGain();
@@ -71,7 +102,6 @@ export class CosmicAudio {
       osc.frequency.value = f;
       g.gain.value = gains[i];
 
-      // Gentle slow detune LFO for living cosmic breathing
       const lfo = this.ctx.createOscillator();
       const lfoG = this.ctx.createGain();
       lfo.type = "sine";
@@ -87,20 +117,137 @@ export class CosmicAudio {
       this.oscList.push({ osc, g, baseFreq: f });
     });
 
+    // Music track HTMLAudioElement routed into AnalyserNode
+    this.audioEl = new Audio(this.trackUrl);
+    this.audioEl.crossOrigin = "anonymous";
+    this.audioEl.loop = true;
+    this.audioEl.preload = "auto";
+    this.musicGain = this.ctx.createGain();
+    this.musicGain.gain.value = 0.88;
+    this.mediaSource = this.ctx.createMediaElementSource(this.audioEl);
+    this.mediaSource.connect(this.musicGain);
+    this.musicGain.connect(this.analyser);
+
     this.initialized = true;
   }
 
+  /** Toggle the embedded soundtrack + live FFT visualizer */
+  async toggleMusic() {
+    if (!this.initialized) this.init();
+    if (!this.ctx || !this.audioEl) return false;
+    if (this.ctx.state === "suspended") await this.ctx.resume();
+
+    if (this.musicPlaying) {
+      this.audioEl.pause();
+      this.musicPlaying = false;
+    } else {
+      // Mute procedural drone so the soundtrack plays cleanly
+      if (this.enabled) this.toggle();
+      try {
+        await this.audioEl.play();
+        this.musicPlaying = true;
+      } catch (err) {
+        console.warn("Audio playback blocked:", err);
+        this.musicPlaying = false;
+      }
+    }
+    return this.musicPlaying;
+  }
+
+  /** Load a user-selected custom audio file into the visualizer */
+  async loadCustomFile(file) {
+    if (!this.initialized) this.init();
+    if (!this.audioEl) return false;
+    const url = URL.createObjectURL(file);
+    this.audioEl.src = url;
+    this.audioEl.currentTime = 0;
+    if (this.ctx.state === "suspended") await this.ctx.resume();
+    if (this.enabled) this.toggle();
+    await this.audioEl.play();
+    this.musicPlaying = true;
+    return true;
+  }
+
+  /** Toggle procedural cosmic drone synth */
   toggle() {
     if (!this.initialized) this.init();
     if (!this.ctx) return false;
-    if (this.ctx.state === "suspended") {
-      this.ctx.resume();
-    }
+    if (this.ctx.state === "suspended") this.ctx.resume();
     this.enabled = !this.enabled;
+    if (this.enabled && this.musicPlaying && this.audioEl) {
+      this.audioEl.pause();
+      this.musicPlaying = false;
+    }
     const now = this.ctx.currentTime;
     this.master.gain.cancelScheduledValues(now);
-    this.master.gain.setTargetAtTime(this.enabled ? 0.55 : 0.0, now, 0.45);
+    this.master.gain.setTargetAtTime(this.enabled ? 0.50 : 0.0, now, 0.45);
     return this.enabled;
+  }
+
+  /** Inject deterministic FFT bands during offline video rendering */
+  setExternalBands(ext) {
+    this._externalBands = ext;
+  }
+
+  /** Sample current FFT bands (live AnalyserNode or external override) */
+  sampleBands() {
+    if (this._externalBands) {
+      const e = this._externalBands;
+      this.bands.sub = e.sub || 0;
+      this.bands.bass = e.bass || 0;
+      this.bands.mid = e.mid || 0;
+      this.bands.high = e.high || 0;
+      this.bands.energy = e.energy || 0;
+      this.bands.beat = e.beat || 0;
+      if (e.spectrum && e.spectrum.length === 32) {
+        for (let i = 0; i < 32; i++) this.bands.spectrum[i] = e.spectrum[i];
+      }
+      return this.bands;
+    }
+
+    if (!this.analyser || (!this.musicPlaying && !this.enabled)) {
+      // Gentle decay to rest when silent
+      this.bands.sub *= 0.90;
+      this.bands.bass *= 0.90;
+      this.bands.mid *= 0.90;
+      this.bands.high *= 0.90;
+      this.bands.energy *= 0.90;
+      this.bands.beat *= 0.84;
+      for (let i = 0; i < 32; i++) this.bands.spectrum[i] *= 0.88;
+      return this.bands;
+    }
+
+    this.analyser.getByteFrequencyData(this.freqData);
+    const avg = (a, b) => {
+      let s = 0;
+      for (let i = a; i < b; i++) s += this.freqData[i];
+      return s / Math.max(1, (b - a) * 255);
+    };
+
+    const sub = avg(0, 4);
+    const bass = avg(2, 12);
+    const mid = avg(12, 56);
+    const high = avg(56, 140);
+    const energy = sub * 0.25 + bass * 0.35 + mid * 0.28 + high * 0.12;
+    const onset = Math.max(0, bass - this._prevBass * 1.12 - 0.04);
+    this._prevBass = this._prevBass * 0.82 + bass * 0.18;
+
+    this.bands.sub = this.bands.sub * 0.65 + sub * 0.35;
+    this.bands.bass = this.bands.bass * 0.60 + bass * 0.40;
+    this.bands.mid = this.bands.mid * 0.65 + mid * 0.35;
+    this.bands.high = this.bands.high * 0.65 + high * 0.35;
+    this.bands.energy = this.bands.energy * 0.65 + energy * 0.35;
+    this.bands.beat = Math.min(1, Math.max(this.bands.beat * 0.82, onset * 3.8));
+
+    // Downsample 128 bins -> 32 logarithmic visualizer bars
+    for (let i = 0; i < 32; i++) {
+      const start = Math.floor(Math.pow(1.17, i)) - 1;
+      const end = Math.max(start + 1, Math.floor(Math.pow(1.17, i + 1)) - 1);
+      const val = avg(Math.min(200, start), Math.min(220, end));
+      this.bands.spectrum[i] = this.bands.spectrum[i] * 0.55 + val * 0.45;
+    }
+
+    return this.bands;
   }
 
   update(energy, warpStrength, cosmicEra) {
@@ -108,11 +255,7 @@ export class CosmicAudio {
     const now = this.ctx.currentTime;
     const targetCutoff =
       360 + energy * 1400 + warpStrength * 750 + (cosmicEra === "source" ? 180 : 0);
-    this.filter.frequency.setTargetAtTime(
-      Math.min(3600, targetCutoff),
-      now,
-      0.18
-    );
+    this.filter.frequency.setTargetAtTime(Math.min(3600, targetCutoff), now, 0.18);
   }
 
   playSourcePulse() {
@@ -138,8 +281,6 @@ export class CosmicAudio {
   playSupernova() {
     if (!this.initialized || !this.enabled) return;
     const now = this.ctx.currentTime;
-
-    // Deep sub-bass implosion -> booming shockwave
     const sub = this.ctx.createOscillator();
     const subG = this.ctx.createGain();
     sub.type = "sine";
@@ -152,32 +293,6 @@ export class CosmicAudio {
     subG.connect(this.master);
     sub.start(now);
     sub.stop(now + 3.6);
-
-    // Filtered white noise burst for relativistic ejecta rush
-    const len = Math.floor(this.ctx.sampleRate * 2.8);
-    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.9));
-    }
-    const noise = this.ctx.createBufferSource();
-    noise.buffer = buf;
-    const nf = this.ctx.createBiquadFilter();
-    nf.type = "bandpass";
-    nf.frequency.setValueAtTime(220, now);
-    nf.frequency.exponentialRampToValueAtTime(1800, now + 0.28);
-    nf.frequency.exponentialRampToValueAtTime(140, now + 2.6);
-    nf.Q.value = 0.8;
-    const ng = this.ctx.createGain();
-    ng.gain.setValueAtTime(0.001, now);
-    ng.gain.exponentialRampToValueAtTime(0.26, now + 0.14);
-    ng.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
-    noise.connect(nf);
-    nf.connect(ng);
-    ng.connect(this.filter);
-    noise.start(now);
-
-    // Shimmering birth chime
     this.playSourcePulse();
   }
 
