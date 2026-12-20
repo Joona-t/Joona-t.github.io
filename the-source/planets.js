@@ -696,14 +696,14 @@ export class PlanetarySystemsRenderer {
    * Prevents ANY star, planet, moon, or ring plane from ever passing through the camera lens!
    */
   resolveCameraCollision(eye, expansion) {
-    if (expansion < 0.25) return eye;
+    if (expansion < 0.48) return eye;
+    const planetScale = Math.min(1.0, (expansion - 0.48) / 0.40);
     const out = [eye[0], eye[1], eye[2]];
-    // Two relaxation passes guarantee clearance even when a moon & planet are nearby
     for (let pass = 0; pass < 2; pass++) {
       for (const [id, pos] of this.bodyPos.entries()) {
         const meta = this.bodyMeta.get(id);
         if (!meta) continue;
-        const rad = meta.body.radius * expansion;
+        const rad = meta.body.radius * planetScale;
         // Ringed planets & gas giants get extra generous clearance bubble
         const safeR = rad * (meta.body.hasRings ? 2.15 : 1.58) + 0.16;
         const dx = out[0] - pos[0];
@@ -726,7 +726,9 @@ export class PlanetarySystemsRenderer {
   }
 
   render(vp, camPos, time, expansion, audioEnergy) {
-    if (expansion < 0.25) return;
+    // Planets & stars only condense into Orion's Spur AFTER the Big Bang expands galaxies into place!
+    if (expansion < 0.48) return;
+    const planetScale = Math.min(1.0, (expansion - 0.48) / 0.40);
     const gl = this.gl;
 
     // 1. Subtle glowing Keplerian orbital paths (additive)
@@ -786,7 +788,7 @@ export class PlanetarySystemsRenderer {
     const atmoList = [];
 
     const drawSphere = (body, pos, starPos) => {
-      const r = body.radius * expansion;
+      const r = body.radius * planetScale;
       const tilt = ((body.tiltDeg || 0) * Math.PI) / 180;
       gl.uniform3fv(loc("uCenter"), pos);
       gl.uniform1f(loc("uRadius"), r);
@@ -833,7 +835,7 @@ export class PlanetarySystemsRenderer {
       gl.bindVertexArray(this.ringVao);
       gl.uniformMatrix4fv(gl.getUniformLocation(this.ringProg, "uViewProj"), false, vp);
       for (const { p, pPos, starPos } of ringed) {
-        const r = p.radius * expansion;
+        const r = p.radius * planetScale;
         gl.uniform3fv(gl.getUniformLocation(this.ringProg, "uCenter"), pPos);
         gl.uniform1f(gl.getUniformLocation(this.ringProg, "uPlanetRadius"), r);
         gl.uniform3fv(gl.getUniformLocation(this.ringProg, "uLightPos"), starPos);

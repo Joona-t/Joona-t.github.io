@@ -208,6 +208,8 @@ uniform float uNovaAge;
 uniform float uNovaActive;
 uniform float uNovaScale;
 uniform float uDarkMatter;
+uniform float uExpansion;
+uniform float uCharge;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -246,10 +248,12 @@ void main() {
   float n2 = fbm(uv * 2.6 - vec2(t * 0.7, t * 0.4) + n1 * 0.85);
   float n3 = fbm(uv * 4.2 + vec2(0.0, t));
 
-  vec3 col = vec3(0.004, 0.006, 0.016);
-  col += vec3(0.038, 0.028, 0.095) * pow(n1, 2.2) * 0.46;
-  col += vec3(0.016, 0.062, 0.115) * pow(n2, 2.5) * 0.36;
-  col += vec3(0.072, 0.030, 0.078) * smoothstep(0.54, 0.96, n2 * n3 * 1.75) * 0.28;
+  // Before the Big Bang (uExpansion ~ 0), space is pure pitch-black void — ONLY the condensed ball of light exists!
+  float skyVis = smoothstep(0.06, 0.52, uExpansion);
+  vec3 col = mix(vec3(0.001, 0.001, 0.003), vec3(0.004, 0.006, 0.016), skyVis);
+  col += vec3(0.038, 0.028, 0.095) * pow(n1, 2.2) * 0.46 * skyVis;
+  col += vec3(0.016, 0.062, 0.115) * pow(n2, 2.5) * 0.36 * skyVis;
+  col += vec3(0.072, 0.030, 0.078) * smoothstep(0.54, 0.96, n2 * n3 * 1.75) * 0.28 * skyVis;
 
   // Optional Dark Matter NFW Halo & Gravitational Lensing Field overlay
   if (uDarkMatter > 0.01) {
@@ -261,27 +265,29 @@ void main() {
     col += vec3(0.18, 0.12, 0.48) * (nfw * 0.36 + webField * 0.34 + lensRing) * uDarkMatter;
   }
 
-  // Soft radiant halo around The Source (0,0,0) projected to screen
+  // Soft radiant halo around The Source (0,0,0) — intensifies dramatically when charging into the Big Bang!
   vec2 sDiff = (vUv - uSourceScreen) * aspect;
   float sDist = length(sDiff);
   float sAng = atan(sDiff.y, sDiff.x);
-  float breathe = 0.94 + 0.06 * sin(uTime * 1.25);
-  float coreSize = max(0.038, uSourceScale * breathe);
-  float sGlow = exp(-sDist * sDist / (coreSize * coreSize * 0.24));
-  float sHalo = exp(-sDist / (coreSize * 1.48)) * 0.44;
-  // Delicate 4-point celestial diffraction glint on The Source core
-  float crossFlare = (exp(-abs(sDiff.y) / 0.0040) + exp(-abs(sDiff.x) / 0.0040))
-                   * exp(-sDist / (coreSize * 2.5)) * 0.14;
+  float charge = clamp(uCharge, 0.0, 1.5);
+  float tremble = 1.0 + charge * 0.06 * sin(uTime * 24.0);
+  float breathe = (0.94 + 0.06 * sin(uTime * 1.25)) * tremble;
+  float coreSize = max(0.028, uSourceScale * breathe * (1.0 + charge * 0.65));
+  float sGlow = exp(-sDist * sDist / (coreSize * coreSize * (0.20 + charge * 0.12)));
+  float sHalo = exp(-sDist / (coreSize * (1.35 + charge * 1.1))) * (0.42 + charge * 0.85);
+  // Delicate 4-point celestial diffraction glint (blazes bright right before the Bang!)
+  float crossFlare = (exp(-abs(sDiff.y) / (0.0036 + charge * 0.003)) + exp(-abs(sDiff.x) / (0.0036 + charge * 0.003)))
+                   * exp(-sDist / (coreSize * (2.4 + charge * 2.6))) * (0.14 + charge * 0.85);
 
-  // Delicate breathing concentric halo rings + traveling harmonic pulse wave
+  // Delicate breathing concentric halo rings (appear as universe expands, contract inward during pre-bang charge)
   float ringTurb = fbm(vec2(cos(sAng) * 2.8 + uTime * 0.14, sin(sAng) * 2.8 - uTime * 0.09));
-  float cRing1 = exp(-pow((sDist - coreSize * 1.18) / 0.0040, 2.0)) * 0.15;
-  float cRing2 = exp(-pow((sDist - coreSize * 1.82) / 0.0050, 2.0)) * 0.09;
+  float cRing1 = exp(-pow((sDist - coreSize * 1.18) / 0.0040, 2.0)) * 0.15 * skyVis;
+  float cRing2 = exp(-pow((sDist - coreSize * 1.82) / 0.0050, 2.0)) * 0.09 * skyVis;
   float pulseR = coreSize * 0.85 + uPulse * 0.58;
-  float sRing = exp(-pow((sDist - pulseR + (ringTurb - 0.5) * 0.022) / 0.009, 2.0)) * (uPulse * 0.50);
+  float sRing = exp(-pow((sDist - pulseR + (ringTurb - 0.5) * 0.022) / 0.009, 2.0)) * (uPulse * 0.50) * skyVis;
 
-  vec3 sourceCol = mix(vec3(0.96, 0.60, 0.24), vec3(1.0, 0.96, 0.84), sGlow);
-  col += sourceCol * (sGlow * 0.48 + sHalo * 0.22 + crossFlare) * uSourceVis;
+  vec3 sourceCol = mix(vec3(0.96, 0.62, 0.24), vec3(1.0, 0.98, 0.92), clamp(sGlow + charge * 0.45, 0.0, 1.0));
+  col += sourceCol * (sGlow * (0.48 + charge * 2.2) + sHalo * (0.22 + charge * 0.65) + crossFlare) * uSourceVis;
   col += mix(vec3(0.42, 0.84, 1.0), vec3(1.0, 0.88, 0.54), 0.62) * (cRing1 + cRing2) * uSourceVis;
   col += mix(vec3(0.42, 0.86, 1.0), vec3(1.0, 0.88, 0.52), ringTurb) * sRing * uSourceVis;
 
@@ -457,8 +463,8 @@ export class CosmosApp {
     this.ptProg = createProgram(gl, PARTICLE_VS, PARTICLE_FS);
     this.lnProg = createProgram(gl, LINE_VS, LINE_FS);
 
-    // State machine: opens cleanly from the Big Bang blooming smoothly into the Living Universe
-    this.era = "bigbang";
+    // State machine: starts as ONE pure condensed ball of light in black void, charges ever brighter, then ERUPTS in the Big Bang!
+    this.era = "singularity";
     this.activeTool = "orbit";
     this.activeGalaxyIdx = 0;
     this.time = 0;
@@ -468,35 +474,37 @@ export class CosmosApp {
     this.glowScale = 0.92;
     this.showFilaments = true;
     this.trackedBodyId = null;
-    this.darkMatterMode = 0; // 0 = Optical (DM gravity ON), 1 = NFW Halo Visible, 2 = No Dark Matter (Keplerian fly-apart)
+    this.darkMatterMode = 0;
     this.audioBands = { sub: 0, bass: 0, mid: 0, high: 0, energy: 0, beat: 0, spectrum: new Float32Array(32) };
     this._beatCooldown = 0;
 
-    // Clean Big Bang creation bloom on startup (crisp pinpoint -> expanding cosmic web, zero harsh blowout)
-    this.expansion = 0.02;
-    this.targetExpansion = 1.0;
-    this.sourcePulse = 0.72;
+    // Pre-Bang Singularity: ALL stars, galaxies, nebulae & planets start collapsed inside (0,0,0)!
+    this.expansion = 0.001;
+    this.targetExpansion = 0.001;
+    this.singularityCharge = 0.12;
+    this.autoBigBangTimer = 3.8; // Auto-erupts into the Big Bang after charging ever brighter!
+    this.sourcePulse = 0.0;
     this.sourcePulseRadius = 0.0;
-    this.flash = 0.34;
+    this.flash = 0.0;
     this.warpStrength = 0.0;
 
-    // Supernova starts OFF so opening view is clean, uncrowded, and easy to read
+    // Supernova starts OFF until the Big Bang erupts (or user triggers one)
     this.nova = {
       active: false,
       age: 0.0,
-      origin: [-32, 16, 28],
+      origin: [0, 0, 0],
       autoLoop: false,
     };
 
-    // Spacious initial framing showing Milky Way, Orion Spur & surrounding galaxies clearly
+    // Intimate opening framing on the single condensed ball of light in pitch-black void
     this.camTarget = [0, 0, 0];
     this.camTargetGoal = [0, 0, 0];
-    this.camYaw = 0.28;
-    this.camPitch = 0.46;
-    this.camDist = 218;
-    this.camYawGoal = 0.28;
-    this.camPitchGoal = 0.46;
-    this.camDistGoal = 218;
+    this.camYaw = 0.24;
+    this.camPitch = 0.34;
+    this.camDist = 48;
+    this.camYawGoal = 0.24;
+    this.camPitchGoal = 0.34;
+    this.camDistGoal = 48;
 
     // Pointer interaction
     this.pointerDown = false;
@@ -521,8 +529,8 @@ export class CosmosApp {
     this.activeEraIdx = NASA_COSMIC_ERAS.length - 1;
     this._syncUI();
     this._setWhisper(
-      "The Source · NASA Living Universe",
-      `12 cataloged galaxies, 5 JWST/Hubble nebulae & ${NASA_EXOPLANETS.length} NASA Exoplanet Archive systems linked as one.`
+      "The Source · Primordial Singularity",
+      "Before space, before time — one condensed point of infinite light preparing to erupt into the cosmos."
     );
 
     requestAnimationFrame((t) => this._loop(t));
@@ -834,9 +842,10 @@ export class CosmosApp {
       this.home[idx * 3] = hx;
       this.home[idx * 3 + 1] = hy;
       this.home[idx * 3 + 2] = hz;
-      this.pos[idx * 3] = hx;
-      this.pos[idx * 3 + 1] = hy;
-      this.pos[idx * 3 + 2] = hz;
+      // Start tightly condensed inside the singular ball of light at (0,0,0)
+      this.pos[idx * 3] = hx * 0.14;
+      this.pos[idx * 3 + 1] = hy * 0.14;
+      this.pos[idx * 3 + 2] = hz * 0.14;
 
       const warm = rng();
       this.color[idx * 3] = 1.0;
@@ -858,9 +867,10 @@ export class CosmosApp {
       this.home[idx * 3] = x;
       this.home[idx * 3 + 1] = y;
       this.home[idx * 3 + 2] = z;
-      this.pos[idx * 3] = x;
-      this.pos[idx * 3 + 1] = y;
-      this.pos[idx * 3 + 2] = z;
+      // Deep-field stars also emerge OUT of the Big Bang — ZERO stars sit outside beforehand!
+      this.pos[idx * 3] = x * this.expansion;
+      this.pos[idx * 3 + 1] = y * this.expansion;
+      this.pos[idx * 3 + 2] = z * this.expansion;
 
       const temp = rng();
       this.color[idx * 3] = lerp(0.66, 1.0, temp);
@@ -1027,51 +1037,67 @@ export class CosmosApp {
   // --- Public Era & Interaction Actions ---
 
   goToSource() {
-    this.era = "source";
+    this.era = "singularity";
     this.trackedBodyId = null;
-    this.targetExpansion = 0.08;
+    this.autoBigBangTimer = -1; // Stay peacefully condensed until user clicks Big Bang
+    this.targetExpansion = 0.001;
+    this.singularityCharge = 0.45;
+    this.nova.active = false;
     this.camTargetGoal = [0, 0, 0];
-    this.camDistGoal = 38;
+    this.camDistGoal = 42;
     this.camPitchGoal = 0.34;
     this.warpStrength = 0.85;
     this.audio.playWarp();
     this._setWhisper(
-      "The Source · Singularity of Unity",
-      "All galaxies, stars, and worlds arise from and remain connected to this single center."
+      "The Source · Primordial Singularity",
+      "Every galaxy, star, and world condensed into one blazing point of light. Click Big Bang to erupt."
     );
     this._syncUI();
   }
 
   triggerBigBang() {
     this.era = "bigbang";
-    // Brief collapse to Source followed by explosive creation bloom
-    this.expansion = 0.015;
+    this.trackedBodyId = null;
+    this.autoBigBangTimer = -1;
+    // Start strictly from condensed singularity -> erupt outward like a colossal cosmic supernova!
+    this.expansion = 0.002;
     this.targetExpansion = 1.0;
-    this.flash = 0.92;
+    this.singularityCharge = 1.15;
+    this.flash = 0.85;
     this.sourcePulse = 1.0;
     this.sourcePulseRadius = 0.0;
+    // Fire a colossal supernova-style plasma shockwave centered dead at (0,0,0)!
+    this.nova.active = true;
+    this.nova.autoLoop = false;
+    this.nova.age = 0.0;
+    this.nova.origin = [0, 0, 0];
     this.camTargetGoal = [0, 0, 0];
-    this.camDistGoal = 178;
-    this.camPitchGoal = 0.38;
+    this.camDistGoal = 215;
+    this.camPitchGoal = 0.44;
     this.warpStrength = 1.0;
     this.audio.playSupernova();
 
-    // Give every galactic star a joyous outward primordial expansion impulse
-    for (let i = 0; i < this.bgStart; i++) {
+    // Blast EVERY star & galaxy particle radially outward from (0,0,0)
+    for (let i = 0; i < this.particleCount; i++) {
       const i3 = i * 3;
-      const hx = this.home[i3];
-      const hy = this.home[i3 + 1];
-      const hz = this.home[i3 + 2];
-      const d = Math.hypot(hx, hy, hz) || 1;
-      const kick = 0.4 + Math.random() * 0.9;
-      this.vel[i3] += (hx / d) * kick;
-      this.vel[i3 + 1] += (hy / d) * kick;
-      this.vel[i3 + 2] += (hz / d) * kick;
+      this.pos[i3] = this.home[i3] * 0.002;
+      this.pos[i3 + 1] = this.home[i3 + 1] * 0.002;
+      this.pos[i3 + 2] = this.home[i3 + 2] * 0.002;
+      if (i < this.bgStart) {
+        const hx = this.home[i3];
+        const hy = this.home[i3 + 1];
+        const hz = this.home[i3 + 2];
+        const d = Math.hypot(hx, hy, hz) || 1;
+        const kick = 0.65 + Math.random() * 1.25;
+        this.vel[i3] = (hx / d) * kick;
+        this.vel[i3 + 1] = (hy / d) * kick;
+        this.vel[i3 + 2] = (hz / d) * kick;
+      }
     }
 
     this._setWhisper(
       "The Big Bang · Birth of Space, Time & Stars",
-      "From stillness blooms the cosmos — matter weaves itself into galaxies joined by filaments of light."
+      "From one blazing singularity erupts the entire cosmos — galaxies, stars, nebulae, and worlds."
     );
     this._syncUI();
   }
@@ -1497,8 +1523,25 @@ export class CosmosApp {
     const sdt = dt * this.timeScale;
     this.time += sdt;
 
-    // Smooth camera & expansion transitions
-    this.expansion = lerp(this.expansion, this.targetExpansion, Math.min(1, dt * 1.45));
+    // Pre-Bang Singularity charging sequence: radiates ever brighter, then auto-erupts in the Big Bang!
+    if (this.era === "singularity") {
+      if (this.autoBigBangTimer > 0) {
+        this.autoBigBangTimer -= dt;
+        const prog = Math.max(0, Math.min(1, 1.0 - this.autoBigBangTimer / 3.8));
+        this.singularityCharge = 0.12 + Math.pow(prog, 1.65) * 1.15;
+        if (this.autoBigBangTimer <= 0) {
+          this.triggerBigBang();
+        }
+      } else {
+        this.singularityCharge = lerp(this.singularityCharge, 0.55 + 0.15 * Math.sin(this.time * 2.4), Math.min(1, dt * 2.5));
+      }
+    } else {
+      this.singularityCharge *= Math.exp(-dt * 1.85);
+    }
+
+    // Smooth camera & expansion transitions (slightly slower organic expansion bloom right after the Bang)
+    const expSpeed = this.era === "bigbang" && this.expansion < 0.75 ? 0.52 : 1.45;
+    this.expansion = lerp(this.expansion, this.targetExpansion, Math.min(1, dt * expSpeed));
     this.flash *= Math.exp(-dt * 2.1);
     this.warpStrength *= Math.exp(-dt * 1.6);
 
@@ -1615,11 +1658,12 @@ export class CosmosApp {
         ty += Math.cos(t * 0.28 + p * 1.2) * 1.8 * exp;
         tz += Math.sin(t * 0.32 - p * 0.7) * 2.2 * exp;
       } else if (gid === -2) {
-        // Sacred Source particles always breathe around origin (0,0,0)
+        // Sacred Source particles stay tightly condensed inside the singularity when exp ~ 0!
         const sAng = t * 0.28;
         const cs = Math.cos(sAng);
         const sn = Math.sin(sAng);
-        const breathe = 0.85 + 0.18 * Math.sin(t * 1.35 + i * 0.03);
+        const condense = lerp(0.14, 1.0, smoothstep(0.02, 0.35, exp));
+        const breathe = (0.85 + 0.18 * Math.sin(t * 1.35 + i * 0.03)) * condense;
         tx = (this.home[i3] * cs - this.home[i3 + 2] * sn) * breathe;
         ty = this.home[i3 + 1] * breathe;
         tz = (this.home[i3] * sn + this.home[i3 + 2] * cs) * breathe;
@@ -1662,8 +1706,17 @@ export class CosmosApp {
       this.pos[i3 + 2] += this.vel[i3 + 2] * (dt * 24.0);
     }
 
-    // Scale & gently undulate living cosmic web filaments with expansion
-    const expScale = lerp(0.18, 1.0, exp);
+    // Expand deep-field background stars radially OUT of the Big Bang (ZERO stars sit outside before the Bang!)
+    const bgExp = smoothstep(0.02, 0.88, exp);
+    for (let i = this.bgStart; i < this.particleCount; i++) {
+      const i3 = i * 3;
+      this.pos[i3] = this.home[i3] * bgExp;
+      this.pos[i3 + 1] = this.home[i3 + 1] * bgExp;
+      this.pos[i3 + 2] = this.home[i3 + 2] * bgExp;
+    }
+
+    // Scale & gently undulate living cosmic web filaments cleanly from 0 -> 1 with expansion
+    const expScale = smoothstep(0.05, 1.0, exp);
     for (let i = 0; i < this.webBaseVerts.length; i += 3) {
       const bx = this.webBaseVerts[i];
       const by = this.webBaseVerts[i + 1];
@@ -1752,6 +1805,8 @@ export class CosmosApp {
     gl.uniform1f(gl.getUniformLocation(this.bgProg, "uNovaAge"), this.nova.age);
     gl.uniform1f(gl.getUniformLocation(this.bgProg, "uNovaScale"), novaScale);
     gl.uniform1f(gl.getUniformLocation(this.bgProg, "uDarkMatter"), this.darkMatterMode === 1 ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uExpansion"), this.expansion);
+    gl.uniform1f(gl.getUniformLocation(this.bgProg, "uCharge"), this.singularityCharge || 0.0);
     gl.uniform1f(
       gl.getUniformLocation(this.bgProg, "uNovaActive"),
       this.nova.active && novaScr[2] > 0 ? 1.0 : 0.0
@@ -1762,8 +1817,9 @@ export class CosmosApp {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
-    // 2. Cosmic Web Filaments ("Everything is connected")
-    if (this.showFilaments) {
+    // 2. Cosmic Web Filaments ("Everything is connected" — emerge cleanly after Big Bang!)
+    const filVis = smoothstep(0.08, 0.42, this.expansion);
+    if (this.showFilaments && filVis > 0.01) {
       gl.useProgram(this.lnProg);
       gl.bindVertexArray(this.lnVao);
       gl.bindBuffer(gl.ARRAY_BUFFER, this.webPosBuf);
@@ -1772,7 +1828,7 @@ export class CosmosApp {
       gl.uniform1f(gl.getUniformLocation(this.lnProg, "uTime"), this.time);
       gl.uniform1f(gl.getUniformLocation(this.lnProg, "uPulse"), Math.min(1.2, this.sourcePulse + b.mid * 0.45));
       gl.uniform1f(gl.getUniformLocation(this.lnProg, "uPulseRadius"), this.sourcePulseRadius);
-      gl.uniform1f(gl.getUniformLocation(this.lnProg, "uOpacity"), lerp(0.52, 0.40, this.expansion) * (0.45 + 0.55 * planetDim));
+      gl.uniform1f(gl.getUniformLocation(this.lnProg, "uOpacity"), lerp(0.52, 0.40, this.expansion) * filVis * (0.45 + 0.55 * planetDim));
       gl.drawArrays(gl.LINES, 0, this.webVertCount);
     }
 
