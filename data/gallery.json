@@ -247,8 +247,8 @@
       "cards": [
         {
           "title": "Robotics Atelier ⚙",
-          "badge": "3D Game · CAD &amp; MuJoCo Print Lab",
-          "desc": "A cozy Bandai Namco × Studio Ghibli 3D robotics workshop built on real CAD/MuJoCo twins: wire 9 interactive boards, play all 9 acts from your first LED to two robots playing catch, and download 5 MuJoCo-verified Bambu Lab A1 robot builds (PETG, Translucent PETG &amp; TPU).",
+          "badge": "3D Workshop · Work in Progress",
+          "desc": "A cozy Bandai Namco × Studio Ghibli 3D robotics workshop inspired by @0xKapri’s 3D workbench and built as the base for my real-life robotics projects: wire 9 interactive boards, play 9 acts from your first LED to two robots playing catch, and explore 11 Robot Lab CAD/MuJoCo twins. <strong>Work in progress</strong>: still waiting on Amazon for parts ordered almost a month ago while focused on other projects — more active in January 2027.",
           "url": "https://lovespark.love/robotics-atelier/",
           "link_label": "Enter workshop ✦"
         },
