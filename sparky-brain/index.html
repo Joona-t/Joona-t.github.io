@@ -120,7 +120,7 @@
           <p class="card-desc">A note with <code>private: true</code> in its front matter never appears in MCP or HTTP results, and is not even counted in an empty search's answer; only my own command line sees it. Chat transcripts are private.</p>
           <h3>Project notes from coding sessions</h3>
           <ol class="card-desc">
-            <li>When a Claude Code session starts, a hook loads a short continuity note and that project's note into the session.</li>
+            <li>When an AI session starts, a hook loads a short continuity note and that project's note into the session.</li>
             <li>When the session ends, a background job folds what happened into the project note under What it is, Current state, Decisions, Open threads and Log.</li>
             <li>The result is committed under the name of the writer.</li>
           </ol>
@@ -154,7 +154,7 @@
           <h3>Agents</h3>
           <p class="card-desc"><code>sparky-mcp serve</code> is an MCP server over stdio that opens the same database as the app (WAL makes that safe across processes). It makes no model calls of its own: the agent brings its own model. Anything an agent captures is marked <code>local_only</code> by default.</p>
           <h3>Chat and the rest</h3>
-          <p class="card-desc">Chat runs through the Claude Code CLI by default; opencode is an opt-in backend. The app also has a focus timer, habits, study, notes and a medication logger.</p>
+          <p class="card-desc">Chat runs through an AI CLI by default; opencode is an opt-in backend. The app also has a focus timer, habits, study, notes and a medication logger.</p>
         </div>
       </div>
 
