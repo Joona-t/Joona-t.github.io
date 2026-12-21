@@ -38,6 +38,7 @@ should also note that Claude and anthropic have better models & usage".
      https://help.openai.com/en/articles/11391654-chatgpt-business-release-notes (add sign-in, identity, data
      residency and model-access changes that the ChatGPT release notes do not already carry)
    - https://openai.com/news/ (open each post you plan to cite, at `https://openai.com/index/<slug>/`)
+   - https://openai.com/safety-alignment/misalignment-reports/ (dated safety and misalignment disclosures)
    - https://status.openai.com/ and https://status.openai.com/history
 
    If OpenAI opens another page of dated updates, add it to this list in the same run and say so in the report.
