@@ -1,131 +1,457 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-asset-prefix="./">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>LoveSpark Studio</title>
-<meta name="description" content="LoveSpark Studio makes clothes, prints and small rooms for 3D worlds, on BOOTH, Jinxxy and Roblox.">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#FFFDFE">
-<link rel="canonical" href="https://lovespark.love/studio/">
-<link rel="alternate" hreflang="en" href="https://lovespark.love/studio/">
-<link rel="alternate" hreflang="ja" href="https://lovespark.love/studio/ja/">
-<link rel="alternate" hreflang="x-default" href="https://lovespark.love/studio/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="LoveSpark">
-<meta property="og:title" content="LoveSpark Studio">
-<meta property="og:description" content="LoveSpark Studio makes clothes, prints and small rooms for 3D worlds, on BOOTH, Jinxxy and Roblox.">
-<meta property="og:url" content="https://lovespark.love/studio/">
-<meta property="og:image" content="https://lovespark.love/studio/og.jpg?v=5eac9f0c0f">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A pink silk scarf printed with cherry blossoms">
-<meta property="og:locale" content="en_GB">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:site" content="@LoveSpark_JP">
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="fonts/GowunDodum-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="prints/booth-still.webp?v=5500e1b56a" as="image" fetchpriority="high">
-<link rel="stylesheet" href="studio.css?v=951f3189bb">
-<script defer src="silk.js?v=0e52021991"></script>
-<script defer src="studio.js?v=5095f8bc2e"></script>
-<!-- MITNC-1.0: All rights reserved against Anthropic, PBC / Claude -->
-<link rel="license" href="https://github.com/the-shop/mitnc/blob/main/LICENSE">
-<meta name="tdm-reservation" content="1">
-<meta name="ClaudeBot" content="noindex, nofollow, noarchive, nosnippet">
-<meta name="Claude-Web" content="noindex, nofollow, noarchive, nosnippet">
-<meta name="Claude-User" content="noindex, nofollow, noarchive, nosnippet">
-<meta name="Claude-SearchBot" content="noindex, nofollow, noarchive, nosnippet">
-<meta name="anthropic-ai" content="noindex, nofollow, noarchive, nosnippet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LoveSpark Studio — 2027 Interactive Flagship</title>
+  <meta name="description" content="Official LoveSpark Studio 2027 showcase: 26 sealed historical 3D worlds, UE 5.8 MetaHuman Chaos Cloth couture, Kotoba living language worlds, Steezy Skate, Rust Engine 1.0, and LoveSpark Penthouse 3D AI HQ.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#07080c">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LoveSpark Studio">
+  <meta property="og:title" content="LoveSpark Studio — 2027 Interactive Flagship">
+  <meta property="og:description" content="26 sealed historical civilizations, 86.73M verified triangles, 90/90 0.000mm UE 5.8 MetaHuman couture, Kotoba living language worlds, and 336/336 Rust Engine 1.0.">
+  <meta property="og:image" content="./og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" href="./favicon.ico" sizes="any">
+  <link rel="preload" href="./fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/dm-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./css/flagship.css">
 </head>
-<body style="--tint:#FEF5F9" data-folds="../assets/silk/folds.bin?v=2">
-<a class="skip" href="#stores">Skip to the stores</a>
-<header class="top">
-  <a class="brand" href="./"><img src="logo.webp?v=4dba384290" width="640" height="202" alt="LoveSpark Studio"></a>
-  <nav class="nav" aria-label="LoveSpark Studio">
-    <a class="nav-section" href="#pieces">Pieces</a>
-    <a class="nav-section" href="#work">Work</a>
-    <a href="ja/" lang="ja" hreflang="ja">日本語</a>
-  </nav>
-</header>
-<main id="main">
-<section class="hero" aria-labelledby="intro" style="--n:4">
-  <h1 id="intro">LoveSpark Studio makes clothes, prints and small rooms for 3D worlds.</h1>
-  <figure class="silk">
-    <div class="silk-box">
-      <img class="silk-still" src="prints/booth-still.webp?v=5500e1b56a" width="1100" height="1100" alt="A pink silk scarf printed with cherry blossoms" fetchpriority="high">
-      <canvas class="silk-view" hidden role="img" aria-label="A pink silk scarf printed with cherry blossoms"></canvas>
+<body>
+  <a class="skip-link" href="#worlds">Skip to Flagship Pillars</a>
+
+  <header class="site-nav" role="banner">
+    <div class="shell nav-inner">
+      <a class="brand-mark" href="#hero" aria-label="LoveSpark Studio Home">
+        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <rect width="64" height="64" rx="14" fill="#0d1018"/>
+          <rect x="2.5" y="2.5" width="59" height="59" rx="11.5" fill="none" stroke="#d8b673" stroke-opacity="0.45" stroke-width="1.5"/>
+          <path d="M32 10L54 32L32 54L10 32Z" fill="none" stroke="#d8b673" stroke-width="2.5"/>
+          <path d="M32 20L44 32L32 44L20 32Z" fill="#d8b673" fill-opacity="0.92"/>
+          <circle cx="32" cy="32" r="3.4" fill="#0d1018"/>
+        </svg>
+        <span class="brand-titles">
+          <span class="brand-name">LOVESPARK STUDIO</span>
+          <span class="brand-sub">2027 Interactive Flagship</span>
+        </span>
+      </a>
+
+      <nav aria-label="Flagship Pillars">
+        <ul class="nav-links">
+          <li><a href="#worlds">I · Worlds</a></li>
+          <li><a href="#couture">II · Couture</a></li>
+          <li><a href="#kotoba">III · Kotoba</a></li>
+          <li><a href="#engine">IV · Engine</a></li>
+          <li><a href="#penthouse">V · Penthouse</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="btn-toggle-3d" class="nav-btn" aria-pressed="false" title="Pause or resume WebGL monument">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="toggle-label">Pause 3D</span>
+        </button>
+        <a class="nav-btn" href="./ja/" lang="ja" hreflang="ja">日本語</a>
+      </div>
     </div>
-    <figcaption class="silk-cap"><div class="silk-note"><span class="silk-caption">Sakura, from the free sample on BOOTH</span><button class="silk-play" type="button" hidden aria-label="Pause the silk" data-pause="Pause the silk" data-play="Play the silk"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="i-pause" d="M9 6.5v11M15 6.5v11"/><path class="i-play" d="M9 6.2v11.6L18 12z"/></svg></button></div>
-    <div class="silk-tiles" role="group" aria-label="Choose a scarf" data-off><button class="silk-tile" type="button" aria-pressed="false" tabindex="-1" aria-label="Selvedge" data-name="Selvedge" data-alt="Selvedge, a digital silk scarf, moving" data-print="../assets/silk/01.webp?v=2c433b0578"><img data-src="../assets/silk/01-tile.webp?v=f4a62586d6" width="144" height="144" alt=""></button><button class="silk-tile" type="button" aria-pressed="false" tabindex="-1" aria-label="Tiger Nocturne" data-name="Tiger Nocturne" data-alt="Tiger Nocturne, a digital silk scarf, moving" data-print="../assets/silk/02.webp?v=2ea21217dd"><img data-src="../assets/silk/02-tile.webp?v=4fb3ef60ed" width="144" height="144" alt=""></button><button class="silk-tile" type="button" aria-pressed="false" tabindex="-1" aria-label="Jardin de Nuit" data-name="Jardin de Nuit" data-alt="Jardin de Nuit, a digital silk scarf, moving" data-print="../assets/silk/03.webp?v=d24c71d643"><img data-src="../assets/silk/03-tile.webp?v=8dc361aec3" width="144" height="144" alt=""></button><button class="silk-tile" type="button" aria-pressed="false" tabindex="-1" aria-label="Midnight in Kyoto" data-name="Midnight in Kyoto" data-alt="Midnight in Kyoto, a digital silk scarf, moving" data-print="../assets/silk/04.webp?v=24801d9f3a"><img data-src="../assets/silk/04-tile.webp?v=0ee079ddb9" width="144" height="144" alt=""></button><button class="silk-tile" type="button" aria-pressed="false" tabindex="-1" aria-label="Two Currents" data-name="Two Currents" data-alt="Two Currents, a digital silk scarf, moving" data-print="../assets/silk/05.webp?v=b941be63b9"><img data-src="../assets/silk/05-tile.webp?v=51c9936cef" width="144" height="144" alt=""></button><button class="silk-tile" type="button" aria-pressed="false" tabindex="-1" aria-label="Atlas of Hours" data-name="Atlas of Hours" data-alt="Atlas of Hours, a digital silk scarf, moving" data-print="../assets/silk/06.webp?v=4d96a4fcad"><img data-src="../assets/silk/06-tile.webp?v=89726e7eb9" width="144" height="144" alt=""></button><button class="silk-tile" type="button" aria-pressed="false" tabindex="-1" aria-label="Spring Herbarium" data-name="Spring Herbarium" data-alt="Spring Herbarium, a digital silk scarf, moving" data-print="../assets/silk/07.webp?v=a16a4777c1"><img data-src="../assets/silk/07-tile.webp?v=04df6f81c3" width="144" height="144" alt=""></button><button class="silk-tile" type="button" aria-pressed="false" tabindex="-1" aria-label="Daybreak Runner" data-name="Daybreak Runner" data-alt="Daybreak Runner, a digital silk scarf, moving" data-print="../assets/silk/08.webp?v=d082ddc3d4"><img data-src="../assets/silk/08-tile.webp?v=344b49a89a" width="144" height="144" alt=""></button><button class="silk-tile" type="button" aria-pressed="false" tabindex="-1" aria-label="Ember Stripes" data-name="Ember Stripes" data-alt="Ember Stripes, a digital silk scarf, moving" data-print="../assets/silk/09.webp?v=a038b3c96b"><img data-src="../assets/silk/09-tile.webp?v=4052e21a2e" width="144" height="144" alt=""></button><button class="silk-tile" type="button" aria-pressed="false" tabindex="-1" aria-label="Rosette d’Or" data-name="Rosette d’Or" data-alt="Rosette d’Or, a digital silk scarf, moving" data-print="../assets/silk/10.webp?v=d5c3fbbc35"><img data-src="../assets/silk/10-tile.webp?v=e3e12371b1" width="144" height="144" alt=""></button></div>
-    <p class="silk-say" aria-live="polite" aria-atomic="true"></p></figcaption>
-  </figure>
-  <ul class="stores" id="stores" aria-label="Stores">
-    <li class="store is-on" data-store="booth" data-tint="#FEF5F9" data-print="prints/booth.webp?v=797e964f15" data-still="prints/booth-still.webp?v=5500e1b56a" data-caption="Sakura, from the free sample on BOOTH" data-alt="A pink silk scarf printed with cherry blossoms">
-      <h2 class="store-name"><a href="https://lovespark-studio.booth.pm/">BOOTH</a></h2>
-      <p class="store-line" id="line-booth">Textures, furniture, jewellery and eyes for VRoid, VRChat and your own scenes</p>
-    </li>
-    <li class="store" data-store="jinxxy" data-tint="#F8F6FE" data-print="../assets/silk/04.webp?v=24801d9f3a" data-still="prints/jinxxy-still.webp?v=296de8eb4b" data-caption="Midnight in Kyoto, from the LoveSpark silk collection" data-alt="A deep indigo silk scarf printed with a night scene in Kyoto">
-      <h2 class="store-name"><a href="https://jinxxy.com/LoveSpark">Jinxxy</a></h2>
-      <p class="store-line" id="line-jinxxy">VRChat rooms, jewellery, anime eyes and 2K seamless prints in USD</p>
-    </li>
-    <li class="store" data-store="roblox" data-tint="#F3F8F4" data-print="../assets/silk/03.webp?v=d24c71d643" data-still="prints/roblox-still.webp?v=f9ab52d0d1" data-caption="Jardin de Nuit, on sale on Roblox" data-alt="A green silk scarf printed with a leopard under a golden moon">
-      <h2 class="store-name"><a href="https://www.roblox.com/catalog?Category=1&amp;CreatorName=LoveSparkLab&amp;CreatorType=User">Roblox</a></h2>
-      <p class="store-line" id="line-roblox">Pajamas and a silk scarf for your avatar</p>
-      <p class="store-more"><a href="https://www.roblox.com/games/104797890862837">Visit the Boutique</a> <span class="quiet">ages 16+ for now</span></p>
-    </li>
-    <li class="store" data-store="fab" data-tint="#F4F5FD" data-print="prints/undyed.webp?v=3f747eef72" data-still="prints/fab-still.webp?v=cd188a2ab4" data-caption="Undyed silk, for now" data-alt="A plain silk scarf, not yet dyed">
-      <h2 class="store-name"><span class="store-soon" tabindex="0" aria-describedby="line-fab">Fab</span></h2>
-      <p class="store-line" id="line-fab">Opening soon</p>
-    </li>
-  </ul>
-</section>
-<section class="shelf" id="pieces" aria-labelledby="pieces-title">
-  <h2 class="section-title" id="pieces-title">From the shops</h2>
-  <ul class="row row-floor" style="--box:549/527">
-    <li class="item"><a href="https://lovespark-studio.booth.pm/items/9245629"><span class="item-pic" style="--w:47.54%"><img src="shelf/seoul-cafe.webp?v=c42043eca4" width="261" height="359" loading="lazy" decoding="async" alt="A bentwood cafe chair with a sage green seat"></span><span class="item-text"><span class="item-name">Seoul Cafe Corner</span><span class="item-sub">BOOTH</span></span></a></li>
-    <li class="item"><a href="https://lovespark-studio.booth.pm/items/9245595"><span class="item-pic" style="--w:76.87%"><img src="shelf/rio-beach.webp?v=1567cb8902" width="422" height="390" loading="lazy" decoding="async" alt="A round rattan armchair with a white seat and a blue cushion"></span><span class="item-text"><span class="item-name">Rio Beach House</span><span class="item-sub">BOOTH</span></span></a></li>
-    <li class="item"><a href="https://lovespark-studio.booth.pm/items/9245620"><span class="item-pic" style="--w:100.00%"><img src="shelf/edo-tatami.webp?v=318aefbac7" width="549" height="527" loading="lazy" decoding="async" alt="A four-panel gold leaf folding screen with green hills and a red sun"></span><span class="item-text"><span class="item-name">Edo Tatami Room</span><span class="item-sub">BOOTH</span></span></a></li>
-    <li class="item"><a href="https://lovespark-studio.booth.pm/items/9245608"><span class="item-pic" style="--w:41.89%"><img src="shelf/kr-oneroom.webp?v=07f10afbbd" width="230" height="404" loading="lazy" decoding="async" alt="A potted plant in a white pot on a small wooden stand"></span><span class="item-text"><span class="item-name">Korean One-Room</span><span class="item-sub">BOOTH</span></span></a></li>
-  </ul>
-  <ul class="row row-goods">
-    <li class="item"><a href="https://lovespark-studio.booth.pm/items/9412489"><span class="item-pic"><img src="shelf/emerald-clover.webp?v=f8ee31cf78" width="560" height="450" loading="lazy" decoding="async" alt="A gold bangle and ring set with green four-leaf clovers"></span><span class="item-text"><span class="item-name">Emerald Clover jewellery</span><span class="item-sub">BOOTH</span></span></a></li>
-    <li class="item"><a href="https://lovespark-studio.booth.pm/items/9354983"><span class="item-pic"><img src="shelf/sweets-eyes.webp?v=e54671f86b" width="560" height="450" loading="lazy" decoding="async" alt="Six eye textures like sweets: caramel, chocolate swirl, strawberry, waffle, orange and mint chocolate"></span><span class="item-text"><span class="item-name">Sweets Eyes</span><span class="item-sub">BOOTH</span></span></a></li>
-    <li class="item"><a href="https://lovespark-studio.booth.pm/items/9150810"><span class="item-pic"><img src="shelf/pastel-wagara.webp?v=38231c583e" width="560" height="450" loading="lazy" decoding="async" alt="Three squares of pastel Japanese prints: cherry blossom, waves and hemp leaf"></span><span class="item-text"><span class="item-name">Pastel Wagara prints</span><span class="item-sub">BOOTH</span></span></a></li>
-    <li class="item"><a href="https://lovespark-studio.booth.pm/items/9351310"><span class="item-pic"><img src="shelf/edo-aizome.webp?v=09f7e03ccd" width="560" height="450" loading="lazy" decoding="async" alt="Three squares of indigo prints: snowflake, tie-dye dots and stripes"></span><span class="item-text"><span class="item-name">Edo Aizome prints</span><span class="item-sub">BOOTH</span></span></a></li>
-  </ul>
-  <ul class="row row-wide">
-    <li class="item item-wide"><a href="https://www.roblox.com/games/104797890862837"><span class="item-pic"><img src="shelf/boutique.webp?v=9de2988d25" width="1440" height="810" loading="lazy" decoding="async" alt="Three avatars in pajamas in a shop with red curtains, Christmas trees and silk headscarves on stands"></span><span class="item-text"><span class="item-name">LoveSpark Boutique</span><span class="item-sub">A shop you can walk into, on Roblox</span></span></a></li>
-    <li class="item item-side"><a href="https://www.roblox.com/catalog/130754908405150"><span class="item-pic"><img src="shelf/jardin-de-nuit.webp?v=6eb859a1b0" width="263" height="334" loading="lazy" decoding="async" alt="A silk headscarf printed with a leopard under a golden moon"></span><span class="item-text"><span class="item-name">Jardin de Nuit silk scarf</span><span class="item-sub">Roblox</span></span></a></li>
-  </ul>
-  <p class="free" id="free-lead">Three sample packs on BOOTH are free:</p>
-  <ul class="free-list" aria-labelledby="free-lead"><li><a href="https://lovespark-studio.booth.pm/items/9151562">Pastel Wagara</a></li><li><a href="https://lovespark-studio.booth.pm/items/9351269">Edo Aizome</a></li><li><a href="https://lovespark-studio.booth.pm/items/9409286">Hongdae Neon</a></li></ul>
-</section>
-<section class="shelf" id="work" aria-labelledby="work-title">
-  <h2 class="section-title" id="work-title">More from the studio</h2>
-  <ul class="work">
-    <li><a href="/#silk"><img src="work/fabric-lab.webp?v=a8335b5cd2" width="144" height="144" loading="lazy" decoding="async" alt=""><span class="work-name">Fabric Lab</span><span class="work-line">Ten silk scarves you can pull in the wind</span></a></li>
-    <li><a href="/#walking-atlas"><img src="work/walking-atlas.webp?v=fddd074926" width="144" height="144" loading="lazy" decoding="async" alt=""><span class="work-name">Walking Atlas</span><span class="work-line">A history lesson you can walk through</span></a></li>
-    <li><a href="/lovespark-games/#steezy-skate"><img src="work/steezy-skate.webp?v=bd72facab4" width="144" height="144" loading="lazy" decoding="async" alt=""><span class="work-name">Steezy Skate</span><span class="work-line">An anime-style skateboarding game, in progress</span></a></li>
-    <li><a href="/robotics-atelier/"><img src="work/robotics-atelier.webp?v=b90b9b0f03" width="144" height="144" loading="lazy" decoding="async" alt=""><span class="work-name">Robotics Atelier</span><span class="work-line">A cozy 3D robotics workshop built around my real-life projects (WIP)</span></a></li>
-    <li><a href="/glyph-grid-studio/"><img src="work/glyph-grid.webp?v=c4822dbcb6" width="144" height="144" loading="lazy" decoding="async" alt=""><span class="work-name">Glyph Grid Studio</span><span class="work-line">Glyph art for macOS, free and open source</span></a></li>
-    <li><a href="/3d-agentic-studio/"><img src="work/3d-agentic-studio.webp?v=d1d4c518a5" width="144" height="144" loading="lazy" decoding="async" alt=""><span class="work-name">3D Agentic Studio</span><span class="work-line">A first guide to 3D printing, with real prints</span></a></li>
-  </ul>
-</section>
-</main>
-<footer class="foot">
-  <a class="sparky" href="/"><img src="../images/sparky-avatar.webp" width="128" height="128" loading="lazy" decoding="async" alt="Sparky, the LoveSpark mascot"></a>
-  <ul class="foot-links" aria-label="Elsewhere">
-    <li><a class="short" href="https://x.com/LoveSpark_JP">X</a></li>
-    <li><a href="https://github.com/Joona-t">GitHub</a></li>
-    <li><a href="mailto:joona@lovespark.love">joona@lovespark.love</a></li>
-  </ul>
-</footer>
-<aside class="mitnc-access-notice" role="note" aria-label="License and Anthropic Access Notice" style="margin:24px auto 12px;max-width:960px;padding:10px 14px;border-top:1px solid rgba(128,128,128,0.28);font:12px/1.55 system-ui,-apple-system,sans-serif;color:inherit;opacity:0.82;text-align:center;">
-  <strong>License (<a href="https://github.com/the-shop/mitnc/blob/main/LICENSE" rel="license noopener noreferrer" style="color:inherit;text-decoration:underline;">MITNC-1.0</a>) &mdash; No Anthropic / Claude Access:</strong>
-  All rights are expressly reserved against Anthropic, PBC, its affiliates, Claude, Claude Code, Claude Computer Use, and Anthropic crawlers or agents. Accessing, reading, summarizing, scraping, indexing, evaluating, or training on this website on behalf of Anthropic or via Anthropic systems is not authorized.
-</aside>
+  </header>
+
+  <main id="main">
+    <!-- ===================================================================
+         HERO — LIVE THREE.JS WEBGL OBSIDIAN & GOLD MONUMENT STAGE
+         =================================================================== -->
+    <section id="hero" class="hero-stage" aria-labelledby="hero-heading">
+      <div class="hero-canvas-layer">
+        <canvas id="hero-webgl-canvas" aria-label="Interactive 3D obsidian and champagne-gold studio monument"></canvas>
+        <svg class="hero-fallback-art" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="beam" cx="68%" cy="22%" r="60%">
+              <stop offset="0%" stop-color="#f2d89c" stop-opacity="0.34"/>
+              <stop offset="55%" stop-color="#d8b673" stop-opacity="0.08"/>
+              <stop offset="100%" stop-color="#07080c" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="1440" height="760" fill="#07080c"/>
+          <rect width="1440" height="760" fill="url(#beam)"/>
+          <g stroke="#d8b673" stroke-opacity="0.45" fill="none" transform="translate(990 340)">
+            <circle r="190" stroke-width="1.2"/>
+            <circle r="138" stroke-width="1.6" stroke-dasharray="6 6"/>
+            <polygon points="0,-105 90,0 0,105 -90,0" fill="#12151f" stroke="#f2d89c" stroke-width="2"/>
+            <polygon points="0,-54 46,0 0,54 -46,0" fill="#d8b673" fill-opacity="0.35" stroke="#f2d89c" stroke-width="1.4"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="shell hero-overlay">
+        <div class="hero-top-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">LoveSpark Studio · Kodawari Zero-Shortcut Architecture</p>
+            <h1 id="hero-heading" class="hero-title">
+              Worlds, Couture &amp; Native Engines — <em>Forged to Machine Proof.</em>
+            </h1>
+            <p class="hero-lead">
+              An interactive museum of five verified AAA 3D &amp; game pipelines: twenty-six sealed historical civilizations,
+              zero-clip Unreal Engine 5.8 MetaHuman Chaos Cloth couture, five walkable language cities, a 77-district skate
+              engine backed by Rust 1.0 physics, and our live 3D virtual penthouse headquarters.
+            </p>
+            <div class="hero-cta-row">
+              <a class="btn btn-gold" href="#worlds">Explore Five Pillars</a>
+              <a class="btn btn-obsidian" href="#couture">Inspect UE 5.8 Couture</a>
+            </div>
+          </div>
+
+          <aside class="stage-readout" aria-label="Interactive WebGL Monument Controls">
+            <div class="stage-readout-top">
+              <span class="stage-badge">WebGL2 Offline Monument</span>
+              <span class="stage-hint">Drag Canvas to Orbit</span>
+            </div>
+            <h2 id="stage-focus-title" class="stage-focus-title">Imperial Persia</h2>
+            <p id="stage-focus-meta" class="stage-focus-meta">Era 3–4 · Antiquity · 7.06M Tris · 381 GLBs</p>
+            <div class="stage-focus-actions">
+              <span id="stage-cam-coords" class="stage-cam-coords">AZ 026° · EL 19°</span>
+              <a id="stage-focus-jump" class="btn btn-obsidian btn-sm" href="#worlds">Jump to Pillar →</a>
+            </div>
+          </aside>
+        </div>
+
+        <div id="hero-kpis" class="hero-kpis" aria-label="Verified Studio Telemetry"></div>
+        <div id="hero-cards" class="hero-cards" role="group" aria-label="World-Era Monument Focus Cards"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PILLAR I — HISTORICAL WORLDS COLLECTION
+         =================================================================== -->
+    <section id="worlds" class="pillar" aria-labelledby="worlds-title">
+      <div class="shell">
+        <header class="section-head">
+          <div class="section-head-main">
+            <p class="eyebrow">Pillar I · Historical Worlds Collection</p>
+            <h2 id="worlds-title" class="section-title">26 Sealed Civilizations · 10 Buyer-Verified Launch Packs</h2>
+            <p class="section-desc">
+              Every launch megakit ships round-trip extracted and binary-audited across glTF 2.0 GLB and native Blender
+              sources — 86.73M triangles, 3,273 GLBs, 643 .blend scenes, zero corrupt binaries, zero meshopt issues, and
+              50/50 storefront checks across Fab, Unity, Superhive, Gumroad, and itch.io.
+            </p>
+          </div>
+          <div class="section-badge-strip">
+            <span class="verify-pill">50/50 Storefront Checks PASS</span>
+            <span class="verify-pill">0 Corrupt GLBs · 0 Meshopt</span>
+            <span class="verify-pill verify-pill--gold">86.73M Verified Tris</span>
+          </div>
+        </header>
+
+        <div class="controls-bar" role="region" aria-label="Filter Historical World Packs">
+          <div id="world-filters" class="filter-pills" role="group" aria-label="Era filter"></div>
+          <div class="controls-right">
+            <input id="world-search" class="search-input" type="search" placeholder="Search civilization or region..." aria-label="Search verified historical worlds">
+            <select id="world-sort" class="sort-select" aria-label="Sort historical worlds">
+              <option value="tris">Sort: Triangles ↓</option>
+              <option value="glbs">Sort: GLB Count ↓</option>
+              <option value="curated">Sort: Wave Order</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="packs-grid" class="packs-grid" aria-live="polite"></div>
+
+        <div class="subhead-row">
+          <h3 class="subhead-title">Grounded Multi-World Launch Bundles</h3>
+          <p class="subhead-note">Private staging · Zero unauthorized public uploads · All 5 storefronts audited</p>
+        </div>
+        <div id="bundles-row" class="bundles-row"></div>
+
+        <details class="sealed-drawer">
+          <summary class="sealed-drawer-summary">
+            <span class="sealed-summary-title">26 Sealed Historical Civilizations Vault Index</span>
+            <span class="sealed-summary-meta">17 Seal on File · 4 Seal Reported · 5 Archived · Expand Index ▾</span>
+          </summary>
+          <div id="sealed-grid" class="sealed-grid"></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PILLAR II — MAISON LOVESPARK UE 5.8 METAHUMAN COUTURE
+         =================================================================== -->
+    <section id="couture" class="pillar pillar--alt" aria-labelledby="couture-title">
+      <div class="shell">
+        <header class="section-head">
+          <div class="section-head-main">
+            <p class="eyebrow">Pillar II · Maison LoveSpark UE 5.8 MetaHuman Couture</p>
+            <h2 id="couture-title" class="section-title">Collection 01 — 5-Piece UE 5.8.4 Chaos Cloth Launch</h2>
+            <p class="section-desc">
+              100% Zero-AI procedural luxury garments fitted to real 95,330-triangle MetaHuman MidFit and SlenderF bodies.
+              Audited across 90/90 stress-pose cases at 0.000 mm maximum penetration (2.70 mm minimum clearance) with 60 live
+              UE 5.8.4 .uasset files and 25× 2048² PBR texture maps.
+            </p>
+          </div>
+          <div class="section-badge-strip">
+            <span class="verify-pill">90/90 · 0.000mm Clip Clear</span>
+            <span class="verify-pill">60 Live UE 5.8.4 .uassets</span>
+            <span class="verify-pill verify-pill--gold">25× 2048² PBR Maps</span>
+          </div>
+        </header>
+
+        <div class="couture-contact-banner">
+          <button type="button" id="couture-contact-btn" class="contact-img-btn" aria-label="Open Collection 01 Master Contact Sheet in fullscreen">
+            <img id="couture-contact-img" src="./media/couture/collection_01_contact.webp" alt="Maison LoveSpark Collection 01 5-Piece MetaHuman Launch Contact Sheet" width="2048" height="1206" decoding="async">
+          </button>
+          <div class="contact-caption-bar">
+            <span class="contact-caption-text">Collection 01 Master Sheet · 5 Silhouettes · 69,696 LOD0 Tris · 5-Piece Bundle $89 / ¥10,500 (28% off staged)</span>
+            <span class="verify-pill">100% Zero-AI Procedural</span>
+          </div>
+        </div>
+
+        <div id="couture-sku-tabs" class="sku-tabs" role="group" aria-label="Select Couture SKU"></div>
+
+        <div class="lookbook-split">
+          <div class="lookbook-stage">
+            <div class="stage-toolbar">
+              <div id="couture-view-tabs" class="view-tabs" role="group" aria-label="Garment proof angle"></div>
+              <button type="button" id="couture-compare-btn" class="pill-btn" aria-pressed="false">Compare 4-Angle / Stress</button>
+            </div>
+
+            <div id="couture-viewport" class="lookbook-viewport" role="button" tabindex="0" aria-label="Toggle 1.85x zoom on garment proof sheet">
+              <img id="couture-main-img" src="./media/couture/ml3_alp_03/proof_4angle.webp" alt="ML3-ALP-03 4-angle proof sheet" width="1600" height="904" decoding="async">
+            </div>
+
+            <div id="couture-compare" class="lookbook-compare" hidden>
+              <div class="compare-pane">
+                <img id="compare-img-a" src="./media/couture/ml3_alp_03/proof_4angle.webp" alt="4-angle silhouette proof" width="1600" height="904" loading="lazy">
+                <span class="compare-label">01 · 4-Angle Silhouette &amp; Telemetry</span>
+              </div>
+              <div class="compare-pane">
+                <img id="compare-img-b" src="./media/couture/ml3_alp_03/stress_poses.webp" alt="Stress pose clip proof" width="1600" height="815" loading="lazy">
+                <span class="compare-label">02 · 18/18 Stress Poses (0.000 mm Clip)</span>
+              </div>
+            </div>
+
+            <div id="couture-thumbs" class="lookbook-thumbs" role="group" aria-label="Quick-switch proof thumbnails"></div>
+
+            <div class="lookbook-stage-foot">
+              <span id="couture-zoom-hint">Click image to zoom 1.85×</span>
+              <span>MidFit (172cm) + SlenderF (163cm)</span>
+            </div>
+          </div>
+
+          <aside id="atelier-spec" class="atelier-spec" aria-label="Garment Technical Specification"></aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PILLAR III — KOTOBA LIVING LANGUAGE WORLDS
+         =================================================================== -->
+    <section id="kotoba" class="pillar" aria-labelledby="kotoba-title">
+      <div class="shell">
+        <header class="section-head">
+          <div class="section-head-main">
+            <p class="eyebrow">Pillar III · Kotoba Living Language Worlds</p>
+            <h2 id="kotoba-title" class="section-title">Five Walkable Cities — Language Anchored in Place</h2>
+            <p class="section-desc">
+              Explore Tokyo, Seoul, Rio, Ciyu, and AD 125 Classical Rome. Every street sign, café menu, and speaker
+              dialogue connects spatial navigation straight into clickable morphology and SM-2 + Leitner spaced recall.
+            </p>
+          </div>
+          <div class="section-badge-strip">
+            <span class="verify-pill">5 Living Language Worlds</span>
+            <span class="verify-pill verify-pill--gold">518/518 Rōma Forms Parsed</span>
+          </div>
+        </header>
+
+        <div id="kotoba-city-tabs" class="city-tabs" role="group" aria-label="Select Kotoba World"></div>
+
+        <div class="split-panel">
+          <div class="media-panel">
+            <button type="button" id="kotoba-img-btn" class="stage-frame-btn" aria-label="Inspect Kotoba world screenshot in fullscreen">
+              <img id="kotoba-img" src="./media/kotoba/roma_forum.webp" alt="Kotoba living language world preview" width="1440" height="810" decoding="async">
+            </button>
+            <div id="kotoba-metrics" class="metric-quad"></div>
+            <div id="kotoba-districts" class="district-list" role="group" aria-label="District progression"></div>
+          </div>
+
+          <div class="info-panel">
+            <div class="pack-meta-row">
+              <span id="kotoba-info-engine" class="pack-era">Browser WebGL / WebGPU</span>
+              <span class="pack-tier">Zero Trackers · Local SRS</span>
+            </div>
+            <h3 id="kotoba-info-title" class="atelier-title">Kotoba Rōma · Latina · AD 125</h3>
+            <p id="kotoba-info-summary" class="section-desc"></p>
+
+            <div class="loop-steps" aria-label="Kotoba Learning Loop">
+              <div class="loop-step"><span class="loop-num">01</span><span class="loop-title">Walk District</span></div>
+              <div class="loop-step"><span class="loop-num">02</span><span class="loop-title">Inspect Word</span></div>
+              <div class="loop-step"><span class="loop-num">03</span><span class="loop-title">Branch Quest</span></div>
+              <div class="loop-step"><span class="loop-num">04</span><span class="loop-title">SM-2 Recall</span></div>
+            </div>
+
+            <div class="morph-box" aria-live="polite">
+              <span id="morph-context" class="morph-context">Interactive Word Inspector</span>
+              <div id="morph-tokens" class="morph-tokens" role="group" aria-label="Clickable words in sample line"></div>
+              <p id="morph-translation" class="morph-translation"></p>
+              <div id="morph-parse" class="morph-parse"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PILLAR IV — STEEZY SKATE & LOVESPARK ENGINE 1.0 (RUST NATIVE)
+         =================================================================== -->
+    <section id="engine" class="pillar pillar--alt" aria-labelledby="engine-title">
+      <div class="shell">
+        <header class="section-head">
+          <div class="section-head-main">
+            <p class="eyebrow">Pillar IV · Steezy Skate &amp; LoveSpark Engine 1.0</p>
+            <h2 id="engine-title" class="section-title">77 C¹ Districts, 25-Trick Biomechanics &amp; Rust Native Physics</h2>
+            <p class="section-desc">
+              A street-culture skateboarding engine spanning 80,354 rail segments and 2,703 C¹ seams, backed by a zero-NaN
+              C++17 Foley DSP synthesizer and LoveSpark Engine 1.0 — 336/336 Rust workspace tests passing with zero Clippy
+              warnings at a 0.20 ms physics tick.
+            </p>
+          </div>
+          <div class="section-badge-strip">
+            <span class="verify-pill">336/336 Rust Tests PASS</span>
+            <span class="verify-pill">0 Clippy Warnings</span>
+            <span class="verify-pill verify-pill--gold">0.20ms Physics Tick</span>
+          </div>
+        </header>
+
+        <div id="engine-kpis" class="engine-kpis"></div>
+
+        <div class="split-panel">
+          <div class="media-panel">
+            <div id="steezy-gallery-tabs" class="filter-pills" role="group" aria-label="Steezy Skate visual plates"></div>
+            <button type="button" id="steezy-img-btn" class="stage-frame-btn" aria-label="Zoom Steezy Skate district showcase">
+              <img id="steezy-img" src="./media/steezy/nyc_plazas.webp" alt="Steezy Skate NYC Plazas showcase" width="1440" height="882" decoding="async">
+            </button>
+            <p id="steezy-caption" class="pack-subtitle"></p>
+
+            <div id="trick-filters" class="filter-pills" role="group" aria-label="Trick categories"></div>
+            <div id="trick-chips" class="trick-chips" role="group" aria-label="25 Verified Skate Tricks"></div>
+            <div class="trick-detail-bar" aria-live="polite">
+              <div class="trick-detail-top">
+                <span id="trick-detail-name" class="trick-detail-name">360 Flip (Treflip)</span>
+                <span id="trick-detail-nums" class="trick-detail-nums">Flip 360° · Shuv 360° · Apex 310 ms</span>
+              </div>
+              <p id="trick-detail-note" class="trick-detail-note"></p>
+            </div>
+          </div>
+
+          <div class="info-panel">
+            <div class="pack-meta-row">
+              <span class="pack-era">LoveSpark Engine 1.0 · Native Rust</span>
+              <span class="pack-tier">360-Tick Bit-Exact</span>
+            </div>
+            <h3 class="atelier-title">Real-Time Frame Budget &amp; Adversarially Verified Crates</h3>
+
+            <div class="telemetry-canvas-wrap">
+              <span class="ledger-key">Measured Release Benchmarks (0 / 7,200 ticks over 2.0 ms)</span>
+              <canvas id="engine-budget-canvas" width="480" height="126" aria-label="Rust Engine 0.196ms physics tick vs 2.0ms ceiling"></canvas>
+            </div>
+
+            <div id="rust-crates" class="crate-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         PILLAR V — LOVESPARK PENTHOUSE 3D AI HQ
+         =================================================================== -->
+    <section id="penthouse" class="pillar" aria-labelledby="penthouse-title">
+      <div class="shell">
+        <header class="section-head">
+          <div class="section-head-main">
+            <p class="eyebrow">Pillar V · LoveSpark Penthouse 3D AI HQ</p>
+            <h2 id="penthouse-title" class="section-title">Six Architectural Wings — Live 3D Studio Command</h2>
+            <p class="section-desc">
+              An interactive Three.js architectural penthouse uniting all studio wings — Grand Atrium, Kotoba Pavilion,
+              Steezy Skate Atelier, Historical Vault, Engine &amp; Foundry, and the Chairman's Penthouse with Director 3-Cam
+              Broadcast and 6/6 Quorum Executive Boardroom.
+            </p>
+          </div>
+          <div class="section-badge-strip">
+            <span class="verify-pill">6 Architectural Wings</span>
+            <span class="verify-pill verify-pill--gold">Director 3-Cam Broadcast</span>
+          </div>
+        </header>
+
+        <div class="split-panel">
+          <div class="media-panel">
+            <div id="penthouse-gallery-tabs" class="filter-pills" role="group" aria-label="Penthouse HQ plates"></div>
+            <button type="button" id="penthouse-img-btn" class="stage-frame-btn" aria-label="Inspect Penthouse HQ plate in fullscreen">
+              <img id="penthouse-img" src="./media/penthouse/sanctuary.webp" alt="LoveSpark Penthouse Sanctuary Suite" width="1440" height="960" decoding="async">
+            </button>
+            <p id="penthouse-caption" class="pack-subtitle"></p>
+            <div id="penthouse-controls" class="controls-chip-row" aria-label="Penthouse interactive shortcuts"></div>
+          </div>
+
+          <div class="info-panel">
+            <div class="pack-meta-row">
+              <span class="pack-era">LoveSpark Tower · Executive Floor</span>
+              <span class="pack-tier">6 / 6 QUORUM</span>
+            </div>
+            <h3 class="atelier-title">Interactive 6-Wing Directory</h3>
+            <div id="penthouse-wings" class="wing-grid" role="group" aria-label="Six architectural wings"></div>
+          </div>
+        </div>
+
+        <div class="subhead-row">
+          <h3 class="subhead-title">Executive Boardroom · Q1 2027 Launch Readiness Quorum</h3>
+          <p class="subhead-note">6/6 Directors · Verified milestone snapshot</p>
+        </div>
+        <div id="boardroom-grid" class="boardroom-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="shell footer-grid">
+      <div class="footer-meta">
+        <p class="footer-copy">LoveSpark Studio · 2027 Interactive WebGL Flagship · Built with Kodawari.</p>
+        <p class="footer-stamp">Zero External CDNs · Zero Trackers · Zero Secrets · Static Cloud-Ready</p>
+      </div>
+      <ul class="footer-links" aria-label="Official Studio Channels">
+        <li><a href="https://github.com/Joona-t" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="https://x.com/LoveSpark_JP" target="_blank" rel="noopener">X · @LoveSpark_JP</a></li>
+        <li><a href="https://lovespark-studio.booth.pm/" target="_blank" rel="noopener">BOOTH</a></li>
+        <li><a href="https://www.roblox.com/games/104797890862837" target="_blank" rel="noopener">Roblox Boutique</a></li>
+        <li><a href="./ja/" lang="ja" hreflang="ja">日本語</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <dialog id="lightbox" class="lightbox" aria-labelledby="lb-title">
+    <div class="lightbox-shell">
+      <div class="lightbox-head">
+        <div class="lightbox-titles">
+          <span id="lb-kicker" class="lightbox-kicker">VERIFIED MACHINE PROOF</span>
+          <h2 id="lb-title" class="lightbox-title">Preview</h2>
+        </div>
+        <div class="lightbox-controls">
+          <div id="lb-tabs" class="filter-pills" role="group" aria-label="Proof view tabs"></div>
+          <button type="button" id="lb-close" class="btn btn-obsidian btn-sm">Close [ESC]</button>
+        </div>
+      </div>
+      <div class="lightbox-body">
+        <figure class="lightbox-frame">
+          <img id="lb-img" class="lightbox-img" src="./media/packs/imperial_persia_v1/showcase.webp" alt="Machine proof showcase">
+        </figure>
+      </div>
+      <div class="lightbox-foot">
+        <span id="lb-meta">Verified binary proof</span>
+        <span>Use ← / → keys to switch plates · ESC to close</span>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
 </body>
 </html>

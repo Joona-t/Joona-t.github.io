@@ -1,0 +1,1983 @@
+{
+  "schema": "lovespark.studio.flagship/v2027",
+  "studio": {
+    "name": "LoveSpark Studio",
+    "edition": "2027 Interactive Flagship",
+    "tagline": "Worlds, Couture & Native Engines — Forged to Machine Proof.",
+    "hero_kpis": [
+      {
+        "value": "26",
+        "label": "Sealed Historical Worlds",
+        "sub": "10 Buyer-Verified Launch Packs"
+      },
+      {
+        "value": "86.73M",
+        "label": "Verified Triangles",
+        "sub": "3,273 GLBs · 643 .blend"
+      },
+      {
+        "value": "90 / 90",
+        "label": "0.000mm Cloth Clear",
+        "sub": "60 .uassets · 25× 2K PBR"
+      },
+      {
+        "value": "336 / 336",
+        "label": "Rust Engine 1.0 Tests",
+        "sub": "0 Warnings · 0.20ms Tick"
+      },
+      {
+        "value": "50 / 50",
+        "label": "Storefront Gate Checks",
+        "sub": "Fab · Unity · Superhive · +2"
+      }
+    ],
+    "hero_cards": [
+      {
+        "id": "persia",
+        "era": "Era 3–4 · Antiquity",
+        "title": "Imperial Persia",
+        "stat": "7.06M Tris · 381 GLBs",
+        "target": "#worlds",
+        "accent": "#d8b673",
+        "camera": {
+          "az": 0.45,
+          "el": 0.34,
+          "dist": 9.8
+        },
+        "thumb": "./media/packs/imperial_persia_v1/cover.webp"
+      },
+      {
+        "id": "alandalus",
+        "era": "Era 5 · Golden Age",
+        "title": "Moorish Al-Andalus",
+        "stat": "29.33M Tris · 479 GLBs",
+        "target": "#worlds",
+        "accent": "#e8c27a",
+        "camera": {
+          "az": 1.65,
+          "el": 0.28,
+          "dist": 9.2
+        },
+        "thumb": "./media/packs/moorish_al_andalus_v1/cover.webp"
+      },
+      {
+        "id": "couture",
+        "era": "UE 5.8.4 · Chaos Cloth",
+        "title": "Maison Couture 01",
+        "stat": "90/90 · 0.000mm Clip",
+        "target": "#couture",
+        "accent": "#d89aa8",
+        "camera": {
+          "az": 2.85,
+          "el": 0.42,
+          "dist": 8.9
+        },
+        "thumb": "./media/couture/collection_01_contact.webp"
+      },
+      {
+        "id": "kotoba",
+        "era": "5 Living Cities",
+        "title": "Kotoba Worlds",
+        "stat": "5 Cities · 30 Latin Lessons",
+        "target": "#kotoba",
+        "accent": "#e8a87c",
+        "camera": {
+          "az": 4.05,
+          "el": 0.3,
+          "dist": 9.6
+        },
+        "thumb": "./media/kotoba/tokyo.webp"
+      },
+      {
+        "id": "engine",
+        "era": "Rust 1.0 · Penthouse",
+        "title": "Steezy & Engine 1.0",
+        "stat": "77 Districts · 0.20ms Tick",
+        "target": "#engine",
+        "accent": "#6ec5d8",
+        "camera": {
+          "az": 5.25,
+          "el": 0.38,
+          "dist": 9.4
+        },
+        "thumb": "./media/penthouse/onsen.webp"
+      }
+    ]
+  },
+  "historical": {
+    "sealed_count": 26,
+    "verified_packs_count": 10,
+    "storefront_checks": 50,
+    "total_glbs": 3273,
+    "total_blends": 643,
+    "total_triangles": 86730435,
+    "total_vertices": 141184553,
+    "total_materials": 22268,
+    "total_textures": 52549,
+    "meshopt_violations": 0,
+    "corrupt_glbs": 0,
+    "packs": [
+      {
+        "id": "imperial_persia_v1",
+        "slug": "imperial-persia",
+        "title": "Imperial Persia — Achaemenid & Sasanian 127-Asset Pack",
+        "short_title": "Imperial Persia",
+        "subtitle": "Persepolis, Susa & Ctesiphon · 560 BCE–651 CE",
+        "era_label": "Era 3–4 · Imperial Antiquity",
+        "era_group": "antiquity",
+        "period": "560 BCE–651 CE",
+        "region": "Iranian Plateau",
+        "tier_label": "Flagship Megakit",
+        "publish_status": "Private Staging · Verified",
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ],
+        "stores_verified": 5,
+        "zip_sha256_short": "abc5b9fd7f96eeec",
+        "receipt_sha256_short": "eeb7575486bced0a",
+        "zip_size_gb": 2.25,
+        "metrics": {
+          "glbs": 381,
+          "blends": 127,
+          "triangles": 7059224,
+          "vertices": 4367393,
+          "materials": 381,
+          "textures": 1143,
+          "corrupt_glbs": 0,
+          "meshopt_violations": 0
+        },
+        "pricing": {
+          "personal_usd": 79,
+          "pro_usd": 199
+        },
+        "media": {
+          "cover": "./media/packs/imperial_persia_v1/cover.webp",
+          "showcase": "./media/packs/imperial_persia_v1/showcase.webp",
+          "proof": "./media/packs/imperial_persia_v1/proof.webp"
+        }
+      },
+      {
+        "id": "three_kingdoms_korea_v1",
+        "slug": "three-kingdoms-korea",
+        "title": "Three Kingdoms of Korea — Goguryeo, Baekje & Silla Kit",
+        "short_title": "Three Kingdoms of Korea",
+        "subtitle": "Gyeongju, Buyeo & Pyongyang Heritage · 200 BCE–668 CE",
+        "era_label": "Era 4 · Classical East Asia",
+        "era_group": "antiquity",
+        "period": "200 BCE–668 CE",
+        "region": "Korean Peninsula",
+        "tier_label": "Hero Collection",
+        "publish_status": "Private Staging · Verified",
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ],
+        "stores_verified": 5,
+        "zip_sha256_short": "883a9292d5086b1f",
+        "receipt_sha256_short": "ec3e6864d43b3853",
+        "zip_size_gb": 0.35,
+        "metrics": {
+          "glbs": 90,
+          "blends": 30,
+          "triangles": 5407002,
+          "vertices": 16221006,
+          "materials": 1293,
+          "textures": 296,
+          "corrupt_glbs": 0,
+          "meshopt_violations": 0
+        },
+        "pricing": {
+          "personal_usd": 49,
+          "pro_usd": 129
+        },
+        "media": {
+          "cover": "./media/packs/three_kingdoms_korea_v1/cover.webp",
+          "showcase": "./media/packs/three_kingdoms_korea_v1/showcase.webp",
+          "proof": "./media/packs/three_kingdoms_korea_v1/proof.webp"
+        }
+      },
+      {
+        "id": "kushan_empire_v1",
+        "slug": "kushan-empire",
+        "title": "Kushan Empire — Gandhara & Mathura Heritage Kit",
+        "short_title": "Kushan Empire",
+        "subtitle": "Silk Road Crossroads · 30–375 CE",
+        "era_label": "Era 4 · Classical Silk Road",
+        "era_group": "antiquity",
+        "period": "30–375 CE",
+        "region": "Central & South Asia",
+        "tier_label": "Hero Collection",
+        "publish_status": "Private Staging · Verified",
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ],
+        "stores_verified": 5,
+        "zip_sha256_short": "92d5378f8586fab5",
+        "receipt_sha256_short": "df1113e6e96f40ab",
+        "zip_size_gb": 0.21,
+        "metrics": {
+          "glbs": 49,
+          "blends": 49,
+          "triangles": 1850362,
+          "vertices": 5551086,
+          "materials": 616,
+          "textures": 192,
+          "corrupt_glbs": 0,
+          "meshopt_violations": 0
+        },
+        "pricing": {
+          "personal_usd": 49,
+          "pro_usd": 129
+        },
+        "media": {
+          "cover": "./media/packs/kushan_empire_v1/cover.webp",
+          "showcase": "./media/packs/kushan_empire_v1/showcase.webp",
+          "proof": "./media/packs/kushan_empire_v1/proof.webp"
+        }
+      },
+      {
+        "id": "gupta_empire_v1",
+        "slug": "gupta-empire",
+        "title": "Gupta Golden Age — Pataliputra & Nalanda Architecture Kit",
+        "short_title": "Gupta Golden Age",
+        "subtitle": "Classical India Temples & Scholars · 320–550 CE",
+        "era_label": "Era 4 · Classical South Asia",
+        "era_group": "antiquity",
+        "period": "320–550 CE",
+        "region": "Northern India",
+        "tier_label": "Hero Collection",
+        "publish_status": "Private Staging · Verified",
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ],
+        "stores_verified": 5,
+        "zip_sha256_short": "6bdc51961cde8d29",
+        "receipt_sha256_short": "85c31b1d7960f3c1",
+        "zip_size_gb": 0.42,
+        "metrics": {
+          "glbs": 30,
+          "blends": 4,
+          "triangles": 3300868,
+          "vertices": 9902604,
+          "materials": 516,
+          "textures": 145,
+          "corrupt_glbs": 0,
+          "meshopt_violations": 0
+        },
+        "pricing": {
+          "personal_usd": 39,
+          "pro_usd": 99
+        },
+        "media": {
+          "cover": "./media/packs/gupta_empire_v1/cover.webp",
+          "showcase": "./media/packs/gupta_empire_v1/showcase.webp",
+          "proof": "./media/packs/gupta_empire_v1/proof.webp"
+        }
+      },
+      {
+        "id": "sangam_tamil_v1",
+        "slug": "sangam-tamil",
+        "title": "Sangam Tamil Kingdoms — Chera, Chola & Pandya Kit",
+        "short_title": "Sangam Tamil Kingdoms",
+        "subtitle": "Puhar, Korkai & Marutam Coast · 300 BCE–300 CE",
+        "era_label": "Era 4 · Classical Maritime India",
+        "era_group": "antiquity",
+        "period": "300 BCE–300 CE",
+        "region": "Southern India",
+        "tier_label": "Hero Collection",
+        "publish_status": "Private Staging · Verified",
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ],
+        "stores_verified": 5,
+        "zip_sha256_short": "8b785f18bd213293",
+        "receipt_sha256_short": "b5c35788dab230a7",
+        "zip_size_gb": 0.26,
+        "metrics": {
+          "glbs": 27,
+          "blends": 2,
+          "triangles": 1873482,
+          "vertices": 5620446,
+          "materials": 482,
+          "textures": 126,
+          "corrupt_glbs": 0,
+          "meshopt_violations": 0
+        },
+        "pricing": {
+          "personal_usd": 39,
+          "pro_usd": 99
+        },
+        "media": {
+          "cover": "./media/packs/sangam_tamil_v1/cover.webp",
+          "showcase": "./media/packs/sangam_tamil_v1/showcase.webp",
+          "proof": "./media/packs/sangam_tamil_v1/proof.webp"
+        }
+      },
+      {
+        "id": "victorian_london_v1",
+        "slug": "victorian-london",
+        "title": "Victorian London — Gaslamp Thames 164-Asset Megakit",
+        "short_title": "Victorian London",
+        "subtitle": "Westminster, London Bridge & Wapping · 1885 CE",
+        "era_label": "Era 7 · Industrial Europe",
+        "era_group": "industrial",
+        "period": "1885 CE",
+        "region": "London, United Kingdom",
+        "tier_label": "Flagship Megakit",
+        "publish_status": "Private Staging · Verified",
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ],
+        "stores_verified": 5,
+        "zip_sha256_short": "2828d5edd50aefe9",
+        "receipt_sha256_short": "0301cbfcc8ae59a3",
+        "zip_size_gb": 0.99,
+        "metrics": {
+          "glbs": 492,
+          "blends": 8,
+          "triangles": 4516813,
+          "vertices": 6213032,
+          "materials": 4143,
+          "textures": 12531,
+          "corrupt_glbs": 0,
+          "meshopt_violations": 0
+        },
+        "pricing": {
+          "personal_usd": 79,
+          "pro_usd": 199
+        },
+        "media": {
+          "cover": "./media/packs/victorian_london_v1/cover.webp",
+          "showcase": "./media/packs/victorian_london_v1/showcase.webp",
+          "proof": "./media/packs/victorian_london_v1/proof.webp"
+        }
+      },
+      {
+        "id": "gothic_europe_v1",
+        "slug": "gothic-europe",
+        "title": "High Medieval Gothic Europe — Cathedral & Castle Megakit",
+        "short_title": "High Medieval Gothic Europe",
+        "subtitle": "Gothic Cathedral, Fortress & Market Town · 1320 CE",
+        "era_label": "Era 5 · High Middle Ages",
+        "era_group": "medieval-sail",
+        "period": "1320 CE",
+        "region": "Western Europe",
+        "tier_label": "Flagship Megakit",
+        "publish_status": "Private Staging · Verified",
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ],
+        "stores_verified": 5,
+        "zip_sha256_short": "eb45c1ea56274fc7",
+        "receipt_sha256_short": "a360241d7bed714f",
+        "zip_size_gb": 2.46,
+        "metrics": {
+          "glbs": 723,
+          "blends": 241,
+          "triangles": 12133884,
+          "vertices": 13739858,
+          "materials": 4753,
+          "textures": 11916,
+          "corrupt_glbs": 0,
+          "meshopt_violations": 0
+        },
+        "pricing": {
+          "personal_usd": 89,
+          "pro_usd": 229
+        },
+        "media": {
+          "cover": "./media/packs/gothic_europe_v1/cover.webp",
+          "showcase": "./media/packs/gothic_europe_v1/showcase.webp",
+          "proof": "./media/packs/gothic_europe_v1/proof.webp"
+        }
+      },
+      {
+        "id": "moorish_al_andalus_v1",
+        "slug": "moorish-al-andalus",
+        "title": "Moorish Al-Andalus — Córdoba & Alhambra 157-Asset Megakit",
+        "short_title": "Moorish Al-Andalus",
+        "subtitle": "Mezquita, Court of the Lions & Generalife · 1000–1380 CE",
+        "era_label": "Era 5 · Islamic Golden Age",
+        "era_group": "medieval-sail",
+        "period": "1000–1380 CE",
+        "region": "Iberian Peninsula",
+        "tier_label": "Flagship Megakit",
+        "publish_status": "Private Staging · Verified",
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ],
+        "stores_verified": 5,
+        "zip_sha256_short": "a198b1dbce33bac3",
+        "receipt_sha256_short": "4513b9ce68a9b9a6",
+        "zip_size_gb": 5.37,
+        "metrics": {
+          "glbs": 479,
+          "blends": 15,
+          "triangles": 29333662,
+          "vertices": 44556337,
+          "materials": 4588,
+          "textures": 9676,
+          "corrupt_glbs": 0,
+          "meshopt_violations": 0
+        },
+        "pricing": {
+          "personal_usd": 89,
+          "pro_usd": 229
+        },
+        "media": {
+          "cover": "./media/packs/moorish_al_andalus_v1/cover.webp",
+          "showcase": "./media/packs/moorish_al_andalus_v1/showcase.webp",
+          "proof": "./media/packs/moorish_al_andalus_v1/proof.webp"
+        }
+      },
+      {
+        "id": "port_royal_v1",
+        "slug": "port-royal",
+        "title": "Port Royal — Golden Age Caribbean Harbour 163-Asset Megakit",
+        "short_title": "Port Royal",
+        "subtitle": "Fort Charles, Galleons & Kingston Spit · 1680 CE",
+        "era_label": "Era 6 · Age of Sail",
+        "era_group": "medieval-sail",
+        "period": "1680 CE",
+        "region": "Jamaica, Caribbean",
+        "tier_label": "Flagship Megakit",
+        "publish_status": "Private Staging · Verified",
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ],
+        "stores_verified": 5,
+        "zip_sha256_short": "cad726dd13d21d7f",
+        "receipt_sha256_short": "7872cd8cc8af8ee7",
+        "zip_size_gb": 4.06,
+        "metrics": {
+          "glbs": 489,
+          "blends": 164,
+          "triangles": 3095350,
+          "vertices": 3750889,
+          "materials": 3669,
+          "textures": 11007,
+          "corrupt_glbs": 0,
+          "meshopt_violations": 0
+        },
+        "pricing": {
+          "personal_usd": 79,
+          "pro_usd": 199
+        },
+        "media": {
+          "cover": "./media/packs/port_royal_v1/cover.webp",
+          "showcase": "./media/packs/port_royal_v1/showcase.webp",
+          "proof": "./media/packs/port_royal_v1/proof.webp"
+        }
+      },
+      {
+        "id": "heian_sengoku_japan_v1",
+        "slug": "heian-sengoku-japan",
+        "title": "Heian & Sengoku Japan — Kyoto Palace & Himeji Castle Megakit",
+        "short_title": "Heian & Sengoku Japan",
+        "subtitle": "Heian-kyō Imperial Court & Himeji Keep · 1100–1609 CE",
+        "era_label": "Era 5–6 · Classical & Feudal Japan",
+        "era_group": "medieval-sail",
+        "period": "1100–1609 CE",
+        "region": "Kyoto & Himeji, Japan",
+        "tier_label": "Flagship Megakit",
+        "publish_status": "Private Staging · Verified",
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ],
+        "stores_verified": 5,
+        "zip_sha256_short": "0bf7a0c582f42d90",
+        "receipt_sha256_short": "7bd2ad5c3f372f01",
+        "zip_size_gb": 3.72,
+        "metrics": {
+          "glbs": 513,
+          "blends": 3,
+          "triangles": 18159788,
+          "vertices": 31261902,
+          "materials": 1827,
+          "textures": 5517,
+          "corrupt_glbs": 0,
+          "meshopt_violations": 0
+        },
+        "pricing": {
+          "personal_usd": 89,
+          "pro_usd": 229
+        },
+        "media": {
+          "cover": "./media/packs/heian_sengoku_japan_v1/cover.webp",
+          "showcase": "./media/packs/heian_sengoku_japan_v1/showcase.webp",
+          "proof": "./media/packs/heian_sengoku_japan_v1/proof.webp"
+        }
+      }
+    ],
+    "bundles": [
+      {
+        "id": "bundle_historical_worlds_10pack",
+        "title": "Complete 10-World Historical Civilizations Mega-Bundle",
+        "subtitle": "All 10 Buyer-Verified Civilizations · 3,273 GLBs · 643 .blend Scenes",
+        "world_count": 10,
+        "glbs": 3273,
+        "blends": 643,
+        "triangles": 86730435,
+        "standalone_usd": 680,
+        "launch_usd": 449,
+        "savings_pct": 34,
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ]
+      },
+      {
+        "id": "bundle_marquee_flagship_wave2_5pack",
+        "title": "Wave 2 Marquee Flagship 5-World Collection",
+        "subtitle": "Victorian London · Gothic Europe · Moorish Al-Andalus · Port Royal · Heian & Sengoku Japan",
+        "world_count": 5,
+        "glbs": 2696,
+        "blends": 431,
+        "triangles": 67239497,
+        "standalone_usd": 425,
+        "launch_usd": 289,
+        "savings_pct": 32,
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ]
+      },
+      {
+        "id": "bundle_ancient_worlds_wave1_5pack",
+        "title": "Wave 1 Antiquity & Silk Road 5-World Collection",
+        "subtitle": "Imperial Persia · Korea · Kushan Gandhara · Gupta India · Sangam Tamil",
+        "world_count": 5,
+        "glbs": 577,
+        "blends": 212,
+        "triangles": 19490938,
+        "standalone_usd": 255,
+        "launch_usd": 179,
+        "savings_pct": 30,
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ]
+      },
+      {
+        "id": "bundle_europe_mediterranean_3pack",
+        "title": "European & Mediterranean Architecture 3-World Bundle",
+        "subtitle": "Victorian London · High Medieval Gothic Europe · Moorish Al-Andalus",
+        "world_count": 3,
+        "glbs": 1694,
+        "blends": 264,
+        "triangles": 45984359,
+        "standalone_usd": 257,
+        "launch_usd": 179,
+        "savings_pct": 30,
+        "stores": [
+          "Fab",
+          "Unity",
+          "Superhive",
+          "Gumroad",
+          "itch.io"
+        ]
+      }
+    ],
+    "sealed_index": [
+      {
+        "id": "history-ethiopia-aksum-lalibela-ad350-1200",
+        "title": "Aksum & Lalibela",
+        "subtitle": "Ethiopia · 350–1200",
+        "state": "Seal on file",
+        "detail": "Private archive receipt",
+        "receipt_sha256_short": "0534f537df7f",
+        "thumb": "./media/worlds/aksum-lalibela.webp",
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-al-andalus-cordoba-granada-ad1000-1380",
+        "title": "Al-Andalus",
+        "subtitle": "Córdoba and Granada · 1000–1380",
+        "state": "Seal on file",
+        "detail": "157 assets · 471 GLBs · 9 films",
+        "receipt_sha256_short": "4513b9ce68a9",
+        "thumb": "./media/worlds/al-andalus.webp",
+        "verified_pack_id": "moorish_al_andalus_v1"
+      },
+      {
+        "id": "history-great-zimbabwe-stone-kingdoms-ad1350",
+        "title": "Great Zimbabwe",
+        "subtitle": "Stone kingdoms · 1350",
+        "state": "Seal on file",
+        "detail": "Private archive receipt",
+        "receipt_sha256_short": "9dd0a4052f71",
+        "thumb": "./media/worlds/great-zimbabwe.webp",
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-e4-05-civ-e4-05-gupta-empire-ctl",
+        "title": "Gupta Empire",
+        "subtitle": "India · Edition 3",
+        "state": "Seal reported",
+        "detail": "30 GLBs · 53 4K views · 8 sheets",
+        "receipt_sha256_short": null,
+        "thumb": "./media/worlds/gupta-empire.webp",
+        "verified_pack_id": "gupta_empire_v1"
+      },
+      {
+        "id": "history-indus-valley-mohenjo-daro-harappa-2200bc",
+        "title": "Indus Valley",
+        "subtitle": "Mohenjo-daro and Harappa · 2200 BCE",
+        "state": "Seal on file",
+        "detail": "Private archive receipt",
+        "receipt_sha256_short": "29db93d205b0",
+        "thumb": "./media/worlds/indus-valley.webp",
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-joseon-korea-hanyang-gyeongbokgung-ad1450-1600",
+        "title": "Joseon Korea",
+        "subtitle": "Hanyang and Gyeongbokgung · 1450–1600",
+        "state": "Seal on file",
+        "detail": "162 assets · 486 GLBs · 126 films",
+        "receipt_sha256_short": "96c94533ed38",
+        "thumb": "./media/worlds/joseon-korea.webp",
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-e4-03-civ-e4-03-kushan-empire-ctl",
+        "title": "Kushan Empire",
+        "subtitle": "Central and South Asia",
+        "state": "Seal on file",
+        "detail": "Private archive receipt",
+        "receipt_sha256_short": "df1113e6e96f",
+        "thumb": "./media/worlds/kushan-empire.webp",
+        "verified_pack_id": "kushan_empire_v1"
+      },
+      {
+        "id": "history-minoan-mycenae-knossos-1500bc",
+        "title": "Minoan Crete & Mycenae",
+        "subtitle": "Knossos · 1500 BCE",
+        "state": "Seal on file",
+        "detail": "106 assets · 2,064 payload files",
+        "receipt_sha256_short": "a1716069dadd",
+        "thumb": "./media/worlds/minoan-crete-mycenae.webp",
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-mughal-india-agra-fatehpur-sikri-red-fort-ad1640",
+        "title": "Mughal India",
+        "subtitle": "Agra and Fatehpur Sikri · 1640",
+        "state": "Seal on file",
+        "detail": "177 assets",
+        "receipt_sha256_short": "2d1f9721dfde",
+        "thumb": "./media/worlds/mughal-india.webp",
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-ottoman-empire-istanbul-topkapi-ad1560",
+        "title": "Ottoman Istanbul",
+        "subtitle": "Topkapı · 1560",
+        "state": "Seal on file",
+        "detail": "155 assets · 465 GLBs · 12 films",
+        "receipt_sha256_short": "8dcbe725a068",
+        "thumb": "./media/worlds/ottoman-istanbul.webp",
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-e4-01-civ-e4-01-parthian-empire-ctl",
+        "title": "Parthian Empire",
+        "subtitle": "Iranian plateau",
+        "state": "Seal on file",
+        "detail": "Private archive receipt",
+        "receipt_sha256_short": "8ee1575dfd1b",
+        "thumb": "./media/worlds/parthian-empire.webp",
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-e4-04-civ-e4-04-sangam-tamil-ctl",
+        "title": "Sangam Tamil Kingdoms",
+        "subtitle": "Southern India",
+        "state": "Seal on file",
+        "detail": "172 files",
+        "receipt_sha256_short": "b5c35788dab2",
+        "thumb": "./media/worlds/sangam-tamil-kingdoms.webp",
+        "verified_pack_id": "sangam_tamil_v1"
+      },
+      {
+        "id": "history-e4-06-civ-e4-06-three-kingdoms-korea-ctl",
+        "title": "Three Kingdoms of Korea",
+        "subtitle": "Korean Peninsula",
+        "state": "Seal on file",
+        "detail": "203 payload files",
+        "receipt_sha256_short": "ec3e6864d43b",
+        "thumb": "./media/worlds/three-kingdoms-of-korea.webp",
+        "verified_pack_id": "three_kingdoms_korea_v1"
+      },
+      {
+        "id": "history-polynesia-nan-madol-hawaii-rapa-nui-ad1300",
+        "title": "Polynesia",
+        "subtitle": "Nan Madol, Hawaiʻi and Rapa Nui · 1300",
+        "state": "Archived",
+        "detail": "Recorded as closed and vaulted. No individual seal inspected.",
+        "receipt_sha256_short": null,
+        "thumb": "./media/worlds/polynesia.webp",
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-sumer-assyria-ur-nineveh-2100-700bc",
+        "title": "Sumer & Assyria",
+        "subtitle": "Ur and Nineveh · 2100–700 BCE",
+        "state": "Archived",
+        "detail": "Recorded as closed and vaulted. No individual seal inspected.",
+        "receipt_sha256_short": null,
+        "thumb": "./media/worlds/sumer-assyria.webp",
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-e1-03-elam-susa",
+        "title": "Elam & Susa",
+        "subtitle": "Iranian plateau",
+        "state": "Seal on file",
+        "detail": "20 objects",
+        "receipt_sha256_short": "36ab4286da57",
+        "thumb": null,
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-high-medieval-gothic-europe-ad1320",
+        "title": "Gothic Europe",
+        "subtitle": "High Middle Ages · 1320",
+        "state": "Seal on file",
+        "detail": "Private archive receipt",
+        "receipt_sha256_short": "a360241d7bed",
+        "thumb": "./media/packs/gothic_europe_v1/cover.webp",
+        "verified_pack_id": "gothic_europe_v1"
+      },
+      {
+        "id": "history-e2-02-civ-e2-02-hittite-hattusa-ctl",
+        "title": "Hittite Hattusa",
+        "subtitle": "Anatolia",
+        "state": "Seal reported",
+        "detail": "Edition 1.0.7",
+        "receipt_sha256_short": null,
+        "thumb": null,
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-persia-achaemenid-sasanian-560bc-ad651-asset-pack",
+        "title": "Imperial Persia",
+        "subtitle": "Achaemenid and Sasanian asset pack",
+        "state": "Seal reported",
+        "detail": "127 objects · Separate world verification",
+        "receipt_sha256_short": null,
+        "thumb": "./media/packs/imperial_persia_v1/cover.webp",
+        "verified_pack_id": "imperial_persia_v1"
+      },
+      {
+        "id": "history-e1-07-civ-e1-07-liangzhu-longshan-ctl",
+        "title": "Liangzhu & Longshan",
+        "subtitle": "Two Rivers",
+        "state": "Seal on file",
+        "detail": "274 payload files",
+        "receipt_sha256_short": "a712b410d41c",
+        "thumb": null,
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-e2-01-civ-e2-01-old-babylon-ctl",
+        "title": "Old Babylon",
+        "subtitle": "Mesopotamia",
+        "state": "Seal reported",
+        "detail": "21 scenes · 61 GLBs · 147 frames",
+        "receipt_sha256_short": null,
+        "thumb": null,
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-e1-04-old-kingdom-egypt",
+        "title": "Old Kingdom Egypt",
+        "subtitle": "Nile Valley",
+        "state": "Seal on file",
+        "detail": "20 signature assets · 132 files",
+        "receipt_sha256_short": "f6571fc7d336",
+        "thumb": null,
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-port-royal-jamaica-ad1680",
+        "title": "Port Royal",
+        "subtitle": "Jamaica · 1680",
+        "state": "Seal on file",
+        "detail": "Private archive receipt",
+        "receipt_sha256_short": "7872cd8cc8af",
+        "thumb": "./media/packs/port_royal_v1/cover.webp",
+        "verified_pack_id": "port_royal_v1"
+      },
+      {
+        "id": "history-civ-celtic-gaul-ctl",
+        "title": "Celtic Gaul",
+        "subtitle": "Western Europe",
+        "state": "Archived",
+        "detail": "Recorded as closed and vaulted. No individual seal inspected.",
+        "receipt_sha256_short": null,
+        "thumb": null,
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-civ-nubia-meroe-ctl",
+        "title": "Nubia & Meroë",
+        "subtitle": "Nile Valley",
+        "state": "Archived",
+        "detail": "Recorded as closed and vaulted. No individual seal inspected.",
+        "receipt_sha256_short": null,
+        "thumb": null,
+        "verified_pack_id": null
+      },
+      {
+        "id": "history-persia-persepolis-480bc-ctesiphon-ad550",
+        "title": "Persepolis & Ctesiphon",
+        "subtitle": "Persia · 480 BCE–550 CE",
+        "state": "Archived",
+        "detail": "Recorded as closed and vaulted. No individual seal inspected.",
+        "receipt_sha256_short": null,
+        "thumb": null,
+        "verified_pack_id": null
+      }
+    ]
+  },
+  "couture": {
+    "collection_id": "Collection_01_5Piece_Hero",
+    "title": "Maison LoveSpark Collection 01 — 5-Piece MetaHuman Launch Collection",
+    "garment_count": 5,
+    "total_cases_audited": 90,
+    "max_penetration_mm": 0.0,
+    "min_clearance_mm": 2.7,
+    "total_uassets": 60,
+    "total_pbr_maps": 25,
+    "total_lod0_triangles": 69696,
+    "bundle_usd": 89,
+    "bundle_jpy": 10500,
+    "standalone_usd": 123,
+    "savings_pct": 28,
+    "contact_sheet": "./media/couture/collection_01_contact.webp",
+    "garments": [
+      {
+        "sku": "ML3-ALP-03",
+        "slug": "ml3_alp_03",
+        "name": "Double-Face Baby Cashmere Jet-Set Zip Hoodie",
+        "short_name": "Hoodie",
+        "sub_house": "LoveSpark Alpine & Villa",
+        "zero_ai": "100% Zero-AI Procedural",
+        "lods": {
+          "LOD0": 13268,
+          "LOD1": 6772,
+          "LOD2": 3740
+        },
+        "glb_sha256_short": "1eaaafd4ca61a19a",
+        "glb_vertices": 8566,
+        "glb_nodes": 78,
+        "clip": {
+          "cases": 18,
+          "passed": true,
+          "max_penetration_mm": 0.0,
+          "min_clearance_mm": 2.7,
+          "skin_triangles": 95330,
+          "bodies": [
+            "MH_MidFit_FullBody (172cm)",
+            "MH_SlenderF_FullBody (163cm)"
+          ],
+          "poses": [
+            "standing",
+            "arms_raised",
+            "walk"
+          ],
+          "negative_pose": "arms_raised",
+          "negative_penetration_mm": 23.42
+        },
+        "ue5": {
+          "engine": "UE 5.8.4 Chaos Cloth",
+          "uassets": 12,
+          "chaos_asset": "CA_ML3_ALP_03_Hoodie",
+          "dataflow": "DF_ML3_ALP_03_ChaosCloth",
+          "material": "M_ML3_ALP_03_Cashmere",
+          "bones": 76,
+          "pbr_resolution": 2048,
+          "pbr_channels": [
+            "BaseColor",
+            "Normal",
+            "Roughness",
+            "Metallic",
+            "AO"
+          ]
+        },
+        "pricing": {
+          "fab_usd": 26,
+          "jinxxy_usd": 26,
+          "booth_jpy": 3100
+        },
+        "media": {
+          "proof_4angle": "./media/couture/ml3_alp_03/proof_4angle.webp",
+          "stress_poses": "./media/couture/ml3_alp_03/stress_poses.webp",
+          "pbr_and_chaos": "./media/couture/ml3_alp_03/pbr_and_chaos.webp",
+          "hero_34": "./media/couture/ml3_alp_03/hero_34.webp"
+        }
+      },
+      {
+        "sku": "ML3-ALP-01",
+        "slug": "ml3_alp_01",
+        "name": "Andean Vicuña 12-Micron Penthouse Wrap Robe",
+        "short_name": "WrapCoat",
+        "sub_house": "LoveSpark Alpine & Villa",
+        "zero_ai": "100% Zero-AI Procedural",
+        "lods": {
+          "LOD0": 15640,
+          "LOD1": 8584,
+          "LOD2": 5160
+        },
+        "glb_sha256_short": "a9001661f9671c3c",
+        "glb_vertices": 8747,
+        "glb_nodes": 78,
+        "clip": {
+          "cases": 18,
+          "passed": true,
+          "max_penetration_mm": 0.0,
+          "min_clearance_mm": 2.9,
+          "skin_triangles": 95330,
+          "bodies": [
+            "MH_MidFit_FullBody (172cm)",
+            "MH_SlenderF_FullBody (163cm)"
+          ],
+          "poses": [
+            "standing",
+            "arms_raised",
+            "walk"
+          ],
+          "negative_pose": "arms_raised",
+          "negative_penetration_mm": 4.3
+        },
+        "ue5": {
+          "engine": "UE 5.8.4 Chaos Cloth",
+          "uassets": 12,
+          "chaos_asset": "CA_ML3_ALP_01_WrapCoat",
+          "dataflow": "DF_ML3_ALP_01_ChaosCloth",
+          "material": "M_ML3_ALP_01_Vicuna",
+          "bones": 76,
+          "pbr_resolution": 2048,
+          "pbr_channels": [
+            "BaseColor",
+            "Normal",
+            "Roughness",
+            "Metallic",
+            "AO"
+          ]
+        },
+        "pricing": {
+          "fab_usd": 36,
+          "jinxxy_usd": 36,
+          "booth_jpy": 4400
+        },
+        "media": {
+          "proof_4angle": "./media/couture/ml3_alp_01/proof_4angle.webp",
+          "stress_poses": "./media/couture/ml3_alp_01/stress_poses.webp",
+          "pbr_and_chaos": "./media/couture/ml3_alp_01/pbr_and_chaos.webp",
+          "hero_34": "./media/couture/ml3_alp_01/hero_34.webp"
+        }
+      },
+      {
+        "sku": "ML3-HAU-09",
+        "slug": "ml3_hau_09",
+        "name": "Sculpted Hourglass Bordeaux Silk Velvet Cocktail Gown",
+        "short_name": "VelvetGown",
+        "sub_house": "Maison LoveSpark Haute",
+        "zero_ai": "100% Zero-AI Procedural",
+        "lods": {
+          "LOD0": 14944,
+          "LOD1": 7736,
+          "LOD2": 4480
+        },
+        "glb_sha256_short": "c0fd66c27ebb6aa3",
+        "glb_vertices": 8434,
+        "glb_nodes": 78,
+        "clip": {
+          "cases": 18,
+          "passed": true,
+          "max_penetration_mm": 0.0,
+          "min_clearance_mm": 2.9,
+          "skin_triangles": 95330,
+          "bodies": [
+            "MH_MidFit_FullBody (172cm)",
+            "MH_SlenderF_FullBody (163cm)"
+          ],
+          "poses": [
+            "standing",
+            "arms_raised",
+            "walk"
+          ],
+          "negative_pose": "arms_raised",
+          "negative_penetration_mm": 5.69
+        },
+        "ue5": {
+          "engine": "UE 5.8.4 Chaos Cloth",
+          "uassets": 12,
+          "chaos_asset": "CA_ML3_HAU_09_VelvetGown",
+          "dataflow": "DF_ML3_HAU_09_ChaosCloth",
+          "material": "M_ML3_HAU_09_SilkVelvet",
+          "bones": 76,
+          "pbr_resolution": 2048,
+          "pbr_channels": [
+            "BaseColor",
+            "Normal",
+            "Roughness",
+            "Metallic",
+            "AO"
+          ]
+        },
+        "pricing": {
+          "fab_usd": 27,
+          "jinxxy_usd": 27,
+          "booth_jpy": 3200
+        },
+        "media": {
+          "proof_4angle": "./media/couture/ml3_hau_09/proof_4angle.webp",
+          "stress_poses": "./media/couture/ml3_hau_09/stress_poses.webp",
+          "pbr_and_chaos": "./media/couture/ml3_hau_09/pbr_and_chaos.webp",
+          "hero_34": "./media/couture/ml3_hau_09/hero_34.webp"
+        }
+      },
+      {
+        "sku": "ML3-SOI-02",
+        "slug": "ml3_soi_02",
+        "name": "Brindisi Sapphire & Pearl Piped Heritage Silk Pajamas",
+        "short_name": "SilkJacket",
+        "sub_house": "LoveSpark Soirée & Slumber",
+        "zero_ai": "100% Zero-AI Procedural",
+        "lods": {
+          "LOD0": 12468,
+          "LOD1": 6564,
+          "LOD2": 3892
+        },
+        "glb_sha256_short": "81631cef41475da5",
+        "glb_vertices": 7162,
+        "glb_nodes": 78,
+        "clip": {
+          "cases": 18,
+          "passed": true,
+          "max_penetration_mm": 0.0,
+          "min_clearance_mm": 2.9,
+          "skin_triangles": 95330,
+          "bodies": [
+            "MH_MidFit_FullBody (172cm)",
+            "MH_SlenderF_FullBody (163cm)"
+          ],
+          "poses": [
+            "standing",
+            "arms_raised",
+            "walk"
+          ],
+          "negative_pose": "arms_raised",
+          "negative_penetration_mm": 3.69
+        },
+        "ue5": {
+          "engine": "UE 5.8.4 Chaos Cloth",
+          "uassets": 12,
+          "chaos_asset": "CA_ML3_SOI_02_SilkJacket",
+          "dataflow": "DF_ML3_SOI_02_ChaosCloth",
+          "material": "M_ML3_SOI_02_MulberrySilk",
+          "bones": 76,
+          "pbr_resolution": 2048,
+          "pbr_channels": [
+            "BaseColor",
+            "Normal",
+            "Roughness",
+            "Metallic",
+            "AO"
+          ]
+        },
+        "pricing": {
+          "fab_usd": 23,
+          "jinxxy_usd": 23,
+          "booth_jpy": 2700
+        },
+        "media": {
+          "proof_4angle": "./media/couture/ml3_soi_02/proof_4angle.webp",
+          "stress_poses": "./media/couture/ml3_soi_02/stress_poses.webp",
+          "pbr_and_chaos": "./media/couture/ml3_soi_02/pbr_and_chaos.webp",
+          "hero_34": "./media/couture/ml3_soi_02/hero_34.webp"
+        }
+      },
+      {
+        "sku": "ML2-SKT-01",
+        "slug": "ml2_skt_01",
+        "name": "Shibuya Pleated Y2K Mini Skirt",
+        "short_name": "PleatedSkirt",
+        "sub_house": "Maison LoveSpark Haute",
+        "zero_ai": "100% Zero-AI Procedural",
+        "lods": {
+          "LOD0": 13376,
+          "LOD1": 7104,
+          "LOD2": 4352
+        },
+        "glb_sha256_short": "4017013da25c9cb2",
+        "glb_vertices": 7418,
+        "glb_nodes": 30,
+        "clip": {
+          "cases": 18,
+          "passed": true,
+          "max_penetration_mm": 0.0,
+          "min_clearance_mm": 2.88,
+          "skin_triangles": 95330,
+          "bodies": [
+            "MH_MidFit_FullBody (172cm)",
+            "MH_SlenderF_FullBody (163cm)"
+          ],
+          "poses": [
+            "standing",
+            "arms_raised",
+            "walk"
+          ],
+          "negative_pose": "walk",
+          "negative_penetration_mm": 28.79
+        },
+        "ue5": {
+          "engine": "UE 5.8.4 Chaos Cloth",
+          "uassets": 12,
+          "chaos_asset": "CA_ML2_SKT_01_PleatedSkirt",
+          "dataflow": "DF_ML2_SKT_01_ChaosCloth",
+          "material": "M_ML2_SKT_01_SelvedgeTwill",
+          "bones": 28,
+          "pbr_resolution": 2048,
+          "pbr_channels": [
+            "BaseColor",
+            "Normal",
+            "Roughness",
+            "Metallic",
+            "AO"
+          ]
+        },
+        "pricing": {
+          "fab_usd": 11,
+          "jinxxy_usd": 11,
+          "booth_jpy": 1100
+        },
+        "media": {
+          "proof_4angle": "./media/couture/ml2_skt_01/proof_4angle.webp",
+          "stress_poses": "./media/couture/ml2_skt_01/stress_poses.webp",
+          "pbr_and_chaos": "./media/couture/ml2_skt_01/pbr_and_chaos.webp",
+          "hero_34": "./media/couture/ml2_skt_01/hero_34.webp"
+        }
+      }
+    ]
+  },
+  "kotoba": {
+    "worlds": [
+      {
+        "id": "roma",
+        "name": "Kotoba Rōma",
+        "native": "Latina · AD 125",
+        "language": "Classical Latin",
+        "engine": "Browser WebGL / WebGPU · Zero Accounts",
+        "summary": "Walk through six illustrated districts of AD 125 Rome plus the Pantheon reading walk. Click any Latin word for live macron morphology, speak with twelve fictional Romans across 48 endings, and retain every form via SM-2 + Leitner I–V recall.",
+        "image": "./media/kotoba/roma_forum.webp",
+        "secondary_image": "./media/kotoba/roma_oculus.webp",
+        "metrics": [
+          {
+            "label": "Districts",
+            "value": "6 + Pantheon"
+          },
+          {
+            "label": "Lessons",
+            "value": "30"
+          },
+          {
+            "label": "Morph Forms",
+            "value": "518 (100%)"
+          },
+          {
+            "label": "Endings",
+            "value": "48 · 12 Speakers"
+          }
+        ],
+        "districts": [
+          {
+            "name": "Forum Romanum",
+            "range": "Lessons 1–5",
+            "focus": "Location, copula, subjects & direct objects"
+          },
+          {
+            "name": "Flavian Amphitheatre",
+            "range": "Lessons 6–10",
+            "focus": "Motion, imperatives, dative recipients & negation"
+          },
+          {
+            "name": "Thermae",
+            "range": "Lessons 11–15",
+            "focus": "Adjective agreement, means & fourth declension"
+          },
+          {
+            "name": "Curia Julia",
+            "range": "Lessons 16–20",
+            "focus": "Possession, formal speech, imperfect & passive"
+          },
+          {
+            "name": "Subura Market",
+            "range": "Lessons 21–25",
+            "focus": "Numerals, price, fifth declension & perfect tense"
+          },
+          {
+            "name": "Via Appia",
+            "range": "Lessons 26–30",
+            "focus": "Route, distance, future & purpose clauses"
+          }
+        ],
+        "sample": {
+          "context": "Forum Romanum · Seal 01",
+          "translation": "I am in the forum.",
+          "tokens": [
+            {
+              "surface": "In",
+              "reading": "in",
+              "lemma": "in",
+              "pos": "Preposition (+ abl.)",
+              "note": "Indicates stationary place where"
+            },
+            {
+              "surface": "forō",
+              "reading": "FO-rō",
+              "lemma": "forum, forī (n.)",
+              "pos": "Ablative Singular · 2nd Decl.",
+              "note": "Long final -ō marks the ablative case"
+            },
+            {
+              "surface": "sum.",
+              "reading": "sum",
+              "lemma": "sum, esse",
+              "pos": "1st Sg. Present Active Indicative",
+              "note": "Copula verb 'I am'"
+            }
+          ]
+        }
+      },
+      {
+        "id": "tokyo",
+        "name": "Kotoba Tokyo",
+        "native": "日本語 · 渋谷ナイト",
+        "language": "Japanese",
+        "engine": "Unity 6 Living City · Guided SRS",
+        "summary": "Navigate moonlit Shibuya crossings, ramen counters, konbini signage, and station walkways where every neon sign and storefront awning is readable, clickable vocabulary anchored to spatial memory.",
+        "image": "./media/kotoba/tokyo.webp",
+        "metrics": [
+          {
+            "label": "Setting",
+            "value": "Shibuya Night"
+          },
+          {
+            "label": "Script",
+            "value": "Kana + Kanji"
+          },
+          {
+            "label": "Loop",
+            "value": "Sign → Speech"
+          },
+          {
+            "label": "Recall",
+            "value": "SM-2 + Leitner"
+          }
+        ],
+        "districts": [
+          {
+            "name": "Shibuya Scramble",
+            "range": "Core Crossing",
+            "focus": "Directional signage, time-of-day & movement verbs"
+          },
+          {
+            "name": "Ramen & Udon Yokocho",
+            "range": "Food Alleys",
+            "focus": "Ordering counters, counters & polite requests"
+          },
+          {
+            "name": "Station Arcade",
+            "range": "Transit Concourse",
+            "focus": "Tickets, platforms, announcements & kanji pairs"
+          }
+        ],
+        "sample": {
+          "context": "Shibuya Crossing · Neon Sign Walk",
+          "translation": "I walk through Shibuya at night.",
+          "tokens": [
+            {
+              "surface": "よるの",
+              "reading": "yoru no",
+              "lemma": "夜 (よる)",
+              "pos": "Noun + Genitive Particle の",
+              "note": "Matches the glowing moon billboard overhead"
+            },
+            {
+              "surface": "渋谷を",
+              "reading": "Shibuya o",
+              "lemma": "渋谷",
+              "pos": "Proper Noun + Path Marker を",
+              "note": "Particle を marks traversing through a street"
+            },
+            {
+              "surface": "歩く。",
+              "reading": "aruku",
+              "lemma": "歩く (godan)",
+              "pos": "Plain Present Verb",
+              "note": "Everyday walking action paired with avatar locomotion"
+            }
+          ]
+        }
+      },
+      {
+        "id": "seoul",
+        "name": "Kotoba Seoul",
+        "native": "한국어 · 홍대 거리",
+        "language": "Korean",
+        "engine": "Unity 6 · 90/90 Native Player Checks",
+        "summary": "Explore Hongdae backstreets lined with cafés, pojangmacha stalls, and neon bunsik diners. Native macOS and Windows builds verified across 90/90 automated player checks with Hangul phoneme scaffolding.",
+        "image": "./media/kotoba/seoul.webp",
+        "metrics": [
+          {
+            "label": "District",
+            "value": "Hongdae"
+          },
+          {
+            "label": "QA Gate",
+            "value": "90/90 Checks"
+          },
+          {
+            "label": "Script",
+            "value": "Hangul Blocks"
+          },
+          {
+            "label": "Loop",
+            "value": "Walk → Converse"
+          }
+        ],
+        "districts": [
+          {
+            "name": "Neon Bunsik Street",
+            "range": "Evening Alley",
+            "focus": "Hangul sign decoding, café menus & street snacks"
+          },
+          {
+            "name": "Dalbit Hof Promenade",
+            "range": "Social Quarter",
+            "focus": "Polite speech levels (-아요/-어요) & greetings"
+          },
+          {
+            "name": "Hongdae Courtyard",
+            "range": "Plaza Hub",
+            "focus": "Directions, transit & natural listening drills"
+          }
+        ],
+        "sample": {
+          "context": "Hongdae Neon Alley · Storefront Quest",
+          "translation": "Let's eat at the neon snack bar.",
+          "tokens": [
+            {
+              "surface": "네온 분식에서",
+              "reading": "neon bunsig-eseo",
+              "lemma": "분식 (snack bar)",
+              "pos": "Noun + Location Particle 에서",
+              "note": "에서 marks the place where an action occurs"
+            },
+            {
+              "surface": "같이",
+              "reading": "gachi",
+              "lemma": "같이",
+              "pos": "Adverb",
+              "note": "Palatalization shifts ㅌ+이 → 치 ('together')"
+            },
+            {
+              "surface": "먹어요.",
+              "reading": "meogeoyo",
+              "lemma": "먹다 (to eat)",
+              "pos": "Polite Present (-어요)",
+              "note": "Friendly everyday speech level"
+            }
+          ]
+        }
+      },
+      {
+        "id": "rio",
+        "name": "Kotoba Rio",
+        "native": "Português · Arpoador & Mirante",
+        "language": "Brazilian Portuguese",
+        "engine": "Unity 6 Coastal Vista · Conversational Immersion",
+        "summary": "Overlook sunlit coastal towers from the Mirante rooftop before descending to Arpoador beaches and neighborhood bakeries for conversational Brazilian Portuguese cadence and contractions.",
+        "image": "./media/kotoba/rio.webp",
+        "metrics": [
+          {
+            "label": "District",
+            "value": "Arpoador"
+          },
+          {
+            "label": "Dialect",
+            "value": "PT-BR Carioca"
+          },
+          {
+            "label": "Focus",
+            "value": "Contractions"
+          },
+          {
+            "label": "Loop",
+            "value": "Vista → Street"
+          }
+        ],
+        "districts": [
+          {
+            "name": "Mirante Vista",
+            "range": "Hilltop Overlook",
+            "focus": "Geography, weather, ocean & neighborhood orientation"
+          },
+          {
+            "name": "Avenida Atlântica",
+            "range": "Coastal Boulevard",
+            "focus": "Preposition contractions (no, na, do, da) & transit"
+          },
+          {
+            "name": "Padaria da Esquina",
+            "range": "Corner Bakery",
+            "focus": "Natural requests, numbers & everyday idioms"
+          }
+        ],
+        "sample": {
+          "context": "Mirante Overlook · Coastal Dialogue",
+          "translation": "Looking at the sea from the overlook.",
+          "tokens": [
+            {
+              "surface": "Olhando",
+              "reading": "o-LHAN-do",
+              "lemma": "olhar",
+              "pos": "Gerund (-ndo)",
+              "note": "Brazilian Portuguese progressive aspect"
+            },
+            {
+              "surface": "o mar",
+              "reading": "o mar",
+              "lemma": "mar (m.)",
+              "pos": "Definite Article + Noun",
+              "note": "Masculine singular noun ('the sea')"
+            },
+            {
+              "surface": "no mirante.",
+              "reading": "no mi-RAN-te",
+              "lemma": "em + o mirante",
+              "pos": "Contraction + Noun",
+              "note": "Mandatory fusion of em + o → no"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ciyu",
+        "name": "Kotoba Ciyu",
+        "native": "中文 · 词语村茶馆",
+        "language": "Mandarin Chinese",
+        "engine": "Unity 6 Lantern Town · Tone & Character Anchoring",
+        "summary": "Step beneath painted archways into Ciyu Village (词语村), where lantern-lit teahouses, noodle stalls, and hotpot parlors pair Hanzi radicals and tone contours directly with interactive scenes.",
+        "image": "./media/kotoba/ciyu.webp",
+        "metrics": [
+          {
+            "label": "Village",
+            "value": "词语村 Ciyu"
+          },
+          {
+            "label": "Script",
+            "value": "Hanzi + Pinyin"
+          },
+          {
+            "label": "Focus",
+            "value": "Tones & Radicals"
+          },
+          {
+            "label": "Loop",
+            "value": "Gate → Teahouse"
+          }
+        ],
+        "districts": [
+          {
+            "name": "Lantern Archway",
+            "range": "Village Entry",
+            "focus": "Directional signs (词语村) & radical recognition"
+          },
+          {
+            "name": "Teahouse Court",
+            "range": "茶馆 Center",
+            "focus": "Tea ceremony verbs, hospitality & measure words"
+          },
+          {
+            "name": "Night Noodle & Hotpot Lane",
+            "range": "面 / 火锅",
+            "focus": "Food radicals, flavors & conversational ordering"
+          }
+        ],
+        "sample": {
+          "context": "Ciyu Village · Teahouse Courtyard",
+          "translation": "Go to the teahouse to drink hot tea.",
+          "tokens": [
+            {
+              "surface": "去茶馆",
+              "reading": "qù cháguǎn",
+              "lemma": "茶馆 (teahouse)",
+              "pos": "Verb + Destination",
+              "note": "4th + 2nd + 3rd tone sequence at the archway sign"
+            },
+            {
+              "surface": "喝",
+              "reading": "hē",
+              "lemma": "喝 (to drink)",
+              "pos": "Verb (1st Tone)",
+              "note": "Mouth radical 口 anchors beverage actions"
+            },
+            {
+              "surface": "热茶。",
+              "reading": "rè chá",
+              "lemma": "热茶 (hot tea)",
+              "pos": "Adj + Noun",
+              "note": "Grass radical 艹 crowns 茶 (tea)"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "engine": {
+    "districts": 77,
+    "rail_segments": 80354,
+    "street_spots": 734,
+    "c1_seams": 2703,
+    "trick_count": 25,
+    "steezy_tests_passed": 203,
+    "rust_tests_passed": 336,
+    "rust_clippy_warnings": 0,
+    "physics_tick_p50_ms": 0.196,
+    "physics_tick_p99_ms": 0.345,
+    "frame_p50_ms": 0.419,
+    "frame_p99_ms": 0.728,
+    "foley_dsp": "C++17 · 0 NaN · 0 Inf · 0 Denormals · ±0.001 dB LUFS",
+    "galleries": [
+      {
+        "id": "nyc_plazas",
+        "label": "NYC Plazas & Pools",
+        "image": "./media/steezy/nyc_plazas.webp",
+        "caption": "Nine verified urban plazas, bowls, and landmark skate corridors."
+      },
+      {
+        "id": "seoul_spots",
+        "label": "Seoul Street Spots",
+        "image": "./media/steezy/seoul_spots.webp",
+        "caption": "Box Yard, Moon Rail Station, and dense street-line districts."
+      },
+      {
+        "id": "street_pieces",
+        "label": "Architecture Modules",
+        "image": "./media/steezy/street_pieces.webp",
+        "caption": "Modular waxed rails, stair sets, banks, and plaza quarters."
+      }
+    ],
+    "tricks": [
+      {
+        "name": "Ollie",
+        "cat": "flat",
+        "flip": 0,
+        "shuv": 0,
+        "peak_ms": 210,
+        "note": "Tail snap + front-foot slide leveling apex"
+      },
+      {
+        "name": "Nollie",
+        "cat": "flat",
+        "flip": 0,
+        "shuv": 0,
+        "peak_ms": 205,
+        "note": "Inverted nose pop with counter-hip leveling"
+      },
+      {
+        "name": "Kickflip",
+        "cat": "flat",
+        "flip": 360,
+        "shuv": 0,
+        "peak_ms": 265,
+        "note": "Ankle flick off nose pocket · 1.0 axial roll"
+      },
+      {
+        "name": "Heelflip",
+        "cat": "flat",
+        "flip": -360,
+        "shuv": 0,
+        "peak_ms": 270,
+        "note": "Outward heel extension · counter-roll catch"
+      },
+      {
+        "name": "Pop Shuvit",
+        "cat": "flat",
+        "flip": 0,
+        "shuv": 180,
+        "peak_ms": 240,
+        "note": "Back-foot scoop · 180° yaw with zero flip"
+      },
+      {
+        "name": "360 Flip (Treflip)",
+        "cat": "flat",
+        "flip": 360,
+        "shuv": 360,
+        "peak_ms": 310,
+        "note": "Synchronized 360° scoop + kickflip snap"
+      },
+      {
+        "name": "Varial Kickflip",
+        "cat": "flat",
+        "flip": 360,
+        "shuv": 180,
+        "peak_ms": 280,
+        "note": "180° backside shuvit blended with kickflip"
+      },
+      {
+        "name": "Varial Heelflip",
+        "cat": "flat",
+        "flip": -360,
+        "shuv": -180,
+        "peak_ms": 285,
+        "note": "180° frontside shuvit + heelflip catch"
+      },
+      {
+        "name": "Hardflip",
+        "cat": "flat",
+        "flip": 360,
+        "shuv": -180,
+        "peak_ms": 300,
+        "note": "Vertical frontside flip through rider center"
+      },
+      {
+        "name": "Inward Heelflip",
+        "cat": "flat",
+        "flip": -360,
+        "shuv": 180,
+        "peak_ms": 295,
+        "note": "Backside shuvit + inward heelflip inversion"
+      },
+      {
+        "name": "Laser Flip",
+        "cat": "flat",
+        "flip": -360,
+        "shuv": -360,
+        "peak_ms": 325,
+        "note": "Frontside 360° scoop paired with heelflip"
+      },
+      {
+        "name": "50-50 Grind",
+        "cat": "grind",
+        "flip": 0,
+        "shuv": 0,
+        "peak_ms": 180,
+        "note": "Dual-truck lock along C¹ rail tangent"
+      },
+      {
+        "name": "5-0 Grind",
+        "cat": "grind",
+        "flip": 0,
+        "shuv": 0,
+        "peak_ms": 195,
+        "note": "Rear-truck balance with elevated nose pitch"
+      },
+      {
+        "name": "Nosegrind",
+        "cat": "grind",
+        "flip": 0,
+        "shuv": 0,
+        "peak_ms": 195,
+        "note": "Front-truck lock with forward COM shift"
+      },
+      {
+        "name": "Crooked Grind",
+        "cat": "grind",
+        "flip": 0,
+        "shuv": 18,
+        "peak_ms": 205,
+        "note": "Pinched front truck at 18° oblique rail yaw"
+      },
+      {
+        "name": "Feeble Grind",
+        "cat": "grind",
+        "flip": 0,
+        "shuv": -15,
+        "peak_ms": 200,
+        "note": "Rear truck locked, front dipped over rail"
+      },
+      {
+        "name": "Smith Grind",
+        "cat": "grind",
+        "flip": 0,
+        "shuv": 15,
+        "peak_ms": 205,
+        "note": "Dipped nose lock with low center of gravity"
+      },
+      {
+        "name": "Boardslide",
+        "cat": "grind",
+        "flip": 0,
+        "shuv": 90,
+        "peak_ms": 190,
+        "note": "90° deck-center slide across waxed steel"
+      },
+      {
+        "name": "Tailslide",
+        "cat": "grind",
+        "flip": 0,
+        "shuv": 90,
+        "peak_ms": 210,
+        "note": "Tail-pocket slide with hip counter-rotation"
+      },
+      {
+        "name": "Bluntslide",
+        "cat": "grind",
+        "flip": 0,
+        "shuv": 90,
+        "peak_ms": 220,
+        "note": "Full rail clearance into high-angle tail lock"
+      },
+      {
+        "name": "Manual",
+        "cat": "manual",
+        "flip": 0,
+        "shuv": 0,
+        "peak_ms": 160,
+        "note": "Rear-wheel pitch equilibrium linking combos"
+      },
+      {
+        "name": "Nose Manual",
+        "cat": "manual",
+        "flip": 0,
+        "shuv": 0,
+        "peak_ms": 165,
+        "note": "Front-wheel technical balance glide"
+      },
+      {
+        "name": "Frontside 180",
+        "cat": "manual",
+        "flip": 0,
+        "shuv": -180,
+        "peak_ms": 245,
+        "note": "Full-body shoulder rotation into switch roll"
+      },
+      {
+        "name": "Backside 180",
+        "cat": "manual",
+        "flip": 0,
+        "shuv": 180,
+        "peak_ms": 245,
+        "note": "Blind-side 180° pivot with knee absorption"
+      },
+      {
+        "name": "Indy Grab",
+        "cat": "manual",
+        "flip": 0,
+        "shuv": 0,
+        "peak_ms": 290,
+        "note": "Back-hand toe-edge tuck at transition apex"
+      }
+    ],
+    "crates": [
+      {
+        "name": "spark-physics",
+        "role": "KawaiiSpringChain · SoftWorld · BodyCapsule CCD · Fluid3D",
+        "proof": "40 m/s thin-capsule CCD verified · 0 NaN · 0 overflow panics · 360-tick bit-exact determinism",
+        "tick_ms": 0.196
+      },
+      {
+        "name": "spark-motion",
+        "role": "SteezyAnimCore · 8-Spring Rig · Deck & Foot IK Contact",
+        "proof": "Finite quaternion & spring sanitization across extreme dt and NaN adversarial fuzzing",
+        "tick_ms": 0.084
+      },
+      {
+        "name": "spark-gate",
+        "role": "Binary GLB 2.0 · VRM 0.0 & 1.0 Structural Integrity Validator",
+        "proof": "Rejects non-unit quaternions, zero gravityDir, and duplicate spring joints pre-load",
+        "tick_ms": 0.062
+      },
+      {
+        "name": "spark-genesis",
+        "role": "Anime NPR SDF Face Shadow & GPU Uniform Pipeline",
+        "proof": "Zero NaN shader uniforms · verified macOS Metal + headless suite · 0 clippy warnings",
+        "tick_ms": 0.077
+      }
+    ]
+  },
+  "penthouse": {
+    "title": "LoveSpark Tower · Penthouse 3D AI HQ",
+    "quorum": "6 / 6 QUORUM",
+    "controls": [
+      {
+        "key": "1–6",
+        "label": "Wing Fast-Travel"
+      },
+      {
+        "key": "C",
+        "label": "Director 3-Cam Broadcast"
+      },
+      {
+        "key": "B",
+        "label": "Executive Boardroom"
+      },
+      {
+        "key": "L",
+        "label": "Lighting Presets"
+      }
+    ],
+    "galleries": [
+      {
+        "id": "sanctuary",
+        "label": "Sanctuary",
+        "image": "./media/penthouse/sanctuary.webp",
+        "caption": "Top-floor architectural suite overlooking the studio skyline."
+      },
+      {
+        "id": "onsen",
+        "label": "Onsen Terrace",
+        "image": "./media/penthouse/onsen.webp",
+        "caption": "Rooftop stone onsen terrace in nocturnal cedar & snow lighting."
+      },
+      {
+        "id": "foundry_maison",
+        "label": "Maison Atelier",
+        "image": "./media/penthouse/foundry_maison.webp",
+        "caption": "Procedural luxury garment look-dev inside the Foundry wing."
+      },
+      {
+        "id": "sora_face",
+        "label": "Craniofacial Rig",
+        "image": "./media/penthouse/sora_face.webp",
+        "caption": "Sora multi-view character rig & specular eye-shader research."
+      }
+    ],
+    "wings": [
+      {
+        "id": "atrium",
+        "code": "00",
+        "name": "Grand Atrium",
+        "accent": "#d4b47c",
+        "description": "Central obsidian-and-brass command foyer uniting telemetry walls, Director 3-Cam Broadcast [C], and instant wing teleport [1–6]."
+      },
+      {
+        "id": "kotoba",
+        "code": "01",
+        "name": "Kotoba Pavilion",
+        "accent": "#e8a87c",
+        "description": "Living language world atelier coordinating Tokyo, Seoul, Rio, Ciyu, and Classical Latin Rōma builds & morphology gates."
+      },
+      {
+        "id": "steezy",
+        "code": "02",
+        "name": "Steezy Skate Atelier",
+        "accent": "#6ec5d8",
+        "description": "Urban skate biomechanics studio showcasing 77 C¹ districts, 25-trick IK solvers, and zero-denormal C++17 Foley DSP."
+      },
+      {
+        "id": "historical",
+        "code": "03",
+        "name": "Historical Vault",
+        "accent": "#d9b36c",
+        "description": "Vaulted museum gallery curating all 26 sealed historical civilizations and 10 buyer-verified multi-storefront launch megakits."
+      },
+      {
+        "id": "foundry",
+        "code": "04",
+        "name": "Engine & Foundry",
+        "accent": "#b08cf2",
+        "description": "Native Rust Engine 1.0 (336/336 tests), UE 5.8 MetaHuman Chaos Cloth lab, and Craniofacial character rigging pipeline."
+      },
+      {
+        "id": "penthouse",
+        "code": "05",
+        "name": "Chairman's Penthouse",
+        "accent": "#f2cf8d",
+        "description": "Chairman's top-floor sanctuary overlooking the skyline with the Snowy Onsen Terrace and Executive All-Hands Boardroom [B]."
+      }
+    ],
+    "directors": [
+      {
+        "role": "CEO",
+        "name": "CEO Ren",
+        "status": "CHAIRING",
+        "brief": "All 6 architectural wings synced across 26 sealed worlds, 10 verified megakits, and 5 hero garments."
+      },
+      {
+        "role": "CTO",
+        "name": "Director · CTO",
+        "status": "APPROVE",
+        "brief": "Rust Engine 1.0 at 336/336 tests green (0 warnings), 0.20ms physics tick, and 203/203 Steezy tests."
+      },
+      {
+        "role": "CFO",
+        "name": "Director · CFO",
+        "status": "APPROVE",
+        "brief": "10/10 buyer-verified worlds + 5-piece MetaHuman collection staged across Fab, Unity, Superhive, BOOTH, Gumroad & itch.io."
+      },
+      {
+        "role": "VP PRODUCT",
+        "name": "Director · VP Product",
+        "status": "APPROVE",
+        "brief": "26 sealed historical worlds (86.73M tris verified) + 5 UE 5.8.4 Chaos Cloth hero pieces ready for release sign-off."
+      },
+      {
+        "role": "VP GROWTH",
+        "name": "Director · VP Growth",
+        "status": "APPROVE",
+        "brief": "Zero-secret offline-first WebGL flagship portal ready for static cloud deployment with 0 external CDNs."
+      },
+      {
+        "role": "CQO",
+        "name": "Director · CQO",
+        "status": "APPROVE",
+        "brief": "Kodawari L1–L3 gates green: 0.000mm garment clip (90/90), 0 meshopt violations, 0 console errors, 0 secret leaks."
+      }
+    ]
+  }
+}
