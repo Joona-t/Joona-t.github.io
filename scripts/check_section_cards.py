@@ -29,7 +29,7 @@ class SectionTracker(HTMLParser):
         el_id = d.get("id")
         self.stack.append((tag, el_id))
         sec = self.current_section()
-        if el_id in ("kotoba-promo-card", "walking-atlas-card"):
+        if el_id in ("molecule-lab-card", "kotoba-promo-card", "walking-atlas-card"):
             self.cards.append((sec, el_id))
         if tag == "a" and d.get("href"):
             self.links.append((sec, d["href"]))
@@ -58,6 +58,9 @@ def problems(html_text: str) -> list[str]:
     learning_links = {href for sec, href in p.links if sec == "learning"}
     if "depth-feed/" not in learning_links:
         bad.append("#learning is missing Depth Feed (depth-feed/)")
+    mol = [sec for sec, cid in p.cards if cid == "molecule-lab-card"]
+    if mol != ["learning"]:
+        bad.append(f"#molecule-lab-card is in {mol}, must be in #learning")
     atlas = [sec for sec, cid in p.cards if cid == "walking-atlas-card"]
     if atlas != ["learning"]:
         bad.append(f"#walking-atlas-card is in {atlas}, must be in #learning")

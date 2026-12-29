@@ -62,6 +62,13 @@
       "title": "⚛️ STEM",
       "cards": [
         {
+          "title": "Molecule Lab ⚗️",
+          "badge": "3D Chemistry Lab",
+          "desc": "Type a formula (C2H6O, Ca(OH)2, CuSO4·5H2O), a name, or a SMILES string — or draw a 2D structure — and explore molecules, isomers, and crystals in 3D with a clickable periodic table. Works offline; free, no ads, no tracking.",
+          "url": "https://lovespark.love/lovespark-molecule-lab/",
+          "link_label": "Open Molecule Lab ✦"
+        },
+        {
           "title": "OpenAI Watch ◉",
           "badge": "Release tracker",
           "desc": "A source-linked ledger of OpenAI releases, patches, retirements and security signals, with what users are complaining about and a sourced comparison with Claude. Checked by Claude against official ChatGPT notes, the API changelog, OpenAI news and system status; the page shows the date of its last check.",
