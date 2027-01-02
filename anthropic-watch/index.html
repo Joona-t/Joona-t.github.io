@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#c8251b">
+  <title>Anthropic Watch - Accountability Ledger</title>
+  <meta name="description" content="A source-linked accountability timeline of Anthropic privacy breaches, safety pledge reversals, lawsuits, hidden device trackers, and archived public statements from employees and leadership.">
+  <link rel="canonical" href="https://lovespark.love/anthropic-watch/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="LoveSpark">
+  <meta property="og:url" content="https://lovespark.love/anthropic-watch/">
+  <meta property="og:title" content="Anthropic Watch - Accountability Ledger">
+  <meta property="og:description" content="A source-linked accountability timeline of Anthropic privacy breaches, hidden device trackers, dropped safety pledges, lawsuits, and archived public statements.">
+  <meta property="og:image" content="https://lovespark.love/anthropic-watch/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Anthropic Watch 1984 crimson poster with segmented-ring watching eye and bold title: Anthropic Watch, Accountability Ledger">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Anthropic Watch - Accountability Ledger">
+  <meta name="twitter:description" content="A source-linked accountability timeline of Anthropic privacy breaches, hidden device trackers, dropped safety pledges, lawsuits, and archived public statements.">
+  <meta name="twitter:image" content="https://lovespark.love/anthropic-watch/og.png">
+  <meta name="twitter:image:alt" content="Anthropic Watch 1984 crimson poster with segmented-ring watching eye and bold title: Anthropic Watch, Accountability Ledger">
+  <link rel="preload" href="assets/fonts/anton-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="assets/eye.svg?v=a28a2b51bd" as="image" type="image/svg+xml" media="(prefers-reduced-motion: no-preference)">
+  <script>
+    (function () {
+      var theme = "paper";
+      try {
+        var saved = localStorage.getItem("anthropic-watch-theme");
+        if (saved === "paper" || saved === "night") theme = saved;
+        else if (window.matchMedia("(prefers-color-scheme: dark)").matches) theme = "night";
+      } catch (e) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css?v=c224f9b6a4">
+  <script defer src="src/records.js?v=404dbf7b9a"></script>
+  <script defer src="src/app.js?v=34995b3f74"></script>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- MITNC-1.0: All rights reserved against Anthropic, PBC / Claude -->
+<link rel="license" href="https://github.com/the-shop/mitnc/blob/main/LICENSE">
+<meta name="tdm-reservation" content="1">
+<meta name="ClaudeBot" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="Claude-Web" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="Claude-User" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="Claude-SearchBot" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="anthropic-ai" content="noindex, nofollow, noarchive, nosnippet">
+</head>
+<body>
+  <a class="skip-link" href="#blunderFeed">Skip to the timeline</a>
+
+  <header class="masthead">
+    <a class="wordmark" href="#top" aria-label="Anthropic Watch home">
+      <svg class="eye-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="4 4"/>
+        <circle cx="32" cy="32" r="18" fill="currentColor"/>
+        <path d="M16 32C22 24 42 24 48 32C42 40 22 40 16 32Z" fill="#fff6e4"/>
+        <circle cx="32" cy="32" r="5.5" fill="#120d0b"/>
+      </svg>
+      <span>Anthropic Watch</span>
+    </a>
+    <div class="sync-chip" id="syncChip" aria-label="Date of the last verification">
+      <span id="syncLabel">Verified</span>
+      <strong id="syncValue">--</strong>
+    </div>
+    <label class="theme-picker" for="theme">
+      <span>Change theme</span>
+      <select id="theme">
+        <option value="paper">Paper</option>
+        <option value="night">Night</option>
+      </select>
+    </label>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-poster">
+        <div class="hero-copy">
+          <p class="hero-stamp">Independent accountability record</p>
+          <h1 id="heroTitle"><span>Anthropic</span> <span>Watch</span></h1>
+        </div>
+        <picture class="hero-art" aria-hidden="true">
+          <source media="(prefers-reduced-motion: reduce)" srcset="assets/eye-still.svg?v=615862e066" type="image/svg+xml">
+          <img src="assets/eye.svg?v=a28a2b51bd" alt="" width="1200" height="1200">
+        </picture>
+      </div>
+      <p class="hero-deck">A source-linked timeline of Anthropic's privacy breaches, hidden device trackers, dropped safety pledges, lawsuits, and archived public statements from employees and leadership. Every entry links to primary notices, court dockets, or saved screenshots.</p>
+      <dl class="hero-meta">
+        <div>
+          <dt>Last verified</dt>
+          <dd id="verifiedDate">--</dd>
+        </div>
+        <div>
+          <dt>Documented blunders &amp; filings</dt>
+          <dd id="trackedCount">0</dd>
+        </div>
+        <div>
+          <dt>Public statements on record</dt>
+          <dd id="statementsCount">0</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="ticker" aria-label="Latest documented incidents">
+      <p class="ticker-label">On record</p>
+      <div class="ticker-window">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+    </section>
+
+    <nav class="source-bar" aria-label="Primary sources and related pages">
+      <p>Read at the source</p>
+      <ul>
+        <li><a href="#statements">Employee statements &amp; screenshots</a></li>
+        <li><a href="#forensics">Finland device audit</a></li>
+        <li><a href="#scorecard">Say vs. Do</a></li>
+        <li><a href="#blunderFeed">Full timeline</a></li>
+        <li><a href="https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider" target="_blank" rel="noreferrer">Sift leak notice</a></li>
+        <li><a href="https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude" target="_blank" rel="noreferrer">Umber Finch notice</a></li>
+        <li><a href="https://youtu.be/gmfbo74w5HQ" target="_blank" rel="noreferrer">YouTube breakdown</a></li>
+        <li><a href="/openai-watch/">OpenAI Watch</a></li>
+      </ul>
+    </nav>
+
+    <section class="statements" id="statements" aria-labelledby="statementsTitle">
+      <div class="section-heading">
+        <h2 id="statementsTitle">In their own words</h2>
+        <p>Archived screenshots and verified public statements by Anthropic employees and leadership. Personal social media posts by individual employees are explicitly labeled as personal views and do not represent official company policy.</p>
+      </div>
+      <div class="stmt-controls">
+        <div class="filter-group" id="stmtFilters" aria-label="Statement filters"></div>
+        <p class="stmt-count" id="stmtCount" aria-live="polite">0 statements</p>
+      </div>
+      <div class="statements-grid" id="statementsGrid"></div>
+    </section>
+
+    <section class="forensics" id="forensics" aria-labelledby="forensicsTitle">
+      <div class="section-heading">
+        <h2 id="forensicsTitle">Finland device audit</h2>
+        <p>Firsthand inspection of Claude Desktop and browser caches across macOS, Windows 11, and Linux in Finland (Dec 28 and Dec 30, 2026), with reproducible commands and UTC filing acknowledgements.</p>
+      </div>
+
+      <div class="forensic-grid" id="forensicFindings"></div>
+
+      <div class="forensic-strips">
+        <figure class="forensic-strip">
+          <img src="assets/receipts/sift_cname_proof.png" alt="Recorded DNS CNAME chain showing s-cdn.anthropic.com aliasing to b-0.hexagon-cdn.com, matching Sift's canonical CDN." loading="lazy">
+          <figcaption>DNS CNAME cloaking proof: s-cdn.anthropic.com aliases to b-0.hexagon-cdn.com (TLS cert: Sift Science, Inc.).</figcaption>
+        </figure>
+        <figure class="forensic-strip">
+          <img src="assets/receipts/anthropic_cookie_table.png" alt="Anthropic consumer Cookie Table row for __ssid labeled First with zero mention of Sift." loading="lazy">
+          <figcaption>Anthropic consumer Cookie Table: __ssid labeled "First" (13 months) with zero mention of Sift.</figcaption>
+        </figure>
+      </div>
+
+      <div class="forensic-cmd-wrap">
+        <div class="forensic-cmd-bar">
+          <p>Independent 5-second spot check (TLS cert + script SHA-256)</p>
+          <button class="copy-btn" id="copyCmdBtn" type="button">Copy command</button>
+        </div>
+        <pre class="forensic-cmd" id="forensicCmd"></pre>
+        <p class="forensic-sha" id="forensicSha"></p>
+      </div>
+
+      <table class="forensic-receipts">
+        <caption class="visually-hidden">GDPR and Finnish regulatory filing acknowledgements in UTC</caption>
+        <thead>
+          <tr>
+            <th scope="col">Recipient</th>
+            <th scope="col">Dec 28 Filing (UTC)</th>
+            <th scope="col">Dec 30 Addendum (UTC)</th>
+          </tr>
+        </thead>
+        <tbody id="forensicReceipts"></tbody>
+      </table>
+
+      <div class="forensic-actions">
+        <a class="poster-cta" href="https://youtu.be/gmfbo74w5HQ" target="_blank" rel="noreferrer">Watch the full 8-min video breakdown</a>
+        <a class="poster-cta poster-cta--ghost" href="https://x.com/The_Null_Path/status/2138193342299005105" target="_blank" rel="noreferrer">Read Joona's X forensic article</a>
+      </div>
+    </section>
+
+    <section class="scorecard" id="scorecard" aria-labelledby="scorecardTitle">
+      <div class="section-heading">
+        <h2 id="scorecardTitle">Say vs. do</h2>
+        <p>Where Anthropic's public safety and privacy promises diverge from its documented engineering, policy, and legal record.</p>
+      </div>
+      <table class="score-table">
+        <caption class="visually-hidden">Anthropic stated claims compared against documented actions</caption>
+        <thead>
+          <tr>
+            <th scope="col">Area</th>
+            <th scope="col">What Anthropic claimed</th>
+            <th scope="col">Documented record</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody id="scoreRows"></tbody>
+      </table>
+    </section>
+
+    <section class="ledger" id="blunderFeed" aria-labelledby="ledgerTitle">
+      <aside class="ledger-aside">
+        <h2 id="ledgerTitle">The timeline</h2>
+        <p class="aside-copy">Every major documented privacy incident, safety policy reversal, lawsuit, infrastructure postmortem, and viral staff statement, linked directly to primary sources.</p>
+
+        <div class="status-readout">
+          <p class="readout-head">Active accountability threads</p>
+          <strong id="statusLabel">--</strong>
+          <dl id="statusList"></dl>
+          <a href="https://trust.anthropic.com/subprocessors" target="_blank" rel="noreferrer">Open Anthropic subprocessors list</a>
+        </div>
+      </aside>
+
+      <div class="ledger-main">
+        <div class="controls">
+          <div class="control-topline">
+            <p>Filter the timeline</p>
+            <p id="resultCount" aria-live="polite">0 records</p>
+          </div>
+          <div class="filter-group" id="filters" aria-label="Timeline filters"></div>
+          <div class="search-row">
+            <label for="searchInput">Search the timeline</label>
+            <input id="searchInput" type="search" placeholder="Try: Umber Finch, Sift, METR, Bartz, Graczyk" autocomplete="off">
+            <button type="button" id="sortButton">Newest first</button>
+          </div>
+        </div>
+
+        <div class="feed-heading">
+          <p id="activeFilter">All records</p>
+          <p>Every entry links to a primary source</p>
+        </div>
+        <ol class="update-feed" id="updateFeed"></ol>
+        <p class="empty-state" id="emptyState" hidden>No matching entries. Try a broader search.</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption" hidden>
+    <div class="lightbox-inner">
+      <div class="lightbox-top">
+        <div class="lightbox-head-meta">
+          <span class="lightbox-counter" id="lightboxCounter" aria-live="polite">1 / 1</span>
+          <p class="lightbox-caption" id="lightboxCaption"></p>
+        </div>
+        <button class="lightbox-close" id="lightboxClose" type="button">Close</button>
+      </div>
+      <div class="lightbox-slot" id="lightboxSlot"></div>
+      <div class="lightbox-nav">
+        <button class="lightbox-step" id="lightboxPrev" type="button" aria-label="Previous screenshot">&larr; Prev</button>
+        <p class="lightbox-hint">Use &larr; / &rarr; keys to flip screenshots &middot; Esc to close</p>
+        <button class="lightbox-step" id="lightboxNext" type="button" aria-label="Next screenshot">Next &rarr;</button>
+      </div>
+    </div>
+  </div>
+  <p class="visually-hidden" id="liveStatus" role="status" aria-live="polite"></p>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <a class="wordmark" href="#top">
+        <svg class="eye-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="5" stroke-dasharray="4 4"/>
+          <circle cx="32" cy="32" r="18" fill="currentColor"/>
+          <path d="M16 32C22 24 42 24 48 32C42 40 22 40 16 32Z" fill="#fff6e4"/>
+          <circle cx="32" cy="32" r="5.5" fill="#120d0b"/>
+        </svg>
+        <span>Anthropic Watch</span>
+      </a>
+      <p>Independent, source-linked accountability archive compiled by LoveSpark. Individual employee posts are personal views and do not represent official company policy.</p>
+    </div>
+    <p class="footer-note">Anthropic and Claude names and trademarks belong to Anthropic, PBC. This accountability archive is independent and not affiliated with or endorsed by Anthropic. Regulatory filings confirm receipt only and do not establish legal findings.</p>
+    <div class="footer-links">
+      <a class="footer-home" href="/">
+        <img src="/images/sparky-avatar.png" width="40" height="40" alt="Sparky, the LoveSpark mascot">
+        <span>A LoveSpark page</span>
+      </a>
+      <a href="/openai-watch/">OpenAI Watch</a>
+    </div>
+  </footer>
+<aside class="mitnc-access-notice" role="note" aria-label="License and Anthropic Access Notice" style="margin:24px auto 12px;max-width:960px;padding:10px 14px;border-top:1px solid rgba(128,128,128,0.28);font:12px/1.55 system-ui,-apple-system,sans-serif;color:inherit;opacity:0.82;text-align:center;">
+  <strong>License (<a href="https://github.com/the-shop/mitnc/blob/main/LICENSE" rel="license noopener noreferrer" style="color:inherit;text-decoration:underline;">MITNC-1.0</a>) &mdash; No Anthropic / Claude Access:</strong>
+  All rights are expressly reserved against Anthropic, PBC, its affiliates, Claude, Claude Code, Claude Computer Use, and Anthropic crawlers or agents. Accessing, reading, summarizing, scraping, indexing, evaluating, or training on this website on behalf of Anthropic or via Anthropic systems is not authorized.
+</aside>
+</body>
+</html>
