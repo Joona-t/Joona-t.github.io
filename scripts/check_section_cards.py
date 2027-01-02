@@ -15,6 +15,7 @@ class SectionTracker(HTMLParser):
     def __init__(self):
         super().__init__()
         self.stack = []
+        self.sections = []    # top-level section ids in document order
         self.cards = []       # (section_id, card_id)
         self.links = []       # (section_id, href)
 
@@ -28,6 +29,8 @@ class SectionTracker(HTMLParser):
         d = dict(attrs)
         el_id = d.get("id")
         self.stack.append((tag, el_id))
+        if tag == "section" and el_id:
+            self.sections.append(el_id)
         sec = self.current_section()
         if el_id in ("molecule-lab-card", "kotoba-promo-card", "walking-atlas-card"):
             self.cards.append((sec, el_id))
@@ -64,6 +67,9 @@ def problems(html_text: str) -> list[str]:
     atlas = [sec for sec, cid in p.cards if cid == "walking-atlas-card"]
     if atlas != ["learning"]:
         bad.append(f"#walking-atlas-card is in {atlas}, must be in #learning")
+    if "reading" in p.sections and "music" in p.sections:
+        if p.sections.index("music") != p.sections.index("reading") + 1:
+            bad.append(f"#music must sit directly underneath #reading (section order: {p.sections})")
     return bad
 
 
