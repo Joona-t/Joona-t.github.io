@@ -1101,7 +1101,188 @@ details.gallery-project[open] > .gallery-body {
 .gallery-story [lang="ja"], .gallery-caption [lang="ja"] { line-break: strict; word-break: keep-all; }
 #walking-atlas-card { margin-top: 26px; }
 #kotoba-promo-card { margin-bottom: 26px; }
-#walking-atlas .gallery-caption { padding: 0 12px 12px; overflow-wrap: anywhere; font-size: var(--fs-sm, 14px); line-height: 1.6; color: var(--ink); }
+#walking-atlas .gallery-caption { padding: 0 12px 6px; overflow-wrap: anywhere; font-size: var(--fs-sm, 14px); line-height: 1.6; color: var(--ink); }
+#walking-atlas .wa-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+#walking-atlas .wa-shot-actions {
+  display: flex;
+  justify-content: center;
+  padding: 2px 12px 10px;
+}
+#walking-atlas .wa-launch-btn,
+#walking-atlas .wa-world-btn {
+  --wa-primary-bg: #4a1c38;
+  --wa-primary-bg-hover: #341227;
+  --wa-primary-tx: #ffffff;
+  --wa-primary-border: #4a1c38;
+  --wa-secondary-bg: #fffafd;
+  --wa-secondary-tx: #4a1c38;
+  --wa-secondary-border: #4a1c38;
+  --wa-focus: #4a1c38;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  text-align: center;
+  white-space: normal;
+  transition: transform 150ms ease, background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+#walking-atlas .wa-launch-btn {
+  padding: 11px 22px;
+  font-size: 15px;
+  background: var(--wa-primary-bg);
+  color: var(--wa-primary-tx);
+  border: 2px solid var(--wa-primary-border);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.22);
+}
+#walking-atlas .wa-launch-btn:hover {
+  background: var(--wa-primary-bg-hover);
+  color: var(--wa-primary-tx);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.26);
+}
+#walking-atlas .wa-launch-btn:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22);
+}
+#walking-atlas .wa-world-btn {
+  padding: 9px 18px;
+  font-size: 14px;
+  background: var(--wa-secondary-bg);
+  color: var(--wa-secondary-tx);
+  border: 2px solid var(--wa-secondary-border);
+}
+#walking-atlas .wa-world-btn:hover {
+  background: var(--wa-primary-bg);
+  color: var(--wa-primary-tx);
+  border-color: var(--wa-primary-border);
+  transform: translateY(-1px);
+}
+#walking-atlas .wa-world-btn:active {
+  transform: translateY(1px);
+}
+#walking-atlas .wa-launch-btn:focus-visible,
+#walking-atlas .wa-world-btn:focus-visible {
+  outline: 3px solid var(--wa-focus);
+  outline-offset: 3px;
+}
+html.theme-bubblegum #walking-atlas .wa-launch-btn,
+html.theme-bubblegum #walking-atlas .wa-world-btn {
+  --wa-primary-bg: #7f0c44;
+  --wa-primary-bg-hover: #5e0832;
+  --wa-primary-tx: #ffffff;
+  --wa-primary-border: #7f0c44;
+  --wa-secondary-bg: #fff5fa;
+  --wa-secondary-tx: #7f0c44;
+  --wa-secondary-border: #7f0c44;
+  --wa-focus: #7f0c44;
+}
+html.theme-kr.theme-kr-holo #walking-atlas .wa-launch-btn,
+html.theme-kr.theme-kr-holo #walking-atlas .wa-world-btn {
+  --wa-primary-bg: #471ea0;
+  --wa-primary-bg-hover: #35147d;
+  --wa-primary-tx: #ffffff;
+  --wa-primary-border: #471ea0;
+  --wa-secondary-bg: #faf7ff;
+  --wa-secondary-tx: #471ea0;
+  --wa-secondary-border: #471ea0;
+  --wa-focus: #471ea0;
+}
+html.theme-kr.theme-kr-seoul #walking-atlas .wa-launch-btn,
+html.theme-kr.theme-kr-seoul #walking-atlas .wa-world-btn {
+  --wa-primary-bg: #7e0b3a;
+  --wa-primary-bg-hover: #5d072b;
+  --wa-primary-tx: #ffffff;
+  --wa-primary-border: #7e0b3a;
+  --wa-secondary-bg: #fdf9ff;
+  --wa-secondary-tx: #7e0b3a;
+  --wa-secondary-border: #7e0b3a;
+  --wa-focus: #1d5a9e;
+}
+html.theme-kr.theme-kr-gingham #walking-atlas .wa-launch-btn,
+html.theme-kr.theme-kr-gingham #walking-atlas .wa-world-btn {
+  --wa-primary-bg: #2a1824;
+  --wa-primary-bg-hover: #170d14;
+  --wa-primary-tx: #fffafc;
+  --wa-primary-border: #2a1824;
+  --wa-secondary-bg: #fffafc;
+  --wa-secondary-tx: #2a1824;
+  --wa-secondary-border: #2a1824;
+  --wa-focus: #2a1824;
+}
+html.theme-kr.theme-kr-neon #walking-atlas .wa-launch-btn,
+html.theme-kr.theme-kr-neon #walking-atlas .wa-world-btn {
+  --wa-primary-bg: #ff8ae6;
+  --wa-primary-bg-hover: #ffd6f4;
+  --wa-primary-tx: #120b18;
+  --wa-primary-border: #ffd6f4;
+  --wa-secondary-bg: #1e1030;
+  --wa-secondary-tx: #ffd6f4;
+  --wa-secondary-border: #ff8ae6;
+  --wa-focus: #ffd6f4;
+}
+html.theme-basalt #walking-atlas .wa-launch-btn,
+html.theme-basalt #walking-atlas .wa-world-btn {
+  --wa-primary-bg: #f4c46a;
+  --wa-primary-bg-hover: #ffe09a;
+  --wa-primary-tx: #16171a;
+  --wa-primary-border: #f4c46a;
+  --wa-secondary-bg: #1b1d21;
+  --wa-secondary-tx: #f4c46a;
+  --wa-secondary-border: #d9a23b;
+  --wa-focus: #ffe09a;
+}
+html.theme-parchment #walking-atlas .wa-launch-btn,
+html.theme-parchment #walking-atlas .wa-world-btn {
+  --wa-primary-bg: #232220;
+  --wa-primary-bg-hover: #0e0d0c;
+  --wa-primary-tx: #f3ecd8;
+  --wa-primary-border: #232220;
+  --wa-secondary-bg: #f3ecd8;
+  --wa-secondary-tx: #232220;
+  --wa-secondary-border: #232220;
+  --wa-focus: #232220;
+}
+html.theme-retro #walking-atlas .wa-launch-btn,
+html.theme-retro #walking-atlas .wa-world-btn {
+  --wa-primary-bg: #ffb7df;
+  --wa-primary-bg-hover: #ffd6ec;
+  --wa-primary-tx: #1a0a12;
+  --wa-primary-border: #ffe4f4;
+  --wa-secondary-bg: #1a0a12;
+  --wa-secondary-tx: #ffe4f4;
+  --wa-secondary-border: #ffb7df;
+  --wa-focus: #ffe4f4;
+}
+@media (max-width: 520px) {
+  #walking-atlas .wa-launch-btn {
+    width: 100%;
+    padding: 12px 18px;
+  }
+  #walking-atlas .wa-world-btn {
+    width: 100%;
+    max-width: 280px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #walking-atlas .wa-launch-btn,
+  #walking-atlas .wa-world-btn {
+    transition: none;
+  }
+}
 #walking-atlas .gallery-story:last-child { margin: 28px auto 0; }
 #walking-atlas .gallery-shot + .gallery-shot,
 #gal-steezy .gallery-shot + .gallery-shot,

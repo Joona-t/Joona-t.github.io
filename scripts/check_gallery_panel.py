@@ -68,7 +68,7 @@ PROBE = """(id) => {
 
 problems = 0
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(channel="chrome" if "--chrome" in sys.argv else None)
     for wname, w, h in WIDTHS:
         # Scroll-linked reveals hide later shots when a tall element is captured in one pass.
         pg = b.new_page(viewport={"width": w, "height": h}, reduced_motion="reduce")
@@ -86,7 +86,7 @@ with sync_playwright() as p:
             pg.evaluate("document.fonts.ready")
             pg.wait_for_timeout(900)
             if PANEL == "walking-atlas":
-                link = pg.locator('#walking-atlas-card a.card-link')
+                link = pg.locator('#walking-atlas-card a.card-link[href="#walking-atlas"]')
                 pg.locator("#walking-atlas-card").scroll_into_view_if_needed()
                 pg.locator("#walking-atlas-card img").evaluate("img => img.decode()")
                 pg.locator("#walking-atlas-card").screenshot(path=str(OUT / f"card-{wname}-{theme}.png"))
