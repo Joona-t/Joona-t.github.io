@@ -4,6 +4,7 @@
   var state = {
     filter: "all",
     stmtFilter: "all",
+    stmtSort: "desc",
     query: "",
     sort: "desc"
   };
@@ -51,6 +52,7 @@
 
   var stmtGrid = document.getElementById("statementsGrid");
   var stmtFiltersNode = document.getElementById("stmtFilters");
+  var stmtSortButton = document.getElementById("stmtSortButton");
   var stmtCount = document.getElementById("stmtCount");
 
   var lightbox = document.getElementById("lightbox");
@@ -176,12 +178,25 @@
     }).join("");
   }
 
+  function compareDates(aDate, bDate, direction) {
+    if (aDate === bDate) return 0;
+    var cmp = aDate < bDate ? -1 : 1;
+    return direction === "asc" ? cmp : -cmp;
+  }
+
   function renderStatements() {
-    var list = data.statements.filter(function (s) {
-      if (state.stmtFilter === "all") return true;
-      if (state.stmtFilter === "screenshots") return Boolean(s.image);
-      return s.kind === state.stmtFilter;
-    });
+    var list = data.statements
+      .map(function (s, idx) { return { item: s, idx: idx }; })
+      .filter(function (entry) {
+        if (state.stmtFilter === "all") return true;
+        if (state.stmtFilter === "screenshots") return Boolean(entry.item.image);
+        return entry.item.kind === state.stmtFilter;
+      })
+      .sort(function (a, b) {
+        var diff = compareDates(a.item.date, b.item.date, state.stmtSort);
+        return diff !== 0 ? diff : (state.stmtSort === "asc" ? b.idx - a.idx : a.idx - b.idx);
+      })
+      .map(function (entry) { return entry.item; });
 
     stmtCount.textContent = list.length + (list.length === 1 ? " statement" : " statements");
 
@@ -257,16 +272,19 @@
 
   function renderFeed() {
     var items = data.events
-      .filter(function (item) {
+      .map(function (item, idx) { return { item: item, idx: idx }; })
+      .filter(function (entry) {
+        var item = entry.item;
         if (state.filter !== "all" && item.type !== state.filter) return false;
         if (!state.query) return true;
         var hay = [item.title, item.summary, item.status, item.type, item.tags.join(" ")].map(normalize).join(" ");
         return hay.indexOf(state.query) !== -1;
       })
       .sort(function (a, b) {
-        var diff = new Date(a.date) - new Date(b.date);
-        return state.sort === "asc" ? diff : -diff;
-      });
+        var diff = compareDates(a.item.date, b.item.date, state.sort);
+        return diff !== 0 ? diff : (state.sort === "asc" ? b.idx - a.idx : a.idx - b.idx);
+      })
+      .map(function (entry) { return entry.item; });
 
     var current = eventFilters.find(function (f) { return f.key === state.filter; });
     resultCount.textContent = items.length + (items.length === 1 ? " record" : " records");
@@ -411,6 +429,13 @@
     state.stmtFilter = btn.getAttribute("data-stmt-filter");
     renderStmtFilters();
     renderStatements();
+  });
+
+  stmtSortButton.addEventListener("click", function () {
+    state.stmtSort = state.stmtSort === "desc" ? "asc" : "desc";
+    stmtSortButton.textContent = state.stmtSort === "desc" ? "Newest first" : "Oldest first";
+    renderStatements();
+    announce("Sorted statements " + (state.stmtSort === "desc" ? "newest first" : "oldest first"));
   });
 
   stmtGrid.addEventListener("click", function (event) {

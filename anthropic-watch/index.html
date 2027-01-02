@@ -34,9 +34,9 @@
       document.documentElement.dataset.theme = theme;
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=c224f9b6a4">
-  <script defer src="src/records.js?v=404dbf7b9a"></script>
-  <script defer src="src/app.js?v=34995b3f74"></script>
+  <link rel="stylesheet" href="styles.css?v=14dc6d63c1">
+  <script defer src="src/records.js?v=dbd14c0b1d"></script>
+  <script defer src="src/app.js?v=626b0ea34d"></script>
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
@@ -133,7 +133,10 @@
       </div>
       <div class="stmt-controls">
         <div class="filter-group" id="stmtFilters" aria-label="Statement filters"></div>
-        <p class="stmt-count" id="stmtCount" aria-live="polite">0 statements</p>
+        <div class="stmt-controls-meta">
+          <button type="button" id="stmtSortButton">Newest first</button>
+          <p class="stmt-count" id="stmtCount" aria-live="polite">0 statements</p>
+        </div>
       </div>
       <div class="statements-grid" id="statementsGrid"></div>
     </section>

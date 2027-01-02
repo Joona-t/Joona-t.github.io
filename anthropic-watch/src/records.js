@@ -18,18 +18,33 @@ window.ANTHROPIC_WATCH = {
 
   statements: [
     {
-      id: "stmt-graczyk-kill",
-      date: "2026-12-22",
-      speaker: "Michael Graczyk (@mgrczyk)",
-      role: "RL Engineer, Anthropic",
-      scope: "Personal view (reported deleted)",
-      kind: "staff",
-      quote: "I believe Claude should be allowed to kill in some circumstances, for the same reasons we allow the military and police to have guns. And completely agree it should be democratic to some extent, like how we require congressional declarations of war",
-      context: "Reply to mathematician Daniel Litt (@littmath), who raised public-interest concerns over wording in Claude's constitution suggesting autonomous lethal force in some circumstances. Reported deleted after backlash; personal opinion, not official Anthropic policy.",
-      image: "assets/receipts/graczyk_kill_1.jpg",
-      imageAlt: "Archived X exchange showing Daniel Litt asking about Claude's constitution and Michael Graczyk replying that Claude should be allowed to kill in some circumstances.",
+      id: "stmt-patil-sift-apology",
+      date: "2026-12-31",
+      speaker: "Rahul Patil",
+      role: "CTO / Head of Engineering, Anthropic",
+      scope: "Official executive apology (LinkedIn)",
+      kind: "leadership",
+      quote: "We didn't meet that bar on this front - we disclosed two privacy incidents in the past week, you probably read about them somewhere else before you heard from us directly, and we were too slow in our communication with you.",
+      context: "Published on New Year's Eve alongside Support Article 19350237 confirming that chat, project, and artifact titles (plus some mobile location data) had been erroneously sent to fraud vendor Sift from June 2024 to December 2026.",
       links: [
-        { label: "Tokenstead archive & breakdown", url: "https://tokenstead.ai/guides/anthropic-engineer-claude-kill-post" }
+        { label: "Rahul Patil LinkedIn post", url: "https://www.linkedin.com/feed/update/urn:li:activity:7544588472129552384/" },
+        { label: "Anthropic incident notice", url: "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider" }
+      ]
+    },
+    {
+      id: "stmt-osmani-umber-finch",
+      date: "2026-12-27",
+      speaker: "Addy Osmani (@addyosmani)",
+      role: "Anthropic (Product / Engineering)",
+      scope: "Company response + Reader Community Note (7.4M views)",
+      kind: "leadership",
+      quote: "This was a test on some Claude Desktop accounts to help us catch account farms and people who resell access to Claude, which is against our policy. It didn't read your chats and we've turned off the test.",
+      context: "Public response after researchers uncovered the hidden Umber Finch binary in Claude Desktop. Readers attached an X Community Note pointing out the hidden check gathered device, security, and network data without clear notice and matched common spyware definitions; Anthropic's later support notice conceded the code was broader than the test needed.",
+      image: "assets/receipts/addy_osmani_umber_finch_native.png",
+      imageAlt: "Native X capture of Addy Osmani stating the Claude Desktop test did not read chats and was turned off, with an X Community Note below stating the hidden check matched a common spyware definition.",
+      links: [
+        { label: "Original X post", url: "https://x.com/addyosmani/status/2137276318526148657" },
+        { label: "Anthropic removal notice", url: "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude" }
       ]
     },
     {
@@ -80,33 +95,18 @@ window.ANTHROPIC_WATCH = {
       ]
     },
     {
-      id: "stmt-osmani-umber-finch",
-      date: "2026-12-27",
-      speaker: "Addy Osmani (@addyosmani)",
-      role: "Anthropic (Product / Engineering)",
-      scope: "Company response + Reader Community Note (7.4M views)",
-      kind: "leadership",
-      quote: "This was a test on some Claude Desktop accounts to help us catch account farms and people who resell access to Claude, which is against our policy. It didn't read your chats and we've turned off the test.",
-      context: "Public response after researchers uncovered the hidden Umber Finch binary in Claude Desktop. Readers attached an X Community Note pointing out the hidden check gathered device, security, and network data without clear notice and matched common spyware definitions; Anthropic's later support notice conceded the code was broader than the test needed.",
-      image: "assets/receipts/addy_osmani_umber_finch_native.png",
-      imageAlt: "Native X capture of Addy Osmani stating the Claude Desktop test did not read chats and was turned off, with an X Community Note below stating the hidden check matched a common spyware definition.",
+      id: "stmt-graczyk-kill",
+      date: "2026-12-22",
+      speaker: "Michael Graczyk (@mgrczyk)",
+      role: "RL Engineer, Anthropic",
+      scope: "Personal view (reported deleted)",
+      kind: "staff",
+      quote: "I believe Claude should be allowed to kill in some circumstances, for the same reasons we allow the military and police to have guns. And completely agree it should be democratic to some extent, like how we require congressional declarations of war",
+      context: "Reply to mathematician Daniel Litt (@littmath), who raised public-interest concerns over wording in Claude's constitution suggesting autonomous lethal force in some circumstances. Reported deleted after backlash; personal opinion, not official Anthropic policy.",
+      image: "assets/receipts/graczyk_kill_1.jpg",
+      imageAlt: "Archived X exchange showing Daniel Litt asking about Claude's constitution and Michael Graczyk replying that Claude should be allowed to kill in some circumstances.",
       links: [
-        { label: "Original X post", url: "https://x.com/addyosmani/status/2137276318526148657" },
-        { label: "Anthropic removal notice", url: "https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude" }
-      ]
-    },
-    {
-      id: "stmt-patil-sift-apology",
-      date: "2026-12-31",
-      speaker: "Rahul Patil",
-      role: "CTO / Head of Engineering, Anthropic",
-      scope: "Official executive apology (LinkedIn)",
-      kind: "leadership",
-      quote: "We didn't meet that bar on this front - we disclosed two privacy incidents in the past week, you probably read about them somewhere else before you heard from us directly, and we were too slow in our communication with you.",
-      context: "Published on New Year's Eve alongside Support Article 19350237 confirming that chat, project, and artifact titles (plus some mobile location data) had been erroneously sent to fraud vendor Sift from June 2024 to December 2026.",
-      links: [
-        { label: "Rahul Patil LinkedIn post", url: "https://www.linkedin.com/feed/update/urn:li:activity:7544588472129552384/" },
-        { label: "Anthropic incident notice", url: "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider" }
+        { label: "Tokenstead archive & breakdown", url: "https://tokenstead.ai/guides/anthropic-engineer-claude-kill-post" }
       ]
     },
     {

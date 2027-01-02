@@ -68,15 +68,19 @@ for (const [i, item] of (data?.events || []).entries()) {
   checkLinks(item.links, lbl);
 }
 
-// Validate statements & screenshots
+// Validate statements & screenshots (strict reverse chronological order)
 assert(Array.isArray(data?.statements) && data.statements.length >= 6, "statements must have >= 6 entries");
 const stmtIds = new Set();
+let prevStmtDate = "9999-12-31";
 let screenshotCount = 0;
 for (const [i, s] of (data?.statements || []).entries()) {
   const lbl = `statements[${i}]`;
   assert(s.id && !stmtIds.has(s.id), `${lbl} missing or duplicate id`);
   stmtIds.add(s.id);
   assert(datePattern.test(s.date || ""), `${lbl} invalid date`);
+  assert(s.date <= prevStmtDate, `${lbl} (${s.date}) breaks reverse chronological order after ${prevStmtDate}`);
+  assert(s.date <= data.verifiedAt, `${lbl} dated after verifiedAt`);
+  prevStmtDate = s.date;
   assert(allowedStmtKinds.has(s.kind), `${lbl} invalid kind ${s.kind}`);
   checkNoEmDash(s.speaker, `${lbl}.speaker`);
   checkNoEmDash(s.role, `${lbl}.role`);
@@ -139,6 +143,7 @@ for (const id of [
   "tickerTrack",
   "statementsGrid",
   "stmtFilters",
+  "stmtSortButton",
   "forensicFindings",
   "forensicCmd",
   "forensicReceipts",
