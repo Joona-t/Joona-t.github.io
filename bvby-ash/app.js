@@ -1,4 +1,4 @@
-// Bvby Ash · LoveSpark Sound: theme + font pickers, album/single filter, click-to-load YouTube players, subtle Holo Mochi glyph field.
+// Bvby Ash · LoveSpark Sound: theme + font pickers, click-to-load YouTube players, subtle Holo Mochi glyph field.
 (() => {
   const root = document.documentElement;
   const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
@@ -29,40 +29,30 @@
     if (Date.now() >= Date.parse(card.dataset.live)) card.hidden = false;
   });
 
-  // Cozy Music filter (All / Albums / Singles)
-  const filterButtons = document.querySelectorAll(".filter-pill[data-filter]");
-  const cozyCards = document.querySelectorAll("#cozyGrid .set-card");
-  function applyFilter(kind) {
-    filterButtons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.filter === kind)));
-    cozyCards.forEach((card) => {
-      const future = card.dataset.live && Date.now() < Date.parse(card.dataset.live);
-      card.hidden = Boolean(future) || (kind !== "all" && card.dataset.kind !== kind);
-    });
+  // YouTube loads only when the visitor presses play (privacy-enhanced domain)
+  function activateFacade(btn) {
+    if (!btn || !btn.dataset.yt) return;
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.yt}?autoplay=1&rel=0`;
+    f.title = btn.getAttribute("aria-label").replace(" (loads YouTube)", "");
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    f.allowFullscreen = true;
+    btn.replaceWith(f);
   }
-  filterButtons.forEach((btn) => btn.addEventListener("click", () => applyFilter(btn.dataset.filter)));
-
-  // Clicking "Play ↓" on a discography card ensures the target album card is unfiltered and highlights it
-  document.querySelectorAll('a[href^="#album-"]').forEach((link) => {
-    link.addEventListener("click", () => {
-      const target = document.querySelector(link.getAttribute("href"));
-      if (!target) return;
-      if (target.hidden) applyFilter("all");
-      cozyCards.forEach((c) => c.classList.remove("is-target"));
-      target.classList.add("is-target");
-      window.setTimeout(() => target.classList.remove("is-target"), 2400);
-    });
+  document.querySelectorAll(".facade[data-yt]").forEach((btn) => {
+    btn.addEventListener("click", () => activateFacade(btn), { once: true });
   });
 
-  // YouTube loads only when the visitor presses play (privacy-enhanced domain)
-  document.querySelectorAll(".facade[data-yt]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const f = document.createElement("iframe");
-      f.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.yt}?autoplay=1&rel=0`;
-      f.title = btn.getAttribute("aria-label").replace(" (loads YouTube)", "");
-      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-      f.allowFullscreen = true;
-      btn.replaceWith(f);
-    }, { once: true });
+  // Spotlight "Play album ↓" highlights and starts the embedded album player
+  document.querySelectorAll("[data-play-target]").forEach((link) => {
+    link.addEventListener("click", () => {
+      const target = document.getElementById(link.dataset.playTarget);
+      if (!target) return;
+      target.classList.add("is-target");
+      window.setTimeout(() => target.classList.remove("is-target"), 2400);
+      const btn = target.querySelector(".facade[data-yt]");
+      if (btn) activateFacade(btn);
+    });
   });
 
   // Subtle Holo Mochi glyph grid backdrop

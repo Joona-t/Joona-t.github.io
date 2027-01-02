@@ -525,6 +525,7 @@ main { overflow-x: clip; }
 }
 
 .album-media {
+  display: block;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
   background: #0d0a16;
@@ -535,56 +536,10 @@ main { overflow-x: clip; }
   aspect-ratio: 1;
   object-fit: cover;
 }
-.album-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 18px 18px 20px;
-}
 .album-meta {
   margin: 0;
   color: var(--muted);
   font-size: .83rem;
-}
-.album-body h3 {
-  margin: 8px 0 6px;
-  font: 700 1.22rem/1.22 var(--display);
-}
-.album-body h3[lang="ja"] { font-family: var(--jp); }
-.album-desc {
-  margin: 0 0 16px;
-  font-size: .92rem;
-  line-height: 1.54;
-  color: var(--muted);
-}
-
-/* ── Filter Bar & Liner Notes ── */
-.filter-bar {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  background: var(--sheet);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 4px;
-  backdrop-filter: blur(12px);
-}
-.filter-pill {
-  font: 600 .82rem/1 var(--body);
-  color: var(--muted);
-  background: transparent;
-  border: 0;
-  border-radius: 999px;
-  padding: 8px 13px;
-  cursor: pointer;
-}
-.filter-pill[aria-pressed="true"] {
-  background: var(--accent);
-  color: #160812;
-}
-:root[data-theme="light"] .filter-pill[aria-pressed="true"] {
-  background: var(--ink);
-  color: #ffffff;
 }
 
 .liner-notes {
@@ -662,8 +617,8 @@ main { overflow-x: clip; }
   aspect-ratio: 16 / 9;
   overflow: hidden;
 }
-#cozy .facade,
-#cozy .set-card iframe { aspect-ratio: 1; }
+#albums .facade,
+#albums .set-card iframe { aspect-ratio: 1; }
 
 .facade img {
   display: block;
